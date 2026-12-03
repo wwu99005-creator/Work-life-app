@@ -1,0 +1,2037 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="sky">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>工作生活专属 App</title>
+    <style>
+      :root{
+        --g1:#bcd9ff; --g2:#ffd9e8; --g3:#ffedbe; --g4:#c9f2dd;
+        --card:rgba(255,255,255,.58);
+        --card-strong:rgba(255,255,255,.78);
+        --stroke:rgba(255,255,255,.65);
+        --text:#1d1d1f; --text2:#5f5f66; --text3:#8a8a91;
+        --accent:#0071e3; --accent-ink:#0060c9;
+        --danger:#d70015; --danger-bg:rgba(255,59,48,.12);
+        --warn:#b25e00; --warn-bg:rgba(255,149,0,.16);
+        --ok:#1d7a35; --ok-bg:rgba(52,199,89,.16);
+        --input:rgba(255,255,255,.7);
+        --shadow:0 10px 34px rgba(50,60,120,.12);
+        --shadow-sm:0 4px 16px rgba(50,60,120,.08);
+        --hover:rgba(255,255,255,.55);
+      }
+      html[data-theme="peach"]{ --g1:#ffd9c2; --g2:#ffc9d6; --g3:#ffe9b8; --g4:#d8f3dc; }
+      html[data-theme="mint"]{ --g1:#b8ecd9; --g2:#c4e7ff; --g3:#e6f7c9; --g4:#ffe3ee; }
+      html{ color-scheme:light; }
+      html[data-dark="1"]{
+        color-scheme:dark;
+        --g1:#101c30; --g2:#241a33; --g3:#2b2113; --g4:#0e2a22;
+        --card:rgba(28,30,40,.58);
+        --card-strong:rgba(36,38,50,.88);
+        --stroke:rgba(255,255,255,.16);
+        --text:#f5f5f7; --text2:#cfcfd6; --text3:#9a9aa3;
+        --accent:#2997ff; --accent-ink:#7ab8ff;
+        --danger:#ff6961; --danger-bg:rgba(255,69,58,.2);
+        --warn:#ffb340; --warn-bg:rgba(255,159,10,.2);
+        --ok:#30d158; --ok-bg:rgba(48,209,88,.18);
+        --input:rgba(255,255,255,.09);
+        --shadow:0 12px 38px rgba(0,0,0,.45);
+        --shadow-sm:0 5px 18px rgba(0,0,0,.32);
+        --hover:rgba(255,255,255,.1);
+      }
+      *{ box-sizing:border-box; }
+      html,body{ height:100%; }
+      body{
+        margin:0; color:var(--text);
+        font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+        background:linear-gradient(125deg,var(--g1) 0%,var(--g2) 38%,var(--g3) 72%,var(--g4) 100%);
+        background-attachment:fixed;
+        -webkit-font-smoothing:antialiased;
+      }
+      body::before, body::after{
+        content:""; position:fixed; border-radius:50%; filter:blur(70px); z-index:0; pointer-events:none;
+      }
+      body::before{ width:480px;height:480px; background:rgba(255,255,255,.35); top:-140px; right:-100px; }
+      body::after{ width:420px;height:420px; background:rgba(0,113,227,.14); bottom:-160px; left:12%; }
+      html[data-dark="1"] body::before{ background:rgba(255,255,255,.05); }
+      html[data-dark="1"] body::after{ background:rgba(41,151,255,.13); }
+      button,[role="button"],select,input:not([type="checkbox"]){ min-height:2.25rem; }
+      button{ font:inherit; cursor:pointer; }
+      input,select,textarea{ font:inherit; color:var(--text); }
+      a{ color:var(--accent-ink); }
+
+      .app{ position:relative; z-index:1; display:flex; gap:20px; max-width:1360px; margin:0 auto; padding:20px; align-items:flex-start; }
+
+      /* ---------- sidebar ---------- */
+      .sidebar{
+        position:sticky; top:20px; flex:0 0 248px; width:248px;
+        background:var(--card); border:1px solid var(--stroke); border-radius:24px;
+        backdrop-filter:blur(22px) saturate(170%); -webkit-backdrop-filter:blur(22px) saturate(170%);
+        box-shadow:var(--shadow); padding:20px 14px 16px;
+      }
+      .side-date{ padding:2px 10px 14px; border-bottom:1px solid var(--stroke); margin-bottom:12px; }
+      .side-date .d1{ font-size:15px; font-weight:600; }
+      .side-date .d2{ font-size:12.5px; color:var(--text2); margin-top:2px; }
+      .nav{ display:flex; flex-direction:column; gap:4px; }
+      .nav button{
+        display:flex; align-items:center; gap:11px; width:100%;
+        padding:10px 12px; border:0; border-radius:13px; background:transparent;
+        color:var(--text); font-size:15px; font-weight:500; text-align:left;
+        transition:background .15s ease;
+      }
+      .nav button svg{ flex:0 0 20px; width:20px; height:20px; stroke:var(--text2); }
+      .nav button:hover{ background:var(--hover); }
+      .nav button.active{ background:var(--accent); color:#fff; box-shadow:0 6px 16px rgba(0,113,227,.35); }
+      .nav button.active svg{ stroke:#fff; }
+      .side-foot{ margin-top:14px; padding:10px; font-size:12px; line-height:1.55; color:var(--text2); background:var(--hover); border-radius:12px; }
+
+      /* ---------- content ---------- */
+      main{ flex:1 1 auto; min-width:0; }
+      .page-head{ display:flex; align-items:flex-end; justify-content:space-between; gap:14px; flex-wrap:wrap; margin:6px 2px 18px; }
+      .page-head h1{ margin:0; font-size:29px; font-weight:700; letter-spacing:-.02em; }
+      .page-head .sub{ margin-top:5px; font-size:14px; color:var(--text2); }
+      .glass{
+        background:var(--card); border:1px solid var(--stroke); border-radius:22px;
+        backdrop-filter:blur(22px) saturate(170%); -webkit-backdrop-filter:blur(22px) saturate(170%);
+        box-shadow:var(--shadow-sm);
+      }
+      .card{ padding:20px; }
+      .card h2{ margin:0 0 4px; font-size:17px; font-weight:650; }
+      .card .hint{ font-size:13px; color:var(--text2); margin:0 0 12px; }
+      .stack{ display:flex; flex-direction:column; gap:18px; }
+      .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+      .grid3{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+      @media (max-width:1080px){ .grid3{ grid-template-columns:1fr 1fr; } .grid2{ grid-template-columns:1fr; } }
+
+      .btn{
+        display:inline-flex; align-items:center; justify-content:center; gap:7px;
+        border:0; border-radius:980px; padding:9px 18px; font-size:14.5px; font-weight:600;
+        background:var(--accent); color:#fff; box-shadow:0 5px 14px rgba(0,113,227,.28);
+        transition:transform .12s ease, background .15s ease;
+      }
+      .btn:hover{ background:#0077ed; }
+      .btn:active{ transform:scale(.97); }
+      .btn.ghost{ background:var(--card-strong); color:var(--text); box-shadow:var(--shadow-sm); border:1px solid var(--stroke); }
+      .btn.ghost:hover{ background:var(--hover); }
+      .btn.danger{ background:#ff3b30; box-shadow:0 5px 14px rgba(255,59,48,.28); }
+      .btn.danger:hover{ background:#e0342c; }
+      .btn.sm{ padding:6px 13px; font-size:13.5px; min-height:2rem; }
+      .icon-btn{
+        display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px;
+        border:0; border-radius:10px; background:transparent; color:var(--text3); font-size:17px; line-height:1;
+      }
+      .icon-btn:hover{ background:var(--danger-bg); color:var(--danger); }
+
+      /* ---------- todo rows ---------- */
+      .period-label{ font-size:13px; font-weight:700; color:var(--text2); letter-spacing:.04em; margin:14px 0 6px; }
+      .period-label:first-of-type{ margin-top:4px; }
+      .todo{ display:flex; align-items:center; gap:12px; padding:10px 8px; border-radius:14px; }
+      .todo:hover{ background:var(--hover); }
+      .check{
+        flex:0 0 27px; width:27px; height:27px; min-height:27px; border-radius:50%;
+        border:2px solid var(--text3); background:transparent; padding:0;
+        display:inline-flex; align-items:center; justify-content:center;
+      }
+      .check svg{ width:15px; height:15px; stroke:#fff; opacity:0; }
+      .check.done{ background:var(--accent); border-color:var(--accent); }
+      .check.done svg{ opacity:1; }
+      .todo .t{ flex:1 1 auto; min-width:0; font-size:15.5px; overflow-wrap:anywhere; }
+      .todo.done .t{ color:var(--text3); text-decoration:line-through; }
+      .todo.overdue .t{ color:var(--danger); font-weight:600; }
+      .tag{ flex:0 0 auto; font-size:11.5px; font-weight:600; padding:3px 9px; border-radius:980px; background:var(--hover); color:var(--text2); }
+      .tag.red{ background:var(--danger-bg); color:var(--danger); }
+      .tag.orange{ background:var(--warn-bg); color:var(--warn); }
+      .tag.green{ background:var(--ok-bg); color:var(--ok); }
+      .tag.blue{ background:rgba(0,113,227,.13); color:var(--accent-ink); }
+      .empty{ padding:22px 10px; text-align:center; color:var(--text3); font-size:14px; line-height:1.6; }
+
+      /* ---------- memo ---------- */
+      .memo-row{ display:flex; gap:8px; }
+      .memo-row input{ flex:1 1 auto; min-width:0; }
+      .memo-item{ display:flex; align-items:flex-start; gap:10px; padding:9px 8px; border-radius:12px; }
+      .memo-item:hover{ background:var(--hover); }
+      .memo-item .m{ flex:1 1 auto; font-size:15px; line-height:1.5; overflow-wrap:anywhere; }
+      .memo-item time{ display:block; font-size:12px; color:var(--text3); margin-top:2px; }
+
+      /* ---------- inputs ---------- */
+      .field{ margin-bottom:14px; }
+      .field label{ display:block; font-size:13.5px; font-weight:600; color:var(--text2); margin-bottom:6px; }
+      .field input,.field select,.field textarea{
+        width:100%; padding:10px 13px; border-radius:12px; border:1px solid var(--stroke);
+        background:var(--input); outline:none;
+      }
+      .field textarea{ min-height:76px; resize:vertical; }
+      .field input:focus,.field select:focus,.field textarea:focus{ border-color:var(--accent); box-shadow:0 0 0 3px rgba(0,113,227,.18); }
+      .searchbar{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+      .searchbar input[type="search"]{
+        flex:1 1 220px; padding:10px 14px; border-radius:12px; border:1px solid var(--stroke); background:var(--input); outline:none;
+      }
+      .searchbar input[type="search"]:focus{ border-color:var(--accent); box-shadow:0 0 0 3px rgba(0,113,227,.18); }
+      .chips{ display:flex; gap:8px; flex-wrap:wrap; }
+      .chip{
+        border:1px solid var(--stroke); background:var(--card); color:var(--text);
+        border-radius:980px; padding:7px 15px; font-size:13.5px; font-weight:550; min-height:2.25rem;
+      }
+      .chip.active{ background:var(--accent); border-color:var(--accent); color:#fff; }
+
+      /* ---------- summary cards ---------- */
+      .sum-card{ padding:18px 20px; cursor:pointer; text-align:left; width:100%; font:inherit; color:inherit; transition:transform .15s ease, box-shadow .15s ease; }
+      .sum-card:hover{ transform:translateY(-2px); box-shadow:var(--shadow); }
+      .sum-card .sc-head{ display:flex; align-items:center; gap:9px; font-size:14px; font-weight:650; color:var(--text2); margin-bottom:10px; }
+      .sum-card .sc-head svg{ width:19px; height:19px; stroke:var(--accent); }
+      .sum-card .big{ font-size:24px; font-weight:700; letter-spacing:-.01em; }
+      .sum-card .lines{ font-size:14px; line-height:1.65; color:var(--text); }
+      .sum-card .lines .muted{ color:var(--text3); }
+      .sum-card .go{ margin-top:10px; font-size:13px; font-weight:600; color:var(--accent-ink); }
+
+      /* ---------- list rows ---------- */
+      .row-item{ display:flex; align-items:center; gap:12px; padding:12px 10px; border-radius:14px; }
+      .row-item:hover{ background:var(--hover); }
+      .row-item .main{ flex:1 1 auto; min-width:0; }
+      .row-item .title{ font-size:15.5px; font-weight:600; overflow-wrap:anywhere; }
+      .row-item .meta{ font-size:13px; color:var(--text2); margin-top:2px; line-height:1.55; overflow-wrap:anywhere; }
+      .stat-num{ font-size:30px; font-weight:750; letter-spacing:-.02em; }
+      .stat-lab{ font-size:13px; color:var(--text2); margin-top:2px; }
+      .seg{ display:inline-flex; flex-wrap:wrap; justify-content:flex-end; background:var(--hover); border-radius:980px; padding:3px; gap:2px; max-width:100%; }
+      .seg button{ border:0; background:transparent; border-radius:980px; padding:5px 12px; font-size:13px; font-weight:600; color:var(--text2); min-height:1.9rem; white-space:nowrap; }
+      .seg button.on{ background:var(--card-strong); color:var(--text); box-shadow:var(--shadow-sm); }
+      .meal-slot{ display:flex; align-items:center; gap:12px; padding:13px 10px; border-radius:14px; }
+      .meal-slot:hover{ background:var(--hover); }
+      .meal-slot .ic{ flex:0 0 40px; width:40px; height:40px; border-radius:12px; background:var(--hover); display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:700; color:var(--accent-ink); }
+      .date-nav{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+      .date-nav input[type="date"]{ padding:8px 12px; border-radius:12px; border:1px solid var(--stroke); background:var(--input); }
+      .game-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; align-items:start; }
+      @media (max-width:1080px){ .game-grid{ grid-template-columns:1fr; } }
+      .game-card{ padding:16px; margin-bottom:12px; }
+      .game-card .gname{ font-size:16.5px; font-weight:650; }
+      .theme-row{ display:flex; gap:12px; flex-wrap:wrap; }
+      .theme-dot{ width:64px; height:44px; border-radius:14px; border:2px solid transparent; cursor:pointer; padding:0; }
+      .theme-dot.on{ border-color:var(--accent); box-shadow:0 0 0 3px rgba(0,113,227,.2); }
+      .danger-zone{ border:1px solid rgba(255,59,48,.35); }
+      .kv{ display:flex; justify-content:space-between; gap:12px; padding:9px 2px; font-size:14.5px; border-bottom:1px solid var(--stroke); }
+      .kv:last-child{ border-bottom:0; }
+      .kv b{ font-weight:650; }
+
+      /* ---------- offline guide / storage ---------- */
+      .offline-guide{ position:relative; padding:20px 44px 20px 20px; margin-bottom:18px; }
+      .offline-guide h2{ margin:0 0 6px; font-size:17px; font-weight:650; padding-right:8px; }
+      .offline-guide p{ margin:0 0 10px; font-size:14px; line-height:1.65; color:var(--text2); }
+      .offline-guide ul{ margin:0; padding-left:20px; font-size:14.5px; line-height:1.75; color:var(--text); }
+      .offline-guide ul b{ font-weight:650; }
+      .offline-guide .guide-close{
+        position:absolute; top:12px; right:12px; width:34px; height:34px;
+        border:0; border-radius:10px; background:transparent; color:var(--text3); font-size:19px; line-height:1;
+        display:inline-flex; align-items:center; justify-content:center;
+      }
+      .offline-guide .guide-close:hover{ background:var(--hover); color:var(--text); }
+      .offline-guide .guide-foot{ margin-top:12px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+      .storage-banner{
+        max-width:1360px; margin:16px auto 0; padding:0 20px; position:relative; z-index:2;
+      }
+      .storage-banner-inner{
+        background:var(--warn-bg); border:1px solid rgba(255,149,0,.45); color:var(--text);
+        border-radius:16px; padding:16px 18px; box-shadow:var(--shadow-sm);
+      }
+      html[data-dark="1"] .storage-banner-inner{ border-color:rgba(255,179,64,.4); }
+      .storage-banner-inner strong{ display:block; font-size:15.5px; margin-bottom:5px; }
+      .storage-banner-inner p{ margin:0; font-size:14px; line-height:1.65; color:var(--text2); }
+      .storage-banner-inner p b{ color:var(--text); }
+      .storage-status{ display:flex; align-items:flex-start; gap:12px; padding:13px 14px; border-radius:14px; margin-top:4px; }
+      .storage-status.ok{ background:var(--ok-bg); }
+      .storage-status.bad{ background:var(--danger-bg); }
+      .storage-status .ss-dot{ flex:0 0 10px; width:10px; height:10px; border-radius:50%; margin-top:6px; }
+      .storage-status.ok .ss-dot{ background:var(--ok); }
+      .storage-status.bad .ss-dot{ background:var(--danger); }
+      .storage-status .ss-title{ font-size:15px; font-weight:650; }
+      .storage-status .ss-desc{ font-size:13.5px; line-height:1.6; color:var(--text2); margin-top:2px; }
+      .guide-list{ margin:0; padding-left:20px; font-size:14.5px; line-height:1.8; }
+      @media (max-width:860px){ .storage-banner{ padding:0 12px; margin-top:12px; } }
+
+      /* ---------- modal / toast ---------- */
+      .overlay{
+        position:fixed; inset:0; z-index:50; background:rgba(20,22,30,.32);
+        backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+        display:none; align-items:center; justify-content:center; padding:18px;
+      }
+      .overlay.open{ display:flex; }
+      .modal{
+        width:min(500px,94vw); max-height:88vh; overflow:auto; padding:24px;
+        background:var(--card-strong); border:1px solid var(--stroke); border-radius:24px;
+        backdrop-filter:blur(26px) saturate(170%); -webkit-backdrop-filter:blur(26px) saturate(170%);
+        box-shadow:0 24px 60px rgba(0,0,0,.25);
+      }
+      .modal h3{ margin:0 0 16px; font-size:19px; font-weight:700; }
+      .modal .mfoot{ display:flex; gap:10px; justify-content:flex-end; margin-top:18px; flex-wrap:wrap; }
+      .modal p{ font-size:14.5px; line-height:1.65; color:var(--text2); }
+      #toast{
+        position:fixed; left:50%; bottom:26px; transform:translate(-50%,20px); z-index:80;
+        background:rgba(30,30,34,.88); color:#fff; font-size:14px; font-weight:550;
+        padding:11px 20px; border-radius:980px; opacity:0; pointer-events:none; transition:all .25s ease;
+        backdrop-filter:blur(10px); max-width:88vw; text-align:center;
+      }
+      #toast.show{ opacity:1; transform:translate(-50%,0); }
+
+      /* ---------- responsive ---------- */
+      @media (max-width:860px){
+        .app{ flex-direction:column; padding:12px; gap:14px; }
+        .sidebar{ position:static; flex:none; width:100%; padding:14px; }
+        .side-date{ border-bottom:0; margin-bottom:8px; padding-bottom:2px; }
+        .side-foot{ display:none; }
+        .nav{ flex-direction:row; flex-wrap:wrap; gap:6px; }
+        .nav button{ width:auto; padding:9px 13px; font-size:14px; border-radius:980px; background:var(--hover); }
+        .nav button svg{ display:none; }
+        .grid3{ grid-template-columns:1fr; }
+        .page-head h1{ font-size:24px; }
+      }
+      @media (prefers-reduced-motion: reduce){
+        *{ transition:none !important; }
+      }
+
+      /* ---------- save status / quick actions / attention ---------- */
+      .statusbar{ position:relative; z-index:2; max-width:1360px; margin:0 auto; padding:14px 20px 0; display:flex; justify-content:flex-end; }
+      .save-status{ display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:var(--text2); background:var(--card); border:1px solid var(--stroke); border-radius:980px; padding:6px 8px 6px 14px; backdrop-filter:blur(18px) saturate(170%); -webkit-backdrop-filter:blur(18px) saturate(170%); box-shadow:var(--shadow-sm); }
+      .save-status .dot{ flex:0 0 8px; width:8px; height:8px; border-radius:50%; background:var(--ok); }
+      .save-status.saving .dot{ background:var(--warn); }
+      .save-status.error{ color:var(--danger); }
+      .save-status.error .dot{ background:var(--danger); }
+      .save-status button{ border:0; background:var(--danger); color:#fff; border-radius:980px; padding:4px 13px; font-size:12.5px; font-weight:700; min-height:1.8rem; }
+      .quick-grid{ display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:18px; }
+      .quick-btn{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; min-height:78px; padding:14px 8px; border:1px solid var(--stroke); border-radius:18px; background:var(--card); backdrop-filter:blur(22px) saturate(170%); -webkit-backdrop-filter:blur(22px) saturate(170%); box-shadow:var(--shadow-sm); font-size:15px; font-weight:650; color:var(--text); }
+      .quick-btn svg{ width:24px; height:24px; stroke:var(--accent); }
+      .quick-btn:active{ transform:scale(.97); }
+      .attn-row{ display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:11px 10px; border:0; background:transparent; border-radius:12px; font-size:15px; color:var(--text); }
+      .attn-row:hover{ background:var(--hover); }
+      .attn-dot{ flex:0 0 9px; width:9px; height:9px; border-radius:50%; background:var(--warn); }
+      .attn-row.red .attn-dot{ background:var(--danger); }
+      .attn-go{ flex:0 0 auto; color:var(--accent-ink); font-weight:600; font-size:13.5px; }
+      .empty .btn{ margin-top:10px; }
+      .btn.big{ padding:14px 28px; font-size:16.5px; min-height:54px; }
+      .hub-tabs{ display:flex; gap:8px; margin:2px 0 16px; }
+      .hub-tabs button{ flex:1 1 0; min-height:48px; padding:8px 6px; border:1px solid var(--stroke); background:var(--card); border-radius:14px; font-size:14.5px; font-weight:650; color:var(--text2); backdrop-filter:blur(18px) saturate(170%); -webkit-backdrop-filter:blur(18px) saturate(170%); }
+      .hub-tabs button.on{ background:var(--accent); color:#fff; border-color:var(--accent); }
+      .modal .mhead{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:16px; }
+      .modal .mhead h3{ margin:0; }
+      .modal-x{ flex:0 0 40px; width:40px; height:40px; min-height:40px; border:0; border-radius:12px; background:var(--hover); color:var(--text2); font-size:20px; line-height:1; display:inline-flex; align-items:center; justify-content:center; }
+      .set-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:9px 0; border-bottom:1px solid var(--stroke); }
+      .set-row:last-child{ border-bottom:0; }
+      .set-lab{ font-size:13.5px; font-weight:650; color:var(--text2); flex:0 0 46px; }
+      .stepper{ display:inline-flex; align-items:center; gap:6px; }
+      .stepper button{ width:38px; height:38px; min-height:38px; padding:0; border-radius:12px; border:1px solid var(--stroke); background:var(--input); font-size:18px; font-weight:700; color:var(--text); display:inline-flex; align-items:center; justify-content:center; }
+      .stepper input{ width:56px; text-align:center; padding:8px 2px; border-radius:10px; border:1px solid var(--stroke); background:var(--input); }
+      .stepper .unit{ font-size:12.5px; color:var(--text2); }
+      .tabbar{ display:none; }
+
+      /* ---------- mobile: bottom nav + bottom sheet ---------- */
+      @media (max-width:860px){
+        .statusbar{ padding:12px 12px 0; }
+        .sidebar{ display:none; }
+        .quick-grid{ grid-template-columns:1fr 1fr; }
+        .quick-btn{ min-height:64px; flex-direction:row; font-size:15.5px; }
+        .tabbar{ display:flex; position:fixed; left:0; right:0; bottom:0; z-index:60; gap:4px; padding:6px 6px calc(6px + env(safe-area-inset-bottom)); background:var(--card-strong); border-top:1px solid var(--stroke); backdrop-filter:blur(24px) saturate(170%); -webkit-backdrop-filter:blur(24px) saturate(170%); box-shadow:0 -6px 24px rgba(50,60,120,.12); }
+        .tabbar button{ flex:1 1 0; min-height:52px; border:0; background:transparent; border-radius:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; font-size:12px; font-weight:600; color:var(--text2); padding:4px 2px; }
+        .tabbar button svg{ width:22px; height:22px; stroke:currentColor; }
+        .tabbar button.active{ background:var(--accent); color:#fff; }
+        body{ padding-bottom:84px; }
+        #toast{ bottom:96px; }
+        .overlay{ align-items:flex-end; padding:0; }
+        .modal{ width:100%; max-height:92vh; border-radius:24px 24px 0 0; padding:20px 18px calc(16px + env(safe-area-inset-bottom)); }
+        .modal .mfoot{ position:sticky; bottom:calc(-16px - env(safe-area-inset-bottom)); background:var(--card-strong); padding:12px 0 2px; margin-top:14px; }
+        .modal .mfoot .btn{ flex:1 1 0; min-height:52px; font-size:16px; }
+      }
+
+      /* ---------- 精致化：分层毛玻璃 / 模块色 / 按压反馈 ---------- */
+      button{ touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+      .glass{
+        background:linear-gradient(150deg, rgba(255,255,255,.34), rgba(255,255,255,.05) 55%), var(--card);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.55), inset 0 0 0 1px rgba(255,255,255,.06), var(--shadow-sm);
+      }
+      html[data-dark="1"] .glass{
+        background:linear-gradient(150deg, rgba(255,255,255,.09), rgba(255,255,255,.015) 55%), var(--card);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.14), var(--shadow-sm);
+      }
+      .card{ padding:22px; }
+      .card h2::before{
+        content:""; display:inline-block; width:8px; height:8px; border-radius:50%;
+        background:var(--mc, var(--accent)); margin-right:9px; vertical-align:2px;
+        box-shadow:0 0 0 4px color-mix(in srgb, var(--mc, var(--accent)) 18%, transparent);
+      }
+      .nav button{ transition:background .18s ease, transform .18s ease; }
+      .nav button svg{ stroke:var(--mc, var(--text2)); transition:transform .18s ease; }
+      .nav button:hover svg{ transform:scale(1.12); }
+      .nav button.active svg{ stroke:#fff; }
+      .nav button:active{ transform:scale(.97); }
+      .tabbar button{ transition:background .18s ease, transform .15s ease; }
+      .tabbar button:active{ transform:scale(.94); }
+      .btn,.chip,.icon-btn,.theme-dot,.seg button,.hub-tabs button,.stepper button,.modal-x,.guide-close,.save-status button{
+        transition:transform .16s cubic-bezier(.34,1.4,.64,1), background .18s ease, box-shadow .18s ease, color .18s ease, border-color .18s ease;
+      }
+      .btn:active,.chip:active,.theme-dot:active,.seg button:active,.hub-tabs button:active,.stepper button:active{ transform:scale(.95); }
+      .icon-btn:active,.modal-x:active,.guide-close:active{ transform:scale(.82); }
+      .chip:hover,.hub-tabs button:hover{ box-shadow:var(--shadow-sm); }
+      .todo,.row-item,.meal-slot,.memo-item{ transition:background .18s ease, transform .18s ease; }
+      .sum-card{
+        position:relative; overflow:hidden;
+        transition:transform .22s cubic-bezier(.22,.9,.3,1.2), box-shadow .22s ease;
+      }
+      .sum-card:hover{ transform:translateY(-4px); box-shadow:inset 0 1px 0 rgba(255,255,255,.55), var(--shadow); }
+      .sum-card:active{ transform:scale(.975); }
+      .sum-card .sc-head svg{
+        width:28px; height:28px; padding:5px; border-radius:9px; box-sizing:border-box;
+        stroke:var(--mc, var(--accent)); background:color-mix(in srgb, var(--mc, var(--accent)) 15%, transparent);
+      }
+      .sum-card .go{ color:var(--mc, var(--accent-ink)); }
+      .quick-btn{
+        position:relative; overflow:hidden;
+        transition:transform .22s cubic-bezier(.22,.9,.3,1.2), box-shadow .22s ease;
+      }
+      .quick-btn:hover{ transform:translateY(-3px); box-shadow:var(--shadow); }
+      .quick-btn:active{ transform:scale(.96); }
+      .quick-btn svg{
+        width:34px; height:34px; padding:6px; border-radius:11px; box-sizing:border-box;
+        stroke:var(--mc, var(--accent)); background:color-mix(in srgb, var(--mc, var(--accent)) 15%, transparent);
+      }
+      .attn-row{ position:relative; overflow:hidden; transition:background .18s ease, transform .18s cubic-bezier(.34,1.4,.64,1); }
+      .attn-row:active{ transform:scale(.98); }
+      .game-card{ transition:transform .22s ease, box-shadow .22s ease; }
+      .game-card:hover{ transform:translateY(-3px); box-shadow:var(--shadow); }
+      /* 涟漪 */
+      .btn,.sum-card,.quick-btn,.attn-row,.chip,.nav button,.tabbar button,.hub-tabs button{ position:relative; }
+      .btn,.chip,.nav button,.tabbar button,.hub-tabs button{ overflow:hidden; }
+      .ripple{
+        position:absolute; border-radius:50%; pointer-events:none; z-index:0;
+        background:radial-gradient(circle, rgba(255,255,255,.55) 0%, rgba(255,255,255,.18) 55%, transparent 70%);
+        transform:scale(0); animation:rippleGo .55s ease-out forwards;
+      }
+      html[data-dark="1"] .ripple{ background:radial-gradient(circle, rgba(255,255,255,.32) 0%, rgba(255,255,255,.1) 55%, transparent 70%); }
+      @keyframes rippleGo{ to{ transform:scale(1); opacity:0; } }
+      /* 打勾动效 */
+      .check{ transition:background .2s ease, border-color .2s ease, transform .18s cubic-bezier(.34,1.6,.64,1); }
+      .check:active{ transform:scale(.82); }
+      .check.done{ animation:checkPop .38s cubic-bezier(.34,1.6,.64,1); }
+      .check.done svg path{ stroke-dasharray:24; stroke-dashoffset:24; animation:checkDraw .32s .05s ease forwards; }
+      @keyframes checkPop{ 0%{ transform:scale(.7); } 55%{ transform:scale(1.18); } 100%{ transform:scale(1); } }
+      @keyframes checkDraw{ to{ stroke-dashoffset:0; } }
+      /* 页面切换 */
+      main.page-enter{ animation:pageIn .3s cubic-bezier(.22,.8,.3,1) both; }
+      @keyframes pageIn{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:translateY(0); } }
+      /* 深夜模式开关 */
+      .mode-card{ border-color:color-mix(in srgb, var(--accent) 35%, var(--stroke)); }
+      .mode-row{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+      .mode-row .mode-state{ flex:1 1 180px; min-width:0; }
+      .mode-row .mode-state .ms1{ font-size:16.5px; font-weight:700; }
+      .mode-row .mode-state .ms2{ font-size:13.5px; color:var(--text2); margin-top:3px; line-height:1.55; }
+      .switch{
+        flex:0 0 auto; width:60px; height:34px; min-height:34px; border-radius:980px; border:1px solid var(--stroke);
+        background:var(--hover); padding:3px; display:inline-flex; align-items:center;
+        transition:background .25s ease, transform .16s cubic-bezier(.34,1.4,.64,1);
+      }
+      .switch:active{ transform:scale(.93); }
+      .switch .knob{
+        width:26px; height:26px; border-radius:50%; background:var(--card-strong);
+        box-shadow:0 2px 8px rgba(0,0,0,.22); display:flex; align-items:center; justify-content:center;
+        transition:transform .28s cubic-bezier(.34,1.35,.64,1), background .25s ease;
+      }
+      .switch .knob svg{ width:15px; height:15px; stroke:var(--warn); }
+      .switch[aria-checked="true"]{ background:#2c2c38; border-color:#2c2c38; }
+      html[data-dark="1"] .switch[aria-checked="true"]{ background:var(--accent); border-color:var(--accent); }
+      .switch[aria-checked="true"] .knob{ transform:translateX(26px); background:#ffd60a; }
+      .switch[aria-checked="true"] .knob svg{ stroke:#7a5b00; }
+      .mode-toggle-btn svg{ width:18px; height:18px; stroke:currentColor; }
+      @media (prefers-reduced-motion: reduce){
+        main.page-enter,.check.done,.check.done svg path,.ripple{ animation:none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="statusbar"><span class="save-status" id="saveStatus"><span class="dot" aria-hidden="true"></span><span id="saveStatusText">已保存 ✓</span><button type="button" id="saveRetry" hidden>重试</button></span></div>
+    <div id="storageAlert" class="storage-banner" hidden></div>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="side-date">
+          <div class="d1" id="sideDate">—</div>
+          <div class="d2" id="sideWeek">—</div>
+        </div>
+        <nav class="nav" id="nav" aria-label="主导航"></nav>
+        <div class="side-foot">不用登录、不用联网。数据只保存在当前设备的浏览器里，手机和电脑各存各的、不互通。记得定期在「数据与设置」里导出备份。</div>
+      </aside>
+      <main id="content" aria-live="polite"></main>
+    </div>
+
+    <div class="overlay" id="overlay">
+      <div class="modal" role="dialog" aria-modal="true" id="modalBox"></div>
+    </div>
+    <input type="file" id="importFile" accept=".json,application/json" hidden />
+    <nav class="tabbar" id="tabbar" aria-label="手机导航"></nav>
+    <div id="toast" role="status"></div>
+
+    <script>
+      "use strict";
+      /* ================= 数据层（Phase 0） ================= */
+      var KEY = "worklife.app.v1";
+      function checkStorage(){
+        try{
+          var k = "__worklife_test__";
+          localStorage.setItem(k, "1");
+          var ok = localStorage.getItem(k) === "1";
+          localStorage.removeItem(k);
+          return ok;
+        }catch(e){ return false; }
+      }
+      var STORAGE_OK = checkStorage();
+      function blankData(){
+        return {
+          todos: [], memos: [], workouts: [], templates: [], meals: [], games: [],
+          notes: [], infos: [], resources: [],
+          settings: { theme: "sky", hideGuide: false, lastBackupAt: 0, mode: "auto" }
+        };
+      }
+      function loadData(){
+        if(!STORAGE_OK) return blankData();
+        try{
+          var raw = localStorage.getItem(KEY);
+          if(!raw) return blankData();
+          var d = JSON.parse(raw);
+          var b = blankData();
+          for(var k in b){ if(d[k] !== undefined) b[k] = d[k]; }
+          if(!b.settings) b.settings = { theme: "sky", hideGuide: false, lastBackupAt: 0 };
+          if(b.settings.lastBackupAt == null) b.settings.lastBackupAt = 0;
+          return b;
+        }catch(e){ return blankData(); }
+      }
+      var DB = loadData();
+      function setSaveStatus(state){
+        var box = document.getElementById("saveStatus");
+        if(!box) return;
+        var txt = document.getElementById("saveStatusText");
+        var retry = document.getElementById("saveRetry");
+        box.classList.remove("saving", "error");
+        if(state === "saving"){ box.classList.add("saving"); txt.textContent = "保存中…"; retry.hidden = true; }
+        else if(state === "error"){ box.classList.add("error"); txt.textContent = "保存失败"; retry.hidden = false; }
+        else { txt.textContent = "已保存 ✓"; retry.hidden = true; }
+      }
+      function save(){
+        setSaveStatus("saving");
+        if(!STORAGE_OK){
+          setSaveStatus("error");
+          showStorageAlert();
+          toast("当前浏览器无法保存数据，请到「数据与设置」导出备份");
+          return;
+        }
+        try{ localStorage.setItem(KEY, JSON.stringify(DB)); setSaveStatus("saved"); }
+        catch(e){
+          STORAGE_OK = false;
+          setSaveStatus("error");
+          showStorageAlert();
+          toast("保存失败：当前浏览器无法保存，请导出备份留存");
+          if(current === "settings" || current === "mine") render();
+        }
+      }
+      /* ---------- 备份快照（独立存储键，避免快照套快照） ---------- */
+      var SNAP_KEY = "worklife.app.snaps.v1";
+      function loadSnaps(){
+        try{
+          var r = localStorage.getItem(SNAP_KEY);
+          var a = r ? JSON.parse(r) : [];
+          return Array.isArray(a) ? a : [];
+        }catch(e){ return []; }
+      }
+      var SNAPS = loadSnaps();
+      function saveSnaps(){
+        try{ localStorage.setItem(SNAP_KEY, JSON.stringify(SNAPS)); }
+        catch(e){
+          var kept = SNAPS.filter(function(s){ return s.keep; });
+          var rest = SNAPS.filter(function(s){ return !s.keep; }).slice(0, 10);
+          SNAPS = kept.concat(rest).sort(function(a,b){ return b.at - a.at; });
+          try{ localStorage.setItem(SNAP_KEY, JSON.stringify(SNAPS)); }catch(e2){}
+        }
+      }
+      function makeSnapshot(label){
+        if(!STORAGE_OK) return;
+        SNAPS.unshift({ id: uid(), at: Date.now(), label: label || "", keep: false, data: JSON.parse(JSON.stringify(DB)) });
+        var kept = [], rest = [];
+        SNAPS.forEach(function(s){ (s.keep ? kept : rest).push(s); });
+        SNAPS = kept.concat(rest.slice(0, 30));
+        SNAPS.sort(function(a,b){ return b.at - a.at; });
+        saveSnaps();
+        DB.settings = DB.settings || { theme: "sky", hideGuide: false, lastBackupAt: 0 };
+        DB.settings.lastBackupAt = Date.now();
+      }
+      function normalizeData(d){
+        var b = blankData();
+        if(d && typeof d === "object" && !Array.isArray(d)){
+          for(var k in b){ if(d[k] !== undefined) b[k] = d[k]; }
+          if(d.settings && typeof d.settings === "object") b.settings = d.settings;
+        }
+        if(!b.settings) b.settings = { theme: "sky", hideGuide: false, lastBackupAt: 0 };
+        if(b.settings.lastBackupAt == null) b.settings.lastBackupAt = 0;
+        return b;
+      }
+      /* ---------- 软删辅助 ---------- */
+      function liveList(key){ return DB[key].filter(function(x){ return !x.deleted_at; }); }
+      function findItem(key, id){
+        var r = DB[key].filter(function(x){ return x.id === id; });
+        return r.length ? r[0] : null;
+      }
+      function showStorageAlert(){
+        var box = document.getElementById("storageAlert");
+        if(!box) return;
+        if(STORAGE_OK){ box.hidden = true; box.innerHTML = ""; return; }
+        box.hidden = false;
+        box.innerHTML = '<div class="storage-banner-inner" role="alert">' +
+          '<strong>⚠ 当前浏览器无法保存数据</strong>' +
+          '<p>这个浏览器打开本地文件时限制了本地存储，你现在填的内容<b>关掉页面后可能就没了</b>，不会自动留在这台设备上。请不要直接关页面——先去 <b>「数据与设置」→ 导出备份</b>，把数据存成文件；下次打开后用「导入备份恢复」把文件选回来。也可以换一个浏览器打开这个文件再试（手机上可用系统自带浏览器或 Chrome，电脑上双击文件用浏览器打开）。</p>' +
+          '<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn sm" data-storage-goto="settings">去导出备份</button></div>' +
+          '</div>';
+        var btn = box.querySelector("[data-storage-goto]");
+        if(btn) btn.addEventListener("click", function(){ go("settings"); });
+      }
+      function offlineGuideListHTML(){
+        return '<li><b>不用登录、不用联网：</b>打开就能用，不需要账号，也不需要网络。</li>' +
+          '<li><b>数据只存在当前设备的浏览器里：</b>你在这台手机或这台电脑上填的内容，就保存在这台设备的浏览器中。</li>' +
+          '<li><b>手机和电脑各存各的、不互通：</b>手机上记的不会自动跑到电脑上，两边是两份独立的数据。</li>' +
+          '<li><b>记得定期导出备份：</b>去「数据与设置」点「导出备份」，把数据存成一个文件留好。</li>' +
+          '<li><b>换设备或清了浏览器数据后：</b>在新设备打开本页，去「数据与设置」用「导入备份恢复」选回备份文件，数据就能回来。</li>' +
+          '<li><b>下载后怎么打开：</b>手机在「文件管理 → Downloads / 下载」里点这个文件，选「用浏览器打开」；电脑上双击文件、用浏览器打开即可，之后可断网使用。</li>';
+      }
+      function storageStatusHTML(){
+        if(STORAGE_OK){
+          return '<div class="storage-status ok"><span class="ss-dot" aria-hidden="true"></span><div><div class="ss-title">本地存储：可用</div><div class="ss-desc">数据能正常保存在当前设备的浏览器里，刷新、关机重启都不会丢。仍建议定期导出备份，以防清理浏览器数据或换设备。</div></div></div>';
+        }
+        return '<div class="storage-status bad"><span class="ss-dot" aria-hidden="true"></span><div><div class="ss-title">本地存储：不可用</div><div class="ss-desc">当前浏览器限制了本地存储，现在填的内容关掉页面后可能丢失。请在本页停留期间完成填写，并及时点下方「导出备份」存成文件；下次用「导入备份恢复」选回该文件。也可以换一个浏览器打开本文件再试。</div></div></div>';
+      }
+      function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+      /* ================= 工具 ================= */
+      function esc(s){
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+          return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+        });
+      }
+      function pad(n){ return (n < 10 ? "0" : "") + n; }
+      function dateStr(d){
+        return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+      }
+      function todayStr(){ return dateStr(new Date()); }
+      function parseD(s){ var p = s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
+      function fmtDate(s){
+        if(!s) return "";
+        var d = parseD(s), t = new Date(); t.setHours(0,0,0,0);
+        var diff = Math.round((d - t) / 86400000);
+        if(diff === 0) return "今天";
+        if(diff === 1) return "明天";
+        if(diff === -1) return "昨天";
+        return s.slice(5).replace("-", "月") + "日";
+      }
+      function daysLeft(s){
+        if(!s) return null;
+        var d = parseD(s), t = new Date(); t.setHours(0,0,0,0);
+        return Math.round((d - t) / 86400000);
+      }
+      function weekRange(){
+        var now = new Date(); now.setHours(0,0,0,0);
+        var start = new Date(now); start.setDate(now.getDate() - ((now.getDay()+6)%7));
+        var end = new Date(start); end.setDate(start.getDate()+6); end.setHours(23,59,59,999);
+        return { start: start, end: end };
+      }
+      function inThisWeek(s){
+        if(!s) return false;
+        var d = parseD(s), w = weekRange();
+        return d >= w.start && d <= w.end;
+      }
+      function fmtDur(min){
+        min = Math.round(min || 0);
+        if(min <= 0) return "0 分钟";
+        if(min < 60) return min + " 分钟";
+        var h = Math.floor(min/60), m = min % 60;
+        return h + " 小时" + (m ? " " + m + " 分" : "");
+      }
+      function fmtTime(ts){
+        var d = new Date(ts);
+        return (d.getMonth()+1) + "月" + d.getDate() + "日 " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+      }
+      var WEEK_CN = ["日","一","二","三","四","五","六"];
+      var PERIODS = ["上午","下午","晚上"];
+
+      function toast(msg){
+        var t = document.getElementById("toast");
+        t.textContent = msg; t.classList.add("show");
+        clearTimeout(t._h);
+        t._h = setTimeout(function(){ t.classList.remove("show"); }, 2200);
+      }
+
+      /* ================= 弹窗 ================= */
+      var overlay = document.getElementById("overlay");
+      var modalBox = document.getElementById("modalBox");
+      function closeModal(){ overlay.classList.remove("open"); modalBox.innerHTML = ""; }
+      overlay.addEventListener("click", function(e){ if(e.target === overlay) closeModal(); });
+      document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeModal(); });
+
+      function fieldHTML(f){
+        var v = f.value == null ? "" : f.value;
+        var req = f.required ? " required" : "";
+        var h = '<div class="field"><label for="mf-' + f.name + '">' + esc(f.label) + "</label>";
+        if(f.type === "select"){
+          h += '<select id="mf-' + f.name + '" name="' + f.name + '"' + req + ">";
+          f.options.forEach(function(o){
+            h += '<option value="' + esc(o) + '"' + (o === v ? " selected" : "") + ">" + esc(o) + "</option>";
+          });
+          h += "</select>";
+        } else if(f.type === "textarea"){
+          h += '<textarea id="mf-' + f.name + '" name="' + f.name + '" placeholder="' + esc(f.placeholder||"") + '"' + req + ">" + esc(v) + "</textarea>";
+        } else {
+          h += '<input id="mf-' + f.name + '" name="' + f.name + '" type="' + (f.type||"text") + '" value="' + esc(v) + '" placeholder="' + esc(f.placeholder||"") + '"' + (f.min != null ? ' min="' + f.min + '"' : "") + req + " />";
+          if(f.list && f.list.length){
+            h += '<datalist id="dl-' + f.name + '">' + f.list.map(function(o){ return "<option value=\"" + esc(o) + "\">"; }).join("") + "</datalist>";
+            h = h.replace('id="mf-' + f.name + '"', 'id="mf-' + f.name + '" list="dl-' + f.name + '"');
+          }
+        }
+        return h + "</div>";
+      }
+      /* fields: [{name,label,type,options,value,placeholder,required,min,list}] */
+      function formModal(title, fields, submitText, onSubmit){
+        modalBox.innerHTML = '<div class="mhead"><h3>' + esc(title) + '</h3><button type="button" class="modal-x" id="mclose" aria-label="关闭">×</button></div><form id="mform">' +
+          fields.map(fieldHTML).join("") +
+          '<div class="mfoot"><button type="button" class="btn ghost" id="mcancel">取消</button>' +
+          '<button type="submit" class="btn">' + esc(submitText || "保存") + "</button></div></form>";
+        overlay.classList.add("open");
+        document.getElementById("mcancel").addEventListener("click", closeModal);
+        document.getElementById("mclose").addEventListener("click", closeModal);
+        var first = modalBox.querySelector("input,select,textarea");
+        if(first) first.focus();
+        document.getElementById("mform").addEventListener("submit", function(e){
+          e.preventDefault();
+          var data = {};
+          fields.forEach(function(f){
+            var el = document.getElementById("mf-" + f.name);
+            data[f.name] = el ? el.value.trim() : "";
+          });
+          onSubmit(data);
+          closeModal();
+        });
+      }
+      function confirmModal(title, text, okText, danger, onOk){
+        modalBox.innerHTML = '<div class="mhead"><h3>' + esc(title) + '</h3><button type="button" class="modal-x" id="mclose" aria-label="关闭">×</button></div><p>' + esc(text) + '</p>' +
+          '<div class="mfoot"><button type="button" class="btn ghost" id="mcancel">再想想</button>' +
+          '<button type="button" class="btn' + (danger ? " danger" : "") + '" id="mok">' + esc(okText) + "</button></div>";
+        overlay.classList.add("open");
+        document.getElementById("mcancel").addEventListener("click", closeModal);
+        document.getElementById("mclose").addEventListener("click", closeModal);
+        document.getElementById("mok").addEventListener("click", function(){ closeModal(); onOk(); });
+      }
+
+      /* ================= 导航 ================= */
+      var ICONS = {
+        home: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>',
+        plan: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="m9 15.5 2 2 4-4.5"/></svg>',
+        fit: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>',
+        food: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.5v7a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2v-7"/><path d="M7 2.5V21M7 11.5V21"/><path d="M19 2.5c-1.8 1.2-2.8 3.6-2.8 6 0 2 1 3 2.8 3v10"/></svg>',
+        game: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8.5h12a4.5 4.5 0 0 1 4.4 5.4l-.7 3.4a3 3 0 0 1-5.2 1.4L14.8 17H9.2l-1.7 1.7a3 3 0 0 1-5.2-1.4l-.7-3.4A4.5 4.5 0 0 1 6 8.5Z"/><path d="M7.5 12v3M6 13.5h3"/><circle cx="16" cy="12.2" r=".4" fill="currentColor"/><circle cx="18" cy="14.6" r=".4" fill="currentColor"/></svg>',
+        book: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>',
+        radar: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/><path d="M12 12 19 5"/></svg>',
+        cap: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 4 10 5-10 5L2 9l10-5Z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v5"/></svg>',
+        gear: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5V12c0 1.7 3.6 3 8 3s8-1.3 8-3V5.5"/><path d="M4 12v6.5c0 1.7 3.6 3 8 3s8-1.3 8-3V12"/></svg>',
+        user: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg>',
+        pen: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z"/></svg>',
+        moon: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>',
+        sun: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg>'
+      };
+      /* 每模块一个识别色（浅色、深色下都够醒目） */
+      var MODCOLORS = {
+        home:"#2563eb", plan:"#0f766e", fitness:"#ea580c", food:"#db2777",
+        game:"#7c3aed", notes:"#b45309", info:"#0891b2", resource:"#16a34a",
+        settings:"#64748b", datahub:"#0891b2", mine:"#64748b"
+      };
+      function modeSetting(){ return (DB.settings && DB.settings.mode) || "auto"; }
+      function systemDark(){ return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches); }
+      function isDark(){ var m = modeSetting(); return m === "dark" || (m === "auto" && systemDark()); }
+      function applyAppearance(){
+        document.documentElement.setAttribute("data-dark", isDark() ? "1" : "0");
+      }
+      function modeToggleBtnHTML(){
+        var dark = isDark();
+        return '<button type="button" class="btn ghost mode-toggle-btn" data-action="mode-toggle" aria-label="切换深夜模式">' +
+          ICONS[dark ? "sun" : "moon"] + "<span>" + (dark ? "日间模式" : "深夜模式") + "</span></button>";
+      }
+      var PAGES = [
+        { id:"home",     name:"首页总览",     icon:"home" },
+        { id:"plan",     name:"今日计划",     icon:"plan" },
+        { id:"fitness",  name:"健身计划",     icon:"fit" },
+        { id:"food",     name:"饮食计划",     icon:"food" },
+        { id:"game",     name:"游戏娱乐",     icon:"game" },
+        { id:"notes",    name:"学习资料汇总", icon:"book" },
+        { id:"info",     name:"信息搜集平台", icon:"radar" },
+        { id:"resource", name:"学习资料平台", icon:"cap" },
+        { id:"settings", name:"数据与设置",   icon:"gear" }
+      ];
+      var current = "home";
+      var ui = { mealDate: todayStr(), noteCat: "全部", noteQ: "", infoCat: "全部", infoQ: "", resCat: "全部", resQ: "", hubTab: "notes", mineTab: "food" };
+
+      var navEl = document.getElementById("nav");
+      navEl.innerHTML = PAGES.map(function(p){
+        return '<button type="button" data-nav="' + p.id + '" style="--mc:' + (MODCOLORS[p.id] || "#0071e3") + '">' + ICONS[p.icon] + "<span>" + p.name + "</span></button>";
+      }).join("");
+      navEl.addEventListener("click", function(e){
+        var b = e.target.closest("[data-nav]");
+        if(b) go(b.getAttribute("data-nav"));
+      });
+      function go(page){
+        current = page;
+        var btns = navEl.querySelectorAll("[data-nav]");
+        btns.forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-nav") === page); });
+        render();
+        window.scrollTo({ top: 0 });
+      }
+
+      /* ---------- 手机底部导航（5 个入口） ---------- */
+      var tabbarEl = document.getElementById("tabbar");
+      var TABS = [
+        { id:"home", name:"首页", icon:"home" },
+        { id:"plan", name:"今日计划", icon:"plan" },
+        { id:"fitness", name:"运动", icon:"fit" },
+        { id:"data", name:"资料", icon:"book" },
+        { id:"mine", name:"我的", icon:"user" }
+      ];
+      tabbarEl.innerHTML = TABS.map(function(t){
+        return '<button type="button" data-tabgo="' + t.id + '">' + ICONS[t.icon] + "<span>" + t.name + "</span></button>";
+      }).join("");
+      tabbarEl.addEventListener("click", function(e){
+        var b = e.target.closest("[data-tabgo]");
+        if(!b) return;
+        var t = b.getAttribute("data-tabgo");
+        if(t === "data") go("datahub");
+        else if(t === "mine") go("mine");
+        else go(t);
+      });
+      function tabFor(page){
+        if(page === "home") return "home";
+        if(page === "plan") return "plan";
+        if(page === "fitness") return "fitness";
+        if(page === "notes" || page === "info" || page === "resource" || page === "datahub") return "data";
+        return "mine";
+      }
+      function updateTabbar(){
+        if(!tabbarEl) return;
+        var cur = tabFor(current);
+        tabbarEl.querySelectorAll("[data-tabgo]").forEach(function(b){
+          b.classList.toggle("active", b.getAttribute("data-tabgo") === cur);
+        });
+      }
+
+      /* ================= 通用小组件 ================= */
+      function checkSVG(){ return '<svg viewBox="0 0 24 24" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg>'; }
+      function todoRow(t, showDate){
+        var overdue = !t.done && t.date < todayStr();
+        var h = '<div class="todo' + (t.done ? " done" : "") + (overdue ? " overdue" : "") + '" data-swipe="todo-del" data-sid="' + t.id + '">' +
+          '<button type="button" class="check' + (t.done ? " done" : "") + '" data-action="todo-toggle" data-id="' + t.id + '" aria-label="标记完成">' + checkSVG() + "</button>" +
+          '<span class="t">' + esc(t.title) + "</span>";
+        if(t.priority && t.priority !== "普通") h += '<span class="tag ' + (t.priority === "紧急" ? "red" : "orange") + '">' + esc(t.priority) + "</span>";
+        if(overdue) h += '<span class="tag red">已过期 · ' + esc(fmtDate(t.date)) + "</span>";
+        else if(showDate) h += '<span class="tag">' + esc(fmtDate(t.date)) + "</span>";
+        if(!t.done) h += '<button type="button" class="btn ghost sm" data-action="todo-tomorrow" data-id="' + t.id + '">移到明天</button>';
+        h += '<button type="button" class="icon-btn" data-action="todo-del" data-id="' + t.id + '" aria-label="删除">×</button></div>';
+        return h;
+      }
+      function todosFor(date){ return DB.todos.filter(function(t){ return t.date === date && !t.deleted_at; }); }
+      function linkHTML(url){
+        if(!url) return "";
+        var u = url;
+        if(!/^https?:\/\//i.test(u)) u = "https://" + u;
+        return '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">打开链接 ↗</a>';
+      }
+      function headHTML(title, sub, btnHTML){
+        return '<div class="page-head"><div><h1>' + esc(title) + '</h1><div class="sub">' + esc(sub) + "</div></div>" + (btnHTML || "") + "</div>";
+      }
+      function emptyHTML(text){ return '<div class="empty">' + esc(text) + "</div>"; }
+      function emptyActionHTML(text, btnText, action){
+        return '<div class="empty">' + esc(text) + '<div><button type="button" class="btn sm" data-action="' + action + '">' + esc(btnText) + "</button></div></div>";
+      }
+
+      var content = document.getElementById("content");
+      function render(){
+        var fn = RENDER[current] || RENDER.home;
+        content.style.setProperty("--mc", MODCOLORS[current] || "#0071e3");
+        content.innerHTML = fn();
+        content.classList.remove("page-enter");
+        void content.offsetWidth;
+        content.classList.add("page-enter");
+        var after = AFTER[current];
+        if(after) after();
+        updateTabbar();
+      }
+
+      /* ================= 首页（Phase 1） ================= */
+      var QUICKCOLORS = { "todo-add":"#0f766e", "quick-memo":"#b45309", "workout-add":"#ea580c", "quick-meal":"#db2777", "note-add":"#2563eb" };
+      function quickBtn(action, icon, label){
+        return '<button type="button" class="quick-btn" style="--mc:' + (QUICKCOLORS[action] || "#0071e3") + '" data-action="' + action + '">' + ICONS[icon] + "<span>" + label + "</span></button>";
+      }
+      function quickGridHTML(){
+        return '<div class="quick-grid">' +
+          quickBtn("todo-add", "plan", "新建计划") +
+          quickBtn("quick-memo", "pen", "记备忘") +
+          quickBtn("workout-add", "fit", "记训练") +
+          quickBtn("quick-meal", "food", "记饮食") +
+          quickBtn("note-add", "book", "收资料") +
+          "</div>";
+      }
+      function attentionItems(){
+        var items = [], today = todayStr();
+        var od = liveList("todos").filter(function(t){ return !t.done && t.date < today; })
+          .sort(function(a,b){ return a.date < b.date ? -1 : 1; });
+        od.slice(0, 6).forEach(function(t){
+          items.push({ text: "待办已过期：" + t.title + "（" + fmtDate(t.date) + "）", page: "plan", red: true });
+        });
+        if(od.length > 6) items.push({ text: "还有 " + (od.length - 6) + " 条过期未完成的待办", page: "plan", red: true });
+        liveList("infos").filter(function(i){
+          if(!i.deadline) return false;
+          var dl = daysLeft(i.deadline);
+          return dl >= 0 && dl <= 3;
+        }).sort(function(a,b){ return a.deadline < b.deadline ? -1 : 1; }).forEach(function(i){
+          var dl = daysLeft(i.deadline);
+          items.push({ text: i.title + (dl === 0 ? " · 今天截止" : " · 还剩 " + dl + " 天截止"), page: "info", red: dl === 0 });
+        });
+        var trained = liveList("workouts").some(function(w){ return w.date === today; });
+        if(!trained) items.push({ text: "今天还没记运动，动一动吧", page: "fitness", red: false });
+        return items;
+      }
+      function attentionHTML(){
+        var items = attentionItems();
+        var inner = items.length ? items.map(function(it){
+          return '<button type="button" class="attn-row' + (it.red ? " red" : "") + '" data-action="goto" data-page="' + it.page + '"><span class="attn-dot"></span><span style="flex:1 1 auto;min-width:0">' + esc(it.text) + '</span><span class="attn-go">去处理 →</span></button>';
+        }).join("") : '<div class="empty" style="padding:14px 10px">目前没有紧急事项 ✓</div>';
+        return '<section class="glass card" style="margin-bottom:18px"><h2>需要关注</h2><p class="hint">过期的、快截止的、今天还没做的，都在这里。</p>' + inner + "</section>";
+      }
+      function homeTodayHTML(){
+        var list = todosFor(todayStr());
+        if(!list.length) return emptyActionHTML("今天还没有安排，加第一条吧。", "＋ 添加待办", "todo-add");
+        var h = "";
+        PERIODS.forEach(function(p){
+          var items = list.filter(function(t){ return t.period === p; });
+          if(!items.length) return;
+          h += '<div class="period-label">' + p + "</div>" + items.map(function(t){ return todoRow(t, false); }).join("");
+        });
+        return h;
+      }
+      function homeMemosHTML(){
+        var list = liveList("memos");
+        if(!list.length) return emptyActionHTML("还没有备忘，随手记一句放这里。", "写一条备忘", "quick-memo");
+        return list.slice().sort(function(a,b){ return b.createdAt - a.createdAt; }).map(function(m){
+          return '<div class="memo-item" data-swipe="memo-del" data-sid="' + m.id + '"><div class="m">' + esc(m.text) + "<time>" + fmtTime(m.createdAt) + "</time></div>" +
+            '<button type="button" class="icon-btn" data-action="memo-del" data-id="' + m.id + '" aria-label="删除备忘">×</button></div>';
+        }).join("");
+      }
+      function sumCard(page, icon, label, inner){
+        return '<button type="button" class="glass sum-card" style="--mc:' + (MODCOLORS[page] || "#0071e3") + '" data-action="goto" data-page="' + page + '">' +
+          '<span class="sc-head">' + ICONS[icon] + esc(label) + "</span>" + inner +
+          '<span class="go">去看看 →</span></button>';
+      }
+      function renderHome(){
+        var now = new Date();
+        var dateLine = now.getFullYear() + "年" + (now.getMonth()+1) + "月" + now.getDate() + "日 · 星期" + WEEK_CN[now.getDay()];
+        var overdue = DB.todos.filter(function(t){ return !t.done && !t.deleted_at && t.date < todayStr(); }).length;
+
+        var tw = DB.workouts.filter(function(w){ return w.date === todayStr() && !w.deleted_at; });
+        var twMin = tw.reduce(function(s,w){ return s + (+w.duration || 0); }, 0);
+        var fitInner = tw.length
+          ? '<div class="lines">' + tw.map(function(w){ return esc(w.type) + " · " + (+w.duration || 0) + " 分钟"; }).join("<br>") + '</div><div class="big" style="margin-top:6px">' + twMin + ' <span style="font-size:15px;font-weight:600">分钟</span></div>'
+          : '<div class="lines"><span class="muted">今天还没运动</span></div>';
+
+        var tm = DB.meals.filter(function(m){ return m.date === todayStr() && !m.deleted_at; });
+        var mealNames = { "早餐":0, "午餐":0, "晚餐":0 };
+        tm.forEach(function(m){ mealNames[m.meal] = 1; });
+        var foodInner = '<div class="big">' + tm.length + ' <span style="font-size:15px;font-weight:600">/ 3 顿已记录</span></div>' +
+          '<div class="lines" style="margin-top:4px">' + ["早餐","午餐","晚餐"].map(function(k){
+            return (mealNames[k] ? "● " : "○ ") + k;
+          }).join("　") + "</div>";
+
+        var recentNotes = liveList("notes").slice().sort(function(a,b){ return b.createdAt - a.createdAt; }).slice(0,3);
+        var noteInner = recentNotes.length
+          ? '<div class="lines">' + recentNotes.map(function(n){ return "· " + esc(n.title); }).join("<br>") + "</div>"
+          : '<div class="lines"><span class="muted">还没有收藏资料</span></div>';
+
+        var wr = weekRange();
+        var weekGameMin = 0;
+        liveList("games").forEach(function(g){
+          (g.sessions || []).forEach(function(s){
+            var d = parseD(s.date);
+            if(d >= wr.start && d <= wr.end) weekGameMin += (+s.minutes || 0);
+          });
+        });
+        var gameInner = '<div class="big">' + esc(fmtDur(weekGameMin)) + '</div><div class="lines">本周累计游戏时间</div>';
+
+        var upcoming = DB.infos.filter(function(i){ return !i.deleted_at && i.deadline && daysLeft(i.deadline) >= 0; })
+          .sort(function(a,b){ return a.deadline < b.deadline ? -1 : 1; }).slice(0,3);
+        if(!upcoming.length) upcoming = liveList("infos").slice().sort(function(a,b){ return b.createdAt - a.createdAt; }).slice(0,3);
+        var infoInner = upcoming.length
+          ? '<div class="lines">' + upcoming.map(function(i){
+              var dl = i.deadline ? daysLeft(i.deadline) : null;
+              var tail = dl === null ? "" : (dl === 0 ? " · 今天截止" : " · 还剩 " + dl + " 天");
+              return "· " + esc(i.title) + '<span class="muted">' + esc(tail) + "</span>";
+            }).join("<br>") + "</div>"
+          : '<div class="lines"><span class="muted">暂无竞赛 / 考研信息</span></div>';
+
+        var recentRes = liveList("resources").slice().sort(function(a,b){ return b.createdAt - a.createdAt; }).slice(0,3);
+        var resInner = recentRes.length
+          ? '<div class="lines">' + recentRes.map(function(r){ return "· " + esc(r.title); }).join("<br>") + "</div>"
+          : '<div class="lines"><span class="muted">还没有学习资料</span></div>';
+
+        var guideHTML = "";
+        if(!(DB.settings && DB.settings.hideGuide)){
+          guideHTML = '<section class="glass offline-guide" aria-label="离线使用说明">' +
+            '<button type="button" class="guide-close" data-action="guide-close" aria-label="关闭离线使用说明">×</button>' +
+            '<h2>离线使用说明</h2>' +
+            '<p>这个 App 不用登录、不用联网，下载到手机或电脑上、用浏览器打开就能离线使用。</p>' +
+            '<ul>' + offlineGuideListHTML() + '</ul>' +
+            '<div class="guide-foot"><button type="button" class="btn ghost sm" data-action="goto" data-page="settings">去数据与设置看存储状态</button></div>' +
+            '</section>';
+        }
+        return headHTML("今日总览", dateLine + (overdue ? " · 有 " + overdue + " 条待办已过期" : ""), modeToggleBtnHTML()) +
+          quickGridHTML() +
+          attentionHTML() +
+          guideHTML +
+          '<div class="grid2">' +
+            '<section class="glass card"><h2>今日计划</h2><p class="hint">点圆圈就能打勾，和「今日计划」页是同一份数据。</p><div id="homeTodos">' + homeTodayHTML() + "</div>" +
+              '<div style="margin-top:12px"><button type="button" class="btn ghost sm" data-action="goto" data-page="plan">管理今日计划</button></div></section>' +
+            '<section class="glass card"><h2>快速备忘</h2><p class="hint">随手记一句，记完就留在这里。</p>' +
+              '<div class="memo-row"><input id="memoInput" type="text" placeholder="比如：下午去打印资料" maxlength="200" />' +
+              '<button type="button" class="btn" data-action="memo-add">记下</button></div>' +
+              '<div id="homeMemos" style="margin-top:8px">' + homeMemosHTML() + "</div></section>" +
+          "</div>" +
+          '<div class="grid3" style="margin-top:18px">' +
+            sumCard("fitness", "fit", "今日运动", fitInner) +
+            sumCard("food", "food", "饮食打卡", foodInner) +
+            sumCard("notes", "book", "最近收藏的资料", noteInner) +
+            sumCard("game", "game", "本周游戏时间", gameInner) +
+            sumCard("info", "radar", "最近的竞赛 / 考研信息", infoInner) +
+            sumCard("resource", "cap", "最新学习资料", resInner) +
+          "</div>";
+      }
+
+      /* ================= 今日计划（Phase 2） ================= */
+      function renderPlan(){
+        var today = todayStr();
+        var tList = todosFor(today);
+        var doneCount = tList.filter(function(t){ return t.done; }).length;
+        var overdue = DB.todos.filter(function(t){ return !t.done && !t.deleted_at && t.date < today; })
+          .sort(function(a,b){ return a.date < b.date ? -1 : 1; });
+        var future = DB.todos.filter(function(t){ return !t.deleted_at && t.date > today; })
+          .sort(function(a,b){ return a.date < b.date ? -1 : 1; });
+        var h = headHTML("今日计划", "今天 " + tList.length + " 条，已完成 " + doneCount + " 条" + (overdue.length ? " · " + overdue.length + " 条已过期" : ""),
+          '<button type="button" class="btn" data-action="todo-add">＋ 添加待办</button>');
+        h += '<div class="stack">';
+        if(overdue.length){
+          h += '<section class="glass card"><h2>已过期未完成</h2><p class="hint">之前没做完的，先处理或者删掉。</p>' +
+            overdue.map(function(t){ return todoRow(t, true); }).join("") + "</section>";
+        }
+        var tdObj = parseD(today);
+        h += '<section class="glass card"><h2>今天 · ' + (tdObj.getMonth()+1) + "月" + tdObj.getDate() + "日</h2>";
+        if(!tList.length) h += emptyActionHTML("今天还没有待办，加一条吧。", "＋ 添加待办", "todo-add");
+        PERIODS.forEach(function(p){
+          var items = tList.filter(function(t){ return t.period === p; });
+          if(!items.length) return;
+          h += '<div class="period-label">' + p + "</div>" + items.map(function(t){ return todoRow(t, false); }).join("");
+        });
+        h += "</section>";
+        if(future.length){
+          h += '<section class="glass card"><h2>以后再做</h2>' +
+            future.map(function(t){ return todoRow(t, true); }).join("") + "</section>";
+        }
+        return h + "</div>";
+      }
+
+      /* ================= 健身计划 ================= */
+      function workoutSetsText(w){
+        if(!w.sets || !w.sets.length) return "";
+        return " · " + w.sets.map(function(s){ return (s.reps || 0) + " 次 × " + (s.weight || 0) + " kg"; }).join("、");
+      }
+      function renderFitness(){
+        var all = liveList("workouts");
+        var week = all.filter(function(w){ return inThisWeek(w.date); });
+        var weekMin = week.reduce(function(s,w){ return s + (+w.duration || 0); }, 0);
+        var list = all.slice().sort(function(a,b){
+          if(a.date !== b.date) return a.date < b.date ? 1 : -1;
+          return b.createdAt - a.createdAt;
+        });
+        var h = headHTML("健身计划", "记下每一次运动，一周练了几次一眼看清。",
+          '<button type="button" class="btn" data-action="workout-add">＋ 添加运动记录</button>');
+        h += '<div class="grid3">' +
+          '<section class="glass card"><div class="stat-num">' + week.length + ' <span style="font-size:16px">次</span></div><div class="stat-lab">本周运动次数</div></section>' +
+          '<section class="glass card"><div class="stat-num">' + esc(fmtDur(weekMin)) + '</div><div class="stat-lab">本周总时长</div></section>' +
+          '<section class="glass card"><div class="stat-num">' + all.length + ' <span style="font-size:16px">次</span></div><div class="stat-lab">累计记录</div></section></div>';
+        var tpls = DB.templates || [];
+        h += '<section class="glass card" style="margin-top:18px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><h2 style="margin:0">常用模板</h2><button type="button" class="btn ghost sm" data-action="template-add">＋ 新建模板</button></div>' +
+          '<p class="hint">常练的运动存成模板，点「开始训练」就按上次的组数、次数和重量直接生成今天的记录。</p>';
+        h += tpls.length ? tpls.map(function(tp){
+          return '<div class="row-item"><div class="main"><div class="title">' + esc(tp.name) + '</div><div class="meta">默认时长 ' + (+tp.duration || 0) + ' 分钟</div></div>' +
+            '<button type="button" class="btn sm" data-action="template-start" data-id="' + tp.id + '">开始训练</button>' +
+            '<button type="button" class="icon-btn" data-action="template-del" data-id="' + tp.id + '" aria-label="删除模板">×</button></div>';
+        }).join("") : emptyActionHTML("还没有模板，常练的运动存一个，下次一键开始。", "＋ 新建模板", "template-add");
+        h += "</section>";
+        h += '<section class="glass card" style="margin-top:18px"><h2>运动记录</h2>';
+        h += list.length ? list.map(function(w){
+          return '<div class="row-item" data-swipe="workout-del" data-sid="' + w.id + '"><div class="main"><div class="title">' + esc(w.type) + '</div><div class="meta">' +
+            esc(fmtDate(w.date)) + "（" + esc(w.date) + "）· " + (+w.duration || 0) + " 分钟" + esc(workoutSetsText(w)) + (w.note ? " · " + esc(w.note) : "") + "</div></div>" +
+            '<button type="button" class="btn ghost sm" data-action="workout-edit" data-id="' + w.id + '">编辑</button>' +
+            '<button type="button" class="icon-btn" data-action="workout-del" data-id="' + w.id + '" aria-label="删除记录">×</button></div>';
+        }).join("") : emptyActionHTML("还没有运动记录，添加第一次运动吧。", "＋ 添加运动记录", "workout-add");
+        return h + "</section>";
+      }
+
+      /* ================= 饮食计划 ================= */
+      function mealsFor(date){ return DB.meals.filter(function(m){ return m.date === date && !m.deleted_at; }); }
+      function mealListHTML(){
+        var date = ui.mealDate, list = mealsFor(date);
+        var h = "";
+        ["早餐","午餐","晚餐"].forEach(function(meal){
+          var rec = list.filter(function(m){ return m.meal === meal; })[0];
+          h += '<div class="meal-slot"' + (rec ? ' data-swipe="meal-del" data-sid="' + rec.id + '"' : "") + '><div class="ic">' + meal.slice(0,1) + '</div><div class="main" style="flex:1 1 auto;min-width:0">' +
+            '<div class="title" style="font-size:15.5px;font-weight:600">' + meal + "</div>" +
+            '<div class="meta" style="font-size:13.5px;color:var(--text2)">' + (rec ? esc(rec.content) : "还没记录") + "</div></div>";
+          if(rec){
+            h += '<button type="button" class="btn sm ' + (rec.eaten ? "" : "ghost") + '" data-action="meal-toggle" data-id="' + rec.id + '">' + (rec.eaten ? "已吃 ✓" : "标记已吃") + "</button>" +
+              '<button type="button" class="icon-btn" data-action="meal-del" data-id="' + rec.id + '" aria-label="删除">×</button>';
+          } else {
+            h += '<button type="button" class="btn sm ghost" data-action="meal-add-slot" data-meal="' + meal + '">记录</button>';
+          }
+          h += "</div>";
+        });
+        var extra = list.filter(function(m){ return ["早餐","午餐","晚餐"].indexOf(m.meal) < 0; });
+        extra.forEach(function(m){
+          h += '<div class="meal-slot" data-swipe="meal-del" data-sid="' + m.id + '"><div class="ic">·</div><div class="main" style="flex:1 1 auto"><div class="title" style="font-size:15.5px;font-weight:600">' + esc(m.meal) + '</div><div class="meta" style="font-size:13.5px;color:var(--text2)">' + esc(m.content) + "</div></div>" +
+            '<button type="button" class="icon-btn" data-action="meal-del" data-id="' + m.id + '" aria-label="删除">×</button></div>';
+        });
+        return h;
+      }
+      function renderFood(){
+        var future = DB.meals.filter(function(m){ return !m.deleted_at && m.date > todayStr(); })
+          .sort(function(a,b){ return a.date < b.date ? -1 : 1; });
+        var h = headHTML("饮食计划", "一天三餐记下来，也可以提前把后面几天的餐排好。",
+          '<button type="button" class="btn" data-action="meal-add">＋ 记录一餐</button>');
+        h += '<section class="glass card"><div class="date-nav" style="margin-bottom:8px">' +
+          '<button type="button" class="btn ghost sm" data-action="meal-prev">← 前一天</button>' +
+          '<input type="date" id="mealDateInput" value="' + esc(ui.mealDate) + '" />' +
+          '<button type="button" class="btn ghost sm" data-action="meal-next">后一天 →</button>' +
+          '<button type="button" class="btn ghost sm" data-action="meal-today">回到今天</button>' +
+          '<button type="button" class="btn ghost sm" data-action="meal-copy-yesterday">复制昨天</button>' +
+          '<span style="font-size:14px;color:var(--text2)">' + esc(fmtDate(ui.mealDate)) + "（" + esc(ui.mealDate) + "）</span></div>" +
+          '<div id="mealList">' + mealListHTML() + "</div></section>";
+        if(future.length){
+          h += '<section class="glass card" style="margin-top:18px"><h2>已提前安排</h2>' + future.map(function(m){
+            return '<div class="row-item"><div class="main"><div class="title">' + esc(m.meal) + " · " + esc(m.content) + '</div><div class="meta">' + esc(fmtDate(m.date)) + "（" + esc(m.date) + "）" + (m.eaten ? " · 已吃" : "") + "</div></div>" +
+              '<button type="button" class="icon-btn" data-action="meal-del" data-id="' + m.id + '" aria-label="删除">×</button></div>';
+          }).join("") + "</section>";
+        }
+        return h;
+      }
+
+      /* ================= 游戏娱乐 ================= */
+      function gameCardHTML(g){
+        return '<div class="glass game-card" data-swipe="game-del" data-sid="' + g.id + '"><div class="gname">' + esc(g.name) + '</div>' +
+          '<div class="meta" style="font-size:13.5px;color:var(--text2);margin:4px 0 12px">累计 ' + esc(fmtDur(g.totalMinutes)) + " · 共 " + (g.sessions || []).length + " 次</div>" +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
+          '<button type="button" class="btn sm" data-action="game-log" data-id="' + g.id + '">记一次时长</button>' +
+          '<select data-change="game-status" data-id="' + g.id + '" aria-label="游戏状态" style="padding:7px 10px;border-radius:980px;border:1px solid var(--stroke);background:var(--input)">' +
+          ["想玩","在玩","已玩"].map(function(s){ return '<option value="' + s + '"' + (g.status === s ? " selected" : "") + ">" + s + "</option>"; }).join("") + "</select>" +
+          '<button type="button" class="icon-btn" data-action="game-del" data-id="' + g.id + '" aria-label="删除游戏">×</button></div></div>';
+      }
+      function renderGame(){
+        var wr = weekRange(), weekMin = 0;
+        liveList("games").forEach(function(g){ (g.sessions || []).forEach(function(s){ var d = parseD(s.date); if(d >= wr.start && d <= wr.end) weekMin += (+s.minutes || 0); }); });
+        var h = headHTML("游戏娱乐", "想玩、在玩、已玩分开放，玩了多久随手记一笔。本周已玩 " + fmtDur(weekMin) + "。",
+          '<button type="button" class="btn" data-action="game-add">＋ 添加游戏</button>');
+        h += '<div class="game-grid">';
+        ["想玩","在玩","已玩"].forEach(function(st){
+          var list = DB.games.filter(function(g){ return g.status === st && !g.deleted_at; });
+          h += '<section><div class="period-label" style="margin:2px 0 10px;font-size:15px;color:var(--text)">' + st + "（" + list.length + "）</div>" +
+            (list.length ? list.map(gameCardHTML).join("") : '<div class="glass card" style="padding:16px">' + emptyActionHTML("暂无游戏", "＋ 添加游戏", "game-add") + "</div>") + "</section>";
+        });
+        return h + "</div>";
+      }
+
+      /* ================= 学习资料汇总（Phase 3） ================= */
+      function noteCats(){
+        var set = [];
+        liveList("notes").forEach(function(n){ if(n.category && set.indexOf(n.category) < 0) set.push(n.category); });
+        return set;
+      }
+      function notesListHTML(){
+        var q = ui.noteQ.toLowerCase();
+        var list = DB.notes.filter(function(n){
+          if(n.deleted_at) return false;
+          if(ui.noteCat !== "全部" && n.category !== ui.noteCat) return false;
+          if(q && (n.title + " " + (n.note||"") + " " + (n.tags||"")).toLowerCase().indexOf(q) < 0) return false;
+          return true;
+        }).sort(function(a,b){ return b.createdAt - a.createdAt; });
+        if(!list.length) return liveList("notes").length ? emptyHTML("没有符合条件的资料，换个关键词或分类试试。") : emptyActionHTML("还没有资料，添加第一条吧。", "＋ 添加资料", "note-add");
+        return list.map(function(n){
+          var tags = (n.tags || "").split(/[,，、\s]+/).filter(Boolean);
+          return '<div class="row-item" data-swipe="note-del" data-sid="' + n.id + '"><div class="main"><div class="title">' + esc(n.title) + "</div>" +
+            '<div class="meta">' + (n.category ? '<span class="tag blue">' + esc(n.category) + "</span> " : "") +
+            tags.map(function(t){ return '<span class="tag">' + esc(t) + "</span>"; }).join(" ") +
+            (n.note ? '<div style="margin-top:4px">' + esc(n.note) + "</div>" : "") +
+            (n.link ? '<div style="margin-top:3px">' + linkHTML(n.link) + "</div>" : "") + "</div></div>" +
+            '<button type="button" class="icon-btn" data-action="note-del" data-id="' + n.id + '" aria-label="删除资料">×</button></div>';
+        }).join("");
+      }
+      function renderNotes(){
+        var cats = ["全部"].concat(noteCats());
+        return headHTML("学习资料汇总", "按科目或主题收藏学习链接和笔记，能搜能找。",
+          '<button type="button" class="btn" data-action="note-add">＋ 添加资料</button>') +
+          '<section class="glass card"><div class="searchbar"><input type="search" id="noteSearch" placeholder="搜索标题、笔记或标签…" value="' + esc(ui.noteQ) + '" />' +
+          '<div class="chips" id="noteChips">' + cats.map(function(c){
+            return '<button type="button" class="chip' + (ui.noteCat === c ? " active" : "") + '" data-action="note-cat" data-cat="' + esc(c) + '">' + esc(c) + "</button>";
+          }).join("") + "</div></div>" +
+          '<div id="notesList" style="margin-top:8px">' + notesListHTML() + "</div></section>";
+      }
+
+      /* ================= 信息搜集平台 ================= */
+      var INFO_CATS = ["竞赛","考研","保研","考研复试","面试","其他"];
+      function infoDeadlineTag(i){
+        if(!i.deadline) return "";
+        var dl = daysLeft(i.deadline);
+        if(dl < 0) return '<span class="tag red">已截止 · ' + esc(i.deadline) + "</span>";
+        if(dl === 0) return '<span class="tag red">今天截止</span>';
+        if(dl <= 7) return '<span class="tag orange">还剩 ' + dl + " 天 · " + esc(i.deadline) + "</span>";
+        return '<span class="tag">截止 ' + esc(i.deadline) + "</span>";
+      }
+      function infosListHTML(){
+        var q = ui.infoQ.toLowerCase();
+        var list = DB.infos.filter(function(i){
+          if(i.deleted_at) return false;
+          if(ui.infoCat !== "全部" && i.category !== ui.infoCat) return false;
+          if(q && (i.title + " " + (i.note||"") + " " + (i.source||"")).toLowerCase().indexOf(q) < 0) return false;
+          return true;
+        }).sort(function(a,b){
+          var da = a.deadline || "9999", db = b.deadline || "9999";
+          if(da !== db) return da < db ? -1 : 1;
+          return b.createdAt - a.createdAt;
+        });
+        if(!list.length) return liveList("infos").length ? emptyHTML("没有符合条件的信息，换个分类或关键词试试。") : '<div class="empty">这里暂时是空的。内置的竞赛 / 考研 / 保研信息如果不见了，点下面按钮就能全部找回。<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn sm" data-action="info-restore-seeds">恢复内置信息</button><button type="button" class="btn ghost sm" data-action="info-add">＋ 添加信息</button></div></div>';
+        return list.map(function(i){
+          var seg = ["未看","已看","已报名"].map(function(s){
+            return '<button type="button" class="' + (i.status === s ? "on" : "") + '" data-action="info-status" data-id="' + i.id + '" data-status="' + s + '">' + s + "</button>";
+          }).join("");
+          return '<div class="row-item" style="align-items:flex-start" data-swipe="info-del" data-sid="' + i.id + '"><div class="main"><div class="title">' + esc(i.title) + "</div>" +
+            '<div class="meta"><span class="tag blue">' + esc(i.category) + "</span> " + infoDeadlineTag(i) +
+            (i.source ? '<div style="margin-top:4px">来源：' + esc(i.source) + "</div>" : "") +
+            (i.note ? "<div>" + esc(i.note) + "</div>" : "") +
+            (i.link ? "<div>" + linkHTML(i.link) + "</div>" : "") + "</div></div>" +
+            '<div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end"><span class="seg">' + seg + "</span>" +
+            '<button type="button" class="icon-btn" data-action="info-del" data-id="' + i.id + '" aria-label="删除信息">×</button></div></div>';
+        }).join("");
+      }
+      function renderInfo(){
+        var cats = ["全部"].concat(INFO_CATS);
+        var missing = missingSeedCount();
+        var headBtns = '<span style="display:inline-flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn" data-action="info-add">＋ 添加信息</button>' +
+          (missing ? '<button type="button" class="btn ghost" data-action="info-restore-seeds">恢复内置信息（缺 ' + missing + " 条）</button>" : "") + "</span>";
+        return headHTML("信息搜集平台", "竞赛、考研、保研等信息收在一起，截止时间临近的会标出来。内置的 16 条竞赛 / 考研 / 保研信息每次打开都会自动补齐，不会再丢。",
+          headBtns) +
+          '<section class="glass card"><div class="searchbar"><input type="search" id="infoSearch" placeholder="搜索标题、备注或来源…" value="' + esc(ui.infoQ) + '" />' +
+          '<div class="chips">' + cats.map(function(c){
+            return '<button type="button" class="chip' + (ui.infoCat === c ? " active" : "") + '" data-action="info-cat" data-cat="' + esc(c) + '">' + esc(c) + "</button>";
+          }).join("") + "</div></div>" +
+          '<div id="infosList" style="margin-top:8px">' + infosListHTML() + "</div></section>";
+      }
+
+      /* ================= 学习资料平台 ================= */
+      var RES_CATS = ["考研","四六级","专业资料","其他"];
+      function resListHTML(){
+        var q = ui.resQ.toLowerCase();
+        var list = DB.resources.filter(function(r){
+          if(r.deleted_at) return false;
+          if(ui.resCat !== "全部" && r.category !== ui.resCat) return false;
+          if(q && (r.title + " " + (r.note||"") + " " + (r.source||"")).toLowerCase().indexOf(q) < 0) return false;
+          return true;
+        }).sort(function(a,b){ return b.createdAt - a.createdAt; });
+        if(!list.length) return liveList("resources").length ? emptyHTML("没有符合条件的资料，换个分类或关键词试试。") : emptyActionHTML("还没有资料，添加第一条考研或四六级资料吧。", "＋ 添加资料", "res-add");
+        return list.map(function(r){
+          return '<div class="row-item" data-swipe="res-del" data-sid="' + r.id + '"><div class="main"><div class="title">' + esc(r.title) + "</div>" +
+            '<div class="meta"><span class="tag blue">' + esc(r.category) + "</span>" +
+            (r.source ? " 来源：" + esc(r.source) : "") +
+            (r.note ? '<div style="margin-top:4px">' + esc(r.note) + "</div>" : "") +
+            (r.link ? '<div style="margin-top:3px">' + linkHTML(r.link) + "</div>" : "") + "</div></div>" +
+            '<button type="button" class="icon-btn" data-action="res-del" data-id="' + r.id + '" aria-label="删除资料">×</button></div>';
+        }).join("");
+      }
+      function renderResource(){
+        var cats = ["全部"].concat(RES_CATS);
+        return headHTML("学习资料平台", "考研、四六级和各专业资料，按类别收好，随用随找。",
+          '<button type="button" class="btn" data-action="res-add">＋ 添加资料</button>') +
+          '<section class="glass card"><div class="searchbar"><input type="search" id="resSearch" placeholder="搜索标题、备注或来源…" value="' + esc(ui.resQ) + '" />' +
+          '<div class="chips">' + cats.map(function(c){
+            return '<button type="button" class="chip' + (ui.resCat === c ? " active" : "") + '" data-action="res-cat" data-cat="' + esc(c) + '">' + esc(c) + "</button>";
+          }).join("") + "</div></div>" +
+          '<div id="resList" style="margin-top:8px">' + resListHTML() + "</div></section>";
+      }
+
+      /* ================= 数据与设置（Phase 4） ================= */
+      var COLLECTIONS = [
+        { key:"todos", label:"今日计划", title:function(x){ return x.title || ""; } },
+        { key:"memos", label:"快速备忘", title:function(x){ return x.text || ""; } },
+        { key:"workouts", label:"健身计划", title:function(x){ return (x.type || "") + " · " + (x.date || ""); } },
+        { key:"meals", label:"饮食计划", title:function(x){ return (x.meal || "") + " · " + (x.content || ""); } },
+        { key:"games", label:"游戏娱乐", title:function(x){ return x.name || ""; } },
+        { key:"notes", label:"学习资料汇总", title:function(x){ return x.title || ""; } },
+        { key:"infos", label:"信息搜集平台", title:function(x){ return x.title || ""; } },
+        { key:"resources", label:"学习资料平台", title:function(x){ return x.title || ""; } }
+      ];
+      function trashEntries(){
+        var out = [];
+        COLLECTIONS.forEach(function(c){
+          DB[c.key].forEach(function(x){ if(x.deleted_at) out.push({ key: c.key, label: c.label, title: c.title(x), item: x }); });
+        });
+        return out.sort(function(a,b){ return b.item.deleted_at - a.item.deleted_at; });
+      }
+      function renderSettings(){
+        var counts = [
+          ["今日计划（全部待办）", liveList("todos").length + " 条"],
+          ["快速备忘", liveList("memos").length + " 条"],
+          ["运动记录", liveList("workouts").length + " 条"],
+          ["饮食记录", liveList("meals").length + " 条"],
+          ["游戏", liveList("games").length + " 个"],
+          ["学习资料汇总", liveList("notes").length + " 条"],
+          ["搜集的信息", liveList("infos").length + " 条"],
+          ["学习资料平台", liveList("resources").length + " 条"],
+          ["备份快照", SNAPS.length + " 份"],
+          ["回收站", trashEntries().length + " 条"]
+        ];
+        var theme = (DB.settings && DB.settings.theme) || "sky";
+        var themes = [
+          ["sky", "linear-gradient(125deg,#bcd9ff,#ffd9e8,#ffedbe)", "晨雾蓝"],
+          ["peach", "linear-gradient(125deg,#ffd9c2,#ffc9d6,#ffe9b8)", "蜜桃粉"],
+          ["mint", "linear-gradient(125deg,#b8ecd9,#c4e7ff,#e6f7c9)", "薄荷绿"]
+        ];
+        var lb = DB.settings && DB.settings.lastBackupAt;
+        var trash = trashEntries();
+        var mode = modeSetting(), darkNow = isDark();
+        var modeCard = '<section class="glass card mode-card"><h2>深夜模式</h2><p class="hint">晚上看不刺眼；只换外观，不动任何数据。选择只存在当前设备的浏览器里。</p>' +
+          '<div class="mode-row"><button type="button" class="switch" role="switch" aria-checked="' + (darkNow ? "true" : "false") + '" aria-label="深夜模式开关" data-action="mode-toggle"><span class="knob">' + ICONS[darkNow ? "moon" : "sun"] + '</span></button>' +
+          '<div class="mode-state"><div class="ms1">' + (darkNow ? "深夜模式已开" : "当前是日间模式") + '</div>' +
+          '<div class="ms2">' + (mode === "auto" ? "正在跟随系统：系统现在是" + (systemDark() ? "深色" : "浅色") + "，系统变了这里会自动跟着变。点开关可以手动固定。" : "已手动固定为" + (darkNow ? "深夜" : "日间") + "模式，不再跟随系统。") + '</div></div>' +
+          (mode !== "auto" ? '<button type="button" class="btn ghost sm" data-action="mode-auto">改回跟随系统</button>' : '<span class="tag blue">跟随系统中</span>') +
+          '</div></section>';
+        return headHTML("数据与设置", "备份、恢复、回收站、清空和外观设置都在这里。") +
+          '<div class="stack">' + modeCard +
+          '<section class="glass card"><h2>备份与恢复</h2><p class="hint">导出会把全部数据打成一个 JSON 文件下载下来；换设备或清了数据，用导入把备份文件选回来就能恢复。导入前会先校验文件，坏文件会被拒绝、不会覆盖现有数据。</p>' +
+            '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="btn big" data-action="export">导出备份</button>' +
+            '<button type="button" class="btn ghost" data-action="import">导入备份恢复</button></div>' +
+            '<div class="kv" style="margin-top:10px"><span>最近一次备份</span><b>' + (lb ? esc(fmtTime(lb)) : "还没有备份过") + '</b></div></section>' +
+          '<section class="glass card"><h2>自动备份快照</h2><p class="hint">每天第一次打开会自动存一份全量快照，同日不重复，只保留最近 30 份；标了「长期保留」的不会被清掉。恢复某份快照前，会先把当前数据另存一份「恢复前安全备份」。</p>' +
+            (SNAPS.length ? SNAPS.map(function(s){
+              return '<div class="row-item"><div class="main"><div class="title">' + esc(fmtTime(s.at)) +
+                (s.label ? ' <span class="tag blue">' + esc(s.label) + "</span>" : "") +
+                (s.keep ? ' <span class="tag green">长期保留</span>' : "") +
+                '</div><div class="meta">恢复后，数据会回到这份快照保存时的样子</div></div>' +
+                '<button type="button" class="btn ghost sm" data-action="snap-keep" data-id="' + s.id + '">' + (s.keep ? "取消长期保留" : "长期保留") + '</button>' +
+                '<button type="button" class="btn sm" data-action="snap-restore" data-id="' + s.id + '">恢复</button>' +
+                '<button type="button" class="icon-btn" data-action="snap-del" data-id="' + s.id + '" aria-label="删除快照">×</button></div>';
+            }).join("") : '<div class="empty">还没有快照，下次打开时会自动生成一份。</div>') + "</section>" +
+          '<section class="glass card"><h2>回收站</h2><p class="hint">删掉的东西先放在这里，点「恢复」就能找回来；「永久删除」之后就彻底没了。</p>' +
+            (trash.length ? trash.map(function(t){
+              return '<div class="row-item"><div class="main"><div class="title">' + esc(t.title) + '</div><div class="meta"><span class="tag">' + esc(t.label) + "</span> 删除于 " + esc(fmtTime(t.item.deleted_at)) + "</div></div>" +
+                '<button type="button" class="btn sm" data-action="trash-restore" data-key="' + t.key + '" data-id="' + t.item.id + '">恢复</button>' +
+                '<button type="button" class="btn ghost sm" data-action="trash-perm" data-key="' + t.key + '" data-id="' + t.item.id + '">永久删除</button></div>';
+            }).join("") : '<div class="empty">回收站是空的。</div>') + "</section>" +
+          '<section class="glass card"><h2>离线使用说明</h2><p class="hint">不用登录、不用联网，数据只保存在当前设备上。</p>' +
+            '<ul class="guide-list">' + offlineGuideListHTML() + '</ul>' +
+            '<div style="margin-top:14px">' + storageStatusHTML() + '</div>' +
+            '<div class="kv" style="margin-top:8px"><span>本地存储状态</span><b>' + (STORAGE_OK ? "可用" : "不可用") + '</b></div>' +
+          '</section>' +
+          '<section class="glass card"><h2>数据概览</h2><p class="hint">现在这台设备上一共存了这些内容（不含回收站里的）。</p>' +
+            counts.map(function(c){ return '<div class="kv"><span>' + esc(c[0]) + "</span><b>" + esc(c[1]) + "</b></div>"; }).join("") + "</section>" +
+          '<section class="glass card"><h2>背景色调</h2><p class="hint">换个底色，毛玻璃卡片会跟着透出不同的颜色。</p><div class="theme-row">' +
+            themes.map(function(t){
+              return '<span style="text-align:center"><button type="button" class="theme-dot' + (theme === t[0] ? " on" : "") + '" data-action="theme" data-theme="' + t[0] + '" style="background:' + t[1] + '" aria-label="' + t[2] + '"></button><div style="font-size:12.5px;color:var(--text2);margin-top:5px">' + t[2] + "</div></span>";
+            }).join("") + "</div></section>" +
+          '<section class="glass card danger-zone"><h2>清空全部数据</h2><p class="hint">会把 9 个模块的数据一次清光，清之前先导出一份备份更稳妥。备份快照会保留，清完后还能从上面的快照恢复。</p>' +
+            '<button type="button" class="btn danger" data-action="clear">清空全部数据</button></section>' +
+          "</div>";
+      }
+
+      /* ================= 手机组合页：资料 / 我的 ================= */
+      function hubTabsHTML(tabs, cur, action){
+        return '<div class="hub-tabs">' + tabs.map(function(t){
+          return '<button type="button" class="' + (cur === t[0] ? "on" : "") + '" data-action="' + action + '" data-tab="' + t[0] + '">' + t[1] + "</button>";
+        }).join("") + "</div>";
+      }
+      function renderHub(){
+        return hubTabsHTML([["notes","学习资料汇总"],["info","信息搜集"],["resource","学习资料平台"]], ui.hubTab, "hub-tab") + RENDER[ui.hubTab]();
+      }
+      function renderMine(){
+        return hubTabsHTML([["food","饮食计划"],["game","游戏娱乐"],["settings","数据与设置"]], ui.mineTab, "mine-tab") + RENDER[ui.mineTab]();
+      }
+
+      var RENDER = {
+        home: renderHome, plan: renderPlan, fitness: renderFitness, food: renderFood,
+        game: renderGame, notes: renderNotes, info: renderInfo, resource: renderResource,
+        settings: renderSettings, datahub: renderHub, mine: renderMine
+      };
+      var AFTER = {
+        notes: function(){
+          var s = document.getElementById("noteSearch");
+          if(s) s.addEventListener("input", function(){
+            ui.noteQ = s.value;
+            document.getElementById("notesList").innerHTML = notesListHTML();
+          });
+        },
+        info: function(){
+          var s = document.getElementById("infoSearch");
+          if(s) s.addEventListener("input", function(){
+            ui.infoQ = s.value;
+            document.getElementById("infosList").innerHTML = infosListHTML();
+          });
+        },
+        resource: function(){
+          var s = document.getElementById("resSearch");
+          if(s) s.addEventListener("input", function(){
+            ui.resQ = s.value;
+            document.getElementById("resList").innerHTML = resListHTML();
+          });
+        },
+        food: function(){
+          var d = document.getElementById("mealDateInput");
+          if(d) d.addEventListener("change", function(){
+            if(d.value){ ui.mealDate = d.value; render(); }
+          });
+        },
+        home: function(){
+          var m = document.getElementById("memoInput");
+          if(m) m.addEventListener("keydown", function(e){
+            if(e.key === "Enter"){ e.preventDefault(); addMemo(); }
+          });
+        },
+        datahub: function(){ var a = AFTER[ui.hubTab]; if(a) a(); },
+        mine: function(){ var a = AFTER[ui.mineTab]; if(a) a(); }
+      };
+
+      /* ================= 操作 ================= */
+      function currentPeriod(){
+        var h = new Date().getHours();
+        return h < 12 ? "上午" : (h < 18 ? "下午" : "晚上");
+      }
+      function doSoftDelete(action, id){
+        var map = { "todo-del":"todos", "memo-del":"memos", "workout-del":"workouts", "meal-del":"meals", "game-del":"games", "note-del":"notes", "info-del":"infos", "res-del":"resources" };
+        var key = map[action];
+        if(!key) return;
+        var it = findItem(key, id);
+        if(it){ it.deleted_at = Date.now(); save(); render(); toast("已移到回收站，可在「数据与设置」恢复"); }
+      }
+      function setRowHTML(s, i, total){
+        return '<div class="set-row"><span class="set-lab">第 ' + (i + 1) + ' 组</span>' +
+          '<span class="stepper"><button type="button" data-step="reps:-1" data-i="' + i + '" aria-label="次数减一">−</button><input type="number" min="0" data-set="reps" data-i="' + i + '" value="' + (s.reps || 0) + '"><span class="unit">次</span><button type="button" data-step="reps:1" data-i="' + i + '" aria-label="次数加一">＋</button></span>' +
+          '<span class="stepper"><button type="button" data-step="weight:-2.5" data-i="' + i + '" aria-label="重量减小">−</button><input type="number" min="0" step="0.5" data-set="weight" data-i="' + i + '" value="' + (s.weight || 0) + '"><span class="unit">kg</span><button type="button" data-step="weight:2.5" data-i="' + i + '" aria-label="重量加大">＋</button></span>' +
+          (total > 1 ? '<button type="button" class="icon-btn" data-delset="' + i + '" aria-label="删除这一组">×</button>' : "") + "</div>";
+      }
+      function openWorkoutForm(w, onSave){
+        var sets = (w.sets && w.sets.length ? w.sets : [{ reps: 10, weight: 0 }]).map(function(s){ return { reps: +s.reps || 0, weight: +s.weight || 0 }; });
+        modalBox.innerHTML = '<div class="mhead"><h3>' + (w.id ? "编辑运动记录" : "添加运动记录") + '</h3><button type="button" class="modal-x" id="mclose" aria-label="关闭">×</button></div>' +
+          '<form id="mform">' +
+          fieldHTML({ name:"date", label:"日期", type:"date", value: w.date || todayStr(), required:true }) +
+          fieldHTML({ name:"type", label:"运动项目", value: w.type || "", required:true, placeholder:"比如：跑步", list:["跑步","快走","游泳","力量训练","瑜伽","骑行","篮球","羽毛球","跳绳"] }) +
+          fieldHTML({ name:"duration", label:"时长（分钟）", type:"number", min:0, value: (w.duration != null && w.duration !== "") ? w.duration : "", placeholder:"30" }) +
+          '<div class="field"><label>每组次数 / 重量（力量训练用，可不填）</label><div id="setsBox"></div>' +
+          '<button type="button" class="btn ghost sm" id="addSet" style="margin-top:8px">＋ 加一组</button></div>' +
+          fieldHTML({ name:"note", label:"备注（可选）", value: w.note || "", placeholder:"比如：5 公里" }) +
+          '<div class="mfoot"><button type="button" class="btn ghost" id="mcancel">取消</button><button type="submit" class="btn">保存</button></div></form>';
+        overlay.classList.add("open");
+        var setsBox = document.getElementById("setsBox");
+        function drawSets(){
+          setsBox.innerHTML = sets.map(function(s, i){ return setRowHTML(s, i, sets.length); }).join("");
+        }
+        drawSets();
+        setsBox.addEventListener("click", function(e){
+          var st = e.target.closest("[data-step]");
+          var del = e.target.closest("[data-delset]");
+          if(st){
+            var parts = st.getAttribute("data-step").split(":");
+            var i = +st.getAttribute("data-i");
+            sets[i][parts[0]] = Math.max(0, Math.round(((+sets[i][parts[0]] || 0) + parseFloat(parts[1])) * 10) / 10);
+            drawSets();
+          } else if(del){
+            sets.splice(+del.getAttribute("data-delset"), 1);
+            if(!sets.length) sets.push({ reps: 10, weight: 0 });
+            drawSets();
+          }
+        });
+        setsBox.addEventListener("change", function(e){
+          var inp = e.target.closest("[data-set]");
+          if(!inp) return;
+          sets[+inp.getAttribute("data-i")][inp.getAttribute("data-set")] = Math.max(0, +inp.value || 0);
+        });
+        document.getElementById("addSet").addEventListener("click", function(){
+          var last = sets[sets.length - 1] || { reps: 10, weight: 0 };
+          sets.push({ reps: last.reps, weight: last.weight });
+          drawSets();
+        });
+        document.getElementById("mclose").addEventListener("click", closeModal);
+        document.getElementById("mcancel").addEventListener("click", closeModal);
+        document.getElementById("mform").addEventListener("submit", function(e){
+          e.preventDefault();
+          var type = document.getElementById("mf-type").value.trim();
+          if(!type){ toast("先填运动项目"); return; }
+          var keptSets = sets.filter(function(s){ return s.reps > 0 || s.weight > 0; });
+          onSave({
+            date: document.getElementById("mf-date").value || todayStr(),
+            type: type,
+            duration: +document.getElementById("mf-duration").value || 0,
+            note: document.getElementById("mf-note").value.trim(),
+            sets: keptSets
+          });
+          closeModal();
+        });
+      }
+      function addMemo(){
+        var input = document.getElementById("memoInput");
+        var text = input ? input.value.trim() : "";
+        if(!text){ toast("先写点什么再记下"); return; }
+        DB.memos.push({ id: uid(), text: text, createdAt: Date.now() });
+        save(); render(); toast("已记下");
+      }
+      function shiftMealDate(days){
+        var d = parseD(ui.mealDate); d.setDate(d.getDate() + days);
+        ui.mealDate = dateStr(d); render();
+      }
+      function exportBackup(){
+        var payload = JSON.stringify({ app: "worklife", version: 1, exportedAt: new Date().toISOString(), data: DB }, null, 2);
+        var blob = new Blob([payload], { type: "application/json" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "worklife-backup-" + todayStr() + ".json";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+        toast("备份已下载");
+        DB.settings = DB.settings || { theme: "sky", hideGuide: false, lastBackupAt: 0 };
+        DB.settings.lastBackupAt = Date.now();
+        save();
+        if(current === "settings" || current === "mine") render();
+      }
+      function doClear(){
+        DB = blankData();
+        document.documentElement.setAttribute("data-theme", "sky");
+        applyAppearance();
+        seedInfosIfNeeded();
+        save(); render(); toast("已清空全部数据（内置竞赛信息已自动保留）");
+      }
+
+      function parseImport(text){
+        var parsed;
+        try{ parsed = JSON.parse(text); }catch(e){ return null; }
+        if(!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+        var data = (parsed.data && typeof parsed.data === "object" && !Array.isArray(parsed.data)) ? parsed.data : parsed;
+        var keys = ["todos","memos","workouts","templates","meals","games","notes","infos","resources"];
+        var b = blankData(), found = 0;
+        for(var i = 0; i < keys.length; i++){
+          var k = keys[i];
+          if(data[k] !== undefined){
+            if(!Array.isArray(data[k])) return null;
+            b[k] = data[k]; found++;
+          }
+        }
+        if(!found) return null;
+        if(data.settings !== undefined){
+          if(!data.settings || typeof data.settings !== "object" || Array.isArray(data.settings)) return null;
+          b.settings = normalizeData({ settings: data.settings }).settings;
+        }
+        return b;
+      }
+      var importInput = document.getElementById("importFile");
+      importInput.addEventListener("change", function(){
+        var f = importInput.files && importInput.files[0];
+        importInput.value = "";
+        if(!f) return;
+        var reader = new FileReader();
+        reader.onload = function(){
+          var b = parseImport(reader.result);
+          if(!b){
+            toast("备份文件损坏或格式不对，已拒绝导入，现有数据没有被改动");
+            return;
+          }
+          confirmModal("导入备份", "导入会用备份文件覆盖当前全部数据。导入前会先把当前数据另存一份快照，确定继续吗？", "确认导入", false, function(){
+            makeSnapshot("导入前安全备份");
+            DB = b; seedInfosIfNeeded(); save();
+            document.documentElement.setAttribute("data-theme", (DB.settings && DB.settings.theme) || "sky");
+            applyAppearance();
+            go("home"); toast("数据恢复完成");
+          });
+        };
+        reader.onerror = function(){ toast("文件读取失败，现有数据没有被改动"); };
+        reader.readAsText(f);
+      });
+
+      content.addEventListener("click", function(e){
+        var el = e.target.closest("[data-action]");
+        if(!el) return;
+        var action = el.getAttribute("data-action");
+        var id = el.getAttribute("data-id");
+
+        if(action === "goto"){ go(el.getAttribute("data-page")); return; }
+        if(action === "mode-toggle"){
+          DB.settings = DB.settings || {};
+          DB.settings.mode = isDark() ? "light" : "dark";
+          applyAppearance(); save(); render();
+          toast(DB.settings.mode === "dark" ? "深夜模式已开" : "已切回日间模式");
+          return;
+        }
+        if(action === "mode-auto"){
+          DB.settings = DB.settings || {};
+          DB.settings.mode = "auto";
+          applyAppearance(); save(); render();
+          toast("已改回跟随系统");
+          return;
+        }
+        if(action === "hub-tab"){ ui.hubTab = el.getAttribute("data-tab"); render(); return; }
+        if(action === "mine-tab"){ ui.mineTab = el.getAttribute("data-tab"); render(); return; }
+        if(action === "quick-memo"){
+          var mi = document.getElementById("memoInput");
+          if(mi){ mi.scrollIntoView({ block: "center" }); mi.focus(); }
+          return;
+        }
+
+        if(action === "guide-close"){
+          DB.settings = DB.settings || { theme: "sky" };
+          DB.settings.hideGuide = true;
+          save(); render(); toast("已关闭说明，可在「数据与设置」里随时查看");
+          return;
+        }
+
+        if(action === "todo-toggle"){
+          var t = DB.todos.filter(function(x){ return x.id === id; })[0];
+          if(t){ t.done = !t.done; save(); render(); if(t.done) toast("完成一条 ✓"); }
+          return;
+        }
+        if(action === "todo-del"){ doSoftDelete("todo-del", id); return; }
+        if(action === "todo-tomorrow"){
+          var tt = findItem("todos", id);
+          if(tt){
+            var tm1 = new Date(); tm1.setDate(tm1.getDate() + 1);
+            tt.date = dateStr(tm1);
+            save(); render(); toast("已移到明天");
+          }
+          return;
+        }
+        if(action === "todo-add"){
+          formModal("添加待办", [
+            { name:"title", label:"要做什么", required:true, placeholder:"比如：复习高数第三章" },
+            { name:"period", label:"时间段", type:"select", options:PERIODS, value: currentPeriod() },
+            { name:"priority", label:"优先级", type:"select", options:["普通","重要","紧急"], value:"普通" },
+            { name:"date", label:"日期", type:"date", value: todayStr(), required:true }
+          ], "添加", function(d){
+            if(!d.title) return;
+            DB.todos.push({ id: uid(), title: d.title, period: d.period, priority: d.priority || "普通", date: d.date || todayStr(), done:false, createdAt: Date.now() });
+            save(); render(); toast("已添加");
+          });
+          return;
+        }
+
+        if(action === "memo-add"){ addMemo(); return; }
+        if(action === "memo-del"){ doSoftDelete("memo-del", id); return; }
+
+        if(action === "workout-add"){
+          openWorkoutForm({}, function(d){
+            DB.workouts.push({ id: uid(), date: d.date, type: d.type, duration: d.duration, note: d.note, sets: d.sets, createdAt: Date.now() });
+            save(); render(); toast("已记录");
+          });
+          return;
+        }
+        if(action === "workout-edit"){
+          var w0 = findItem("workouts", id);
+          if(!w0) return;
+          openWorkoutForm(w0, function(d){
+            w0.date = d.date; w0.type = d.type; w0.duration = d.duration; w0.note = d.note; w0.sets = d.sets;
+            save(); render(); toast("已保存");
+          });
+          return;
+        }
+        if(action === "workout-del"){ doSoftDelete("workout-del", id); return; }
+        if(action === "template-add"){
+          formModal("新建运动模板", [
+            { name:"name", label:"模板名（运动项目）", required:true, placeholder:"比如：跑步 / 胸肌训练", list:["跑步","快走","游泳","力量训练","瑜伽","骑行"] },
+            { name:"duration", label:"默认时长（分钟）", type:"number", min:0, placeholder:"30" }
+          ], "保存模板", function(d){
+            if(!d.name) return;
+            DB.templates = DB.templates || [];
+            DB.templates.push({ id: uid(), name: d.name, duration: +d.duration || 0, createdAt: Date.now() });
+            save(); render(); toast("模板已保存");
+          });
+          return;
+        }
+        if(action === "template-start"){
+          var tp = (DB.templates || []).filter(function(x){ return x.id === id; })[0];
+          if(!tp) return;
+          var past = liveList("workouts").filter(function(x){ return x.type === tp.name; })
+            .sort(function(a,b){ return b.createdAt - a.createdAt; })[0];
+          var tsets = past && past.sets && past.sets.length
+            ? past.sets.map(function(s){ return { reps: +s.reps || 0, weight: +s.weight || 0 }; })
+            : [{ reps: 10, weight: 0 }, { reps: 10, weight: 0 }, { reps: 10, weight: 0 }];
+          DB.workouts.push({ id: uid(), date: todayStr(), type: tp.name, duration: past ? (+past.duration || 0) : (+tp.duration || 0), note: "", sets: tsets, createdAt: Date.now() });
+          save(); render(); toast("已按「" + tp.name + "」生成今天的记录，点编辑可改次数和重量");
+          return;
+        }
+        if(action === "template-del"){
+          DB.templates = (DB.templates || []).filter(function(x){ return x.id !== id; });
+          save(); render(); toast("模板已删除"); return;
+        }
+
+        if(action === "meal-add" || action === "meal-add-slot" || action === "quick-meal"){
+          var presetMeal = el.getAttribute("data-meal") || "午餐";
+          if(action === "quick-meal") ui.mealDate = todayStr();
+          formModal("记录一餐", [
+            { name:"date", label:"日期", type:"date", value: ui.mealDate, required:true },
+            { name:"meal", label:"餐别", type:"select", options:["早餐","午餐","晚餐","加餐"], value: presetMeal },
+            { name:"content", label:"吃了什么 / 打算吃什么", required:true, placeholder:"比如：食堂二楼牛肉面" }
+          ], "保存", function(d){
+            if(!d.content) return;
+            DB.meals.push({ id: uid(), date: d.date || ui.mealDate, meal: d.meal, content: d.content, eaten: (d.date || ui.mealDate) < todayStr(), createdAt: Date.now() });
+            ui.mealDate = d.date || ui.mealDate;
+            save(); render(); toast("已记录");
+          });
+          return;
+        }
+        if(action === "meal-toggle"){
+          var m = DB.meals.filter(function(x){ return x.id === id; })[0];
+          if(m){ m.eaten = !m.eaten; save(); render(); }
+          return;
+        }
+        if(action === "meal-del"){ doSoftDelete("meal-del", id); return; }
+        if(action === "meal-prev"){ shiftMealDate(-1); return; }
+        if(action === "meal-next"){ shiftMealDate(1); return; }
+        if(action === "meal-today"){ ui.mealDate = todayStr(); render(); return; }
+        if(action === "meal-copy-yesterday"){
+          var yd = new Date(); yd.setDate(yd.getDate() - 1);
+          var src = mealsFor(dateStr(yd));
+          if(!src.length){ toast("昨天没有饮食记录可复制"); return; }
+          var have = {};
+          mealsFor(todayStr()).forEach(function(m){ have[m.meal] = 1; });
+          var added = 0;
+          src.forEach(function(m){
+            if(have[m.meal]) return;
+            DB.meals.push({ id: uid(), date: todayStr(), meal: m.meal, content: m.content, eaten: false, createdAt: Date.now() });
+            have[m.meal] = 1; added++;
+          });
+          ui.mealDate = todayStr();
+          save(); render();
+          toast(added ? "已把昨天的 " + added + " 餐复制到今天" : "今天这几餐都已经记过了");
+          return;
+        }
+
+        if(action === "game-add"){
+          formModal("添加游戏", [
+            { name:"name", label:"游戏名", required:true, placeholder:"比如：塞尔达传说" },
+            { name:"status", label:"状态", type:"select", options:["想玩","在玩","已玩"], value:"想玩" }
+          ], "添加", function(d){
+            if(!d.name) return;
+            DB.games.push({ id: uid(), name: d.name, status: d.status, totalMinutes: 0, sessions: [], createdAt: Date.now() });
+            save(); render(); toast("已添加");
+          });
+          return;
+        }
+        if(action === "game-log"){
+          var g = DB.games.filter(function(x){ return x.id === id; })[0];
+          if(!g) return;
+          formModal("记一次时长 · " + g.name, [
+            { name:"date", label:"日期", type:"date", value: todayStr(), required:true },
+            { name:"minutes", label:"这次玩了多少分钟", type:"number", min:1, required:true, placeholder:"60" }
+          ], "记下", function(d){
+            var mins = +d.minutes;
+            if(!(mins > 0)){ toast("时长要大于 0"); return; }
+            g.sessions = g.sessions || [];
+            g.sessions.push({ date: d.date || todayStr(), minutes: mins });
+            g.totalMinutes = (g.totalMinutes || 0) + mins;
+            if(g.status === "想玩") g.status = "在玩";
+            save(); render(); toast("已记下 " + mins + " 分钟");
+          });
+          return;
+        }
+        if(action === "game-del"){ doSoftDelete("game-del", id); return; }
+
+        if(action === "note-add"){
+          formModal("添加学习资料", [
+            { name:"title", label:"标题", required:true, placeholder:"比如：高数期末复习提纲" },
+            { name:"link", label:"链接（可选）", placeholder:"https://…" },
+            { name:"category", label:"分类（科目或主题）", placeholder:"比如：高等数学", list: noteCats() },
+            { name:"tags", label:"标签（可选，逗号分开）", placeholder:"期末, 重点" },
+            { name:"note", label:"笔记（可选）", type:"textarea", placeholder:"这份资料讲什么、哪部分最有用" }
+          ], "添加", function(d){
+            if(!d.title) return;
+            DB.notes.push({ id: uid(), title: d.title, link: d.link, category: d.category, tags: d.tags, note: d.note, createdAt: Date.now() });
+            save(); render(); toast("已添加");
+          });
+          return;
+        }
+        if(action === "note-del"){ doSoftDelete("note-del", id); return; }
+        if(action === "note-cat"){
+          ui.noteCat = el.getAttribute("data-cat");
+          var chips = document.querySelectorAll("#noteChips .chip");
+          chips.forEach(function(c){ c.classList.toggle("active", c.getAttribute("data-cat") === ui.noteCat); });
+          document.getElementById("notesList").innerHTML = notesListHTML();
+          return;
+        }
+
+        if(action === "info-add"){
+          formModal("添加信息", [
+            { name:"title", label:"标题", required:true, placeholder:"比如：全国大学生数学建模竞赛报名" },
+            { name:"category", label:"类别", type:"select", options:INFO_CATS, value:"竞赛" },
+            { name:"deadline", label:"截止日期（可选）", type:"date" },
+            { name:"source", label:"来源网站（可选）", placeholder:"比如：竞赛官网" },
+            { name:"link", label:"链接（可选）", placeholder:"https://…" },
+            { name:"note", label:"备注（可选）", type:"textarea", placeholder:"报名要求、要准备的材料等" }
+          ], "添加", function(d){
+            if(!d.title) return;
+            DB.infos.push({ id: uid(), title: d.title, category: d.category, deadline: d.deadline, source: d.source, link: d.link, note: d.note, status:"未看", createdAt: Date.now() });
+            save(); render(); toast("已添加");
+          });
+          return;
+        }
+        if(action === "info-del"){ doSoftDelete("info-del", id); return; }
+        if(action === "info-status"){
+          var inf = DB.infos.filter(function(x){ return x.id === id; })[0];
+          if(inf){ inf.status = el.getAttribute("data-status"); save(); render(); }
+          return;
+        }
+        if(action === "info-cat"){
+          ui.infoCat = el.getAttribute("data-cat"); render(); return;
+        }
+        if(action === "info-restore-seeds"){
+          DB.settings = DB.settings || {};
+          DB.settings.seedInfoDismissed = [];
+          DB.infos.forEach(function(i){ if(i.seed) delete i.deleted_at; });
+          seedInfosIfNeeded();
+          ui.infoCat = "全部"; ui.infoQ = "";
+          save(); render(); toast("内置竞赛 / 考研 / 保研信息已全部恢复");
+          return;
+        }
+
+        if(action === "res-add"){
+          formModal("添加学习资料", [
+            { name:"title", label:"标题", required:true, placeholder:"比如：考研英语真题 2010–2025" },
+            { name:"category", label:"类别", type:"select", options:RES_CATS, value:"考研" },
+            { name:"source", label:"来源（可选）", placeholder:"比如：研招网 / 学长分享" },
+            { name:"link", label:"链接（可选）", placeholder:"https://…" },
+            { name:"note", label:"备注（可选）", type:"textarea", placeholder:"包含哪些内容、怎么用" }
+          ], "添加", function(d){
+            if(!d.title) return;
+            DB.resources.push({ id: uid(), title: d.title, category: d.category, source: d.source, link: d.link, note: d.note, createdAt: Date.now() });
+            save(); render(); toast("已添加");
+          });
+          return;
+        }
+        if(action === "res-del"){ doSoftDelete("res-del", id); return; }
+        if(action === "res-cat"){
+          ui.resCat = el.getAttribute("data-cat"); render(); return;
+        }
+
+        if(action === "trash-restore"){
+          var ti = findItem(el.getAttribute("data-key"), id);
+          if(ti){
+            delete ti.deleted_at;
+            if(el.getAttribute("data-key") === "infos" && ti.seed && DB.settings && Array.isArray(DB.settings.seedInfoDismissed)){
+              DB.settings.seedInfoDismissed = DB.settings.seedInfoDismissed.filter(function(x){ return x !== id; });
+            }
+            save(); render(); toast("已恢复");
+          }
+          return;
+        }
+        if(action === "trash-perm"){
+          var pkey = el.getAttribute("data-key");
+          confirmModal("永久删除", "这条记录会被彻底删掉，没法再恢复。确定吗？", "永久删除", true, function(){
+            var pit = findItem(pkey, id);
+            if(pkey === "infos" && pit && pit.seed){
+              DB.settings = DB.settings || {};
+              var dis = Array.isArray(DB.settings.seedInfoDismissed) ? DB.settings.seedInfoDismissed : [];
+              if(dis.indexOf(id) < 0) dis.push(id);
+              DB.settings.seedInfoDismissed = dis;
+            }
+            DB[pkey] = DB[pkey].filter(function(x){ return x.id !== id; });
+            save(); render(); toast("已永久删除");
+          });
+          return;
+        }
+        if(action === "snap-keep"){
+          var sk = SNAPS.filter(function(x){ return x.id === id; })[0];
+          if(sk){ sk.keep = !sk.keep; saveSnaps(); render(); toast(sk.keep ? "已标为长期保留" : "已取消长期保留"); }
+          return;
+        }
+        if(action === "snap-del"){
+          SNAPS = SNAPS.filter(function(x){ return x.id !== id; });
+          saveSnaps(); render(); toast("快照已删除"); return;
+        }
+        if(action === "snap-restore"){
+          var sr = SNAPS.filter(function(x){ return x.id === id; })[0];
+          if(!sr) return;
+          confirmModal("恢复这份快照？", "数据会回到 " + fmtTime(sr.at) + " 保存时的样子。恢复前会先把当前数据另存一份「恢复前安全备份」，不会丢。", "恢复", false, function(){
+            makeSnapshot("恢复前安全备份");
+            DB = normalizeData(JSON.parse(JSON.stringify(sr.data)));
+            seedInfosIfNeeded();
+            document.documentElement.setAttribute("data-theme", (DB.settings && DB.settings.theme) || "sky");
+            applyAppearance();
+            save(); render(); toast("已恢复到这份快照");
+          });
+          return;
+        }
+
+        if(action === "export"){ exportBackup(); return; }
+        if(action === "import"){ importInput.click(); return; }
+        if(action === "theme"){
+          DB.settings = DB.settings || {};
+          DB.settings.theme = el.getAttribute("data-theme");
+          document.documentElement.setAttribute("data-theme", DB.settings.theme);
+          save(); render(); toast("已换色调"); return;
+        }
+        if(action === "clear"){
+          confirmModal("清空全部数据", "9 个模块的数据会被一次清光，而且没法撤销。建议先导出一份备份。确定要清空吗？", "继续", true, function(){
+            confirmModal("再确认一次", "这是最后一次确认：点下面按钮后，全部数据立刻清空。", "确认清空全部", true, function(){ doClear(); });
+          });
+          return;
+        }
+      });
+
+      content.addEventListener("change", function(e){
+        var el = e.target.closest("[data-change]");
+        if(!el) return;
+        if(el.getAttribute("data-change") === "game-status"){
+          var g = DB.games.filter(function(x){ return x.id === el.getAttribute("data-id"); })[0];
+          if(g){ g.status = el.value; save(); render(); toast("状态已改为「" + el.value + "」"); }
+        }
+      });
+
+      /* ================= 按压涟漪 ================= */
+      document.addEventListener("pointerdown", function(e){
+        if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        var el = e.target.closest(".btn, .sum-card, .quick-btn, .attn-row, .chip, .nav button, .tabbar button, .hub-tabs button");
+        if(!el || el.disabled) return;
+        var rect = el.getBoundingClientRect();
+        if(!rect.width) return;
+        var size = Math.max(rect.width, rect.height) * 2.1;
+        var s = document.createElement("span");
+        s.className = "ripple";
+        s.style.width = s.style.height = size + "px";
+        s.style.left = (e.clientX - rect.left - size / 2) + "px";
+        s.style.top = (e.clientY - rect.top - size / 2) + "px";
+        el.appendChild(s);
+        setTimeout(function(){ s.remove(); }, 600);
+      });
+
+      /* ================= 左滑删除（手机） ================= */
+      var swipeStart = null;
+      content.addEventListener("touchstart", function(e){
+        var el = e.target.closest("[data-swipe]");
+        if(!el || e.touches.length !== 1){ swipeStart = null; return; }
+        swipeStart = { el: el, x: e.touches[0].clientX, y: e.touches[0].clientY };
+      }, { passive: true });
+      content.addEventListener("touchend", function(e){
+        if(!swipeStart) return;
+        var t = e.changedTouches[0];
+        var dx = t.clientX - swipeStart.x, dy = t.clientY - swipeStart.y;
+        var el = swipeStart.el;
+        swipeStart = null;
+        if(dx < -70 && Math.abs(dy) < 45) doSoftDelete(el.getAttribute("data-swipe"), el.getAttribute("data-sid"));
+      });
+
+      /* ================= 信息平台种子数据（助手搜集，2026-12-03 核实） =================
+         规则：这 16 条是内置参考信息，按固定 id（seed-info-序号）管理。
+         每次打开、清空数据、导入备份、恢复快照后都会自动补齐缺失的内置条目，
+         不再用一次性标记拦截——旧逻辑只要标记被写上、数据却被清空/导入/恢复弄丢，
+         内容就永远回不来，这正是「竞赛信息平台内容丢失」的原因。
+         用户自己添加的条目永远不动；用户明确永久删除的内置条目会记入
+         settings.seedInfoDismissed，不自动复活，信息页有「恢复内置信息」可一键找回。
+         所有条目截止时间一律留空，时间只写在简介里并注明以官网通知为准。 */
+      var SEED_INFOS = [
+        { category:"竞赛", title:"中国国际大学生创新大赛（2026）", source:"全国大学生创业服务网", link:"https://cy.ncss.cn",
+          note:"全国规模最大、覆盖面最广的大学生创新创业赛事，设高教主赛道、青年红色筑梦之旅赛道、职教赛道、产业赛道；分校级初赛、省级复赛、全国总决赛三级赛制。主办方：教育部、中央统战部、中央网信办、国家发展改革委、工业和信息化部、人力资源社会保障部、农业农村部、中国科学院、中国工程院、国家知识产权局、共青团中央、江苏省人民政府联合主办。参赛对象：全国高校在校生及毕业 5 年内毕业生，不限年级、不限专业，大一可参加（以学籍报名）。一般举办时间：每年 7—9 月报名，11 月总决赛（2026 年：报名系统 8 月 10 日开放，9 月 25 日 12 时截止）。截止时间：以官网通知为准（2026 年为 9 月 25 日 12 时）。" },
+        { category:"竞赛", title:"“挑战杯”全国大学生课外学术科技作品竞赛", source:"挑战杯官网", link:"https://www.tiaozhanbei.net",
+          note:"被誉为中国大学生科技创新创业的“奥林匹克”，国内最具代表性、权威性的大学生课外学术科技竞赛；分自然科学类学术论文、哲学社会科学类调查报告、科技发明制作三类作品。主办方：共青团中央、中国科协、教育部、全国学联、举办地人民政府共同主办。参赛对象：正式注册的国内全日制非成人教育在校生，不限年级、不限专业，大一可参加（需有学术科技作品）。一般举办时间：与“挑战杯”中国大学生创业计划竞赛每两年交叉轮流举办，各两年一届；2025 年为第十九届课外学术科技作品竞赛（主体赛）。截止时间：以官网通知为准（下一届报名时间未公布）。" },
+        { category:"竞赛", title:"全国大学生数学建模竞赛（高教社杯）", source:"全国大学生数学建模竞赛官网", link:"http://www.mcm.edu.cn",
+          note:"面向全国大学生的群众性科技活动，3 人一队，72 小时内对实际问题建立数学模型并提交论文；分本科组、高职高专组，评奖看重假设合理性、建模创造性、结果正确性和文字表述。主办方：中国工业与应用数学学会。参赛对象：本科组所有大学生均可参加，专业不限（研究生不得参加）；每队不超过 3 人，须属同一学校。大一非常适合，只需数学和编程基础。一般举办时间：每年一次，9 月第二个周四 18:00 至周日 20:00；报名约 5 月 1 日—9 月 1 日。报名系统：全国大学生数学建模竞赛管理系统（https://cumcm.cnki.net）。截止时间：以官网通知为准（往年报名约 9 月 1 日 20:00 截止）。" },
+        { category:"竞赛", title:"全国大学生英语竞赛（NECCS）", source:"全国大学生英语竞赛报名入口（赛氪）", link:"https://www.saikr.com/neccs/2026",
+          note:"全国性大学英语综合能力竞赛，分 A 类（研究生）、B 类（英语专业）、C 类（非英语专业本科生）、D 类（体育艺术类本科生及非英语专业高职高专）；初赛笔答+听力，决赛可加口试，难度略高于六级。主办方：全国高等师范院校外语教学与研究协作组（英语辅导报北京研发中心协办，全国大学生英语竞赛组织委员会承办）。参赛对象：全国高校研究生及本、专科所有年级学生均可自愿报名；C 类非英语专业本科生最适合经管法大一学生。一般举办时间：每年一次；2026 年（第二十八届）：报名约 2025 年 12 月—2026 年 3 月中旬，初赛 4 月 12 日，决赛 5 月 10 日。链接为 2026 届报名入口，2027 届入口以官网通知为准。截止时间：以官网通知为准（2026 年各校报名截止约 3 月 13 日—20 日）。" },
+        { category:"竞赛", title:"蓝桥杯全国软件和信息技术专业人才大赛（第十八届）", source:"蓝桥杯大赛官网", link:"https://dasai.lanqiao.cn",
+          note:"国内规模领先的 IT 类学科竞赛，分软件类、电子类、设计赛、数字科技创新赛等；连续多年入选中国高等教育学会《全国普通高校大学生竞赛分析报告》竞赛目录；获奖对综合测评、奖学金、升学保研有支撑作用。主办方：工业和信息化部人才交流中心（国信蓝桥教育科技股份有限公司承办）。参赛对象：具有正式全日制学籍的研究生、本科生、高职高专学生；大一可参加（2026 年多名大一新生首次参赛即获奖）。一般举办时间：每年一届；报名约 10 月—12 月，省赛次年 4 月，总决赛 5—6 月（第十八届省赛 2027 年 4 月举行）。截止时间：以官网通知为准（第十七届报名截止 2025 年 12 月 15 日）。" },
+        { category:"竞赛", title:"全国大学生电子设计竞赛", source:"全国大学生电子设计竞赛官网", link:"http://nuedc.xjtu.edu.cn",
+          note:"教育部和工业和信息化部共同发起的电子类最高级别学科竞赛，赛期四天三夜，理论设计结合实际制作；另有 TI 杯专项赛和模拟电子系统专题赛。主办方：教育部、工业和信息化部。参赛对象：全国高校在校本科生、高职高专学生。需要电路、单片机等电子技术基础；经管法大一学生建议先学基础，大二转工科后再参加；也可先看培训网历年赛题。培训网：全国大学生电子设计竞赛培训网（https://www.nuedc-training.com.cn）。一般举办时间：每两年一届（逢单数年）；2025 年为 7 月 30 日—8 月 2 日；下一届预计 2027 年。截止时间：以官网通知为准。" },
+        { category:"竞赛", title:"全国大学生广告艺术大赛（大广赛）", source:"大广赛官网（作品提交平台）", link:"https://www.sun-ada.net",
+          note:"全国规模大、覆盖院校广、参与师生多的文科竞赛；企业真实命题，作品分平面类、视频类、动画类、互动类、广播类、策划案类、文案类等；分校级初赛、省级复赛、全国总决赛三级赛制。主办方：全国大学生广告艺术大赛组委会、中国传媒大学。参赛对象：中国所有大学在校学生（不含留学生），不限专业，鼓励同一学校跨专业组队；大一可参加，平面、短视频、文案类门槛较低。一般举办时间：每年一届；2026 年（第 18 届）：作品提交平台 5 月 10 日开放，6 月 12 日 16:00 关闭。截止时间：以官网通知为准（2026 年为 6 月 12 日 16:00）。" },
+        { category:"竞赛", title:"全国大学生节能减排社会实践与科技竞赛（第二十届，2027 年）", source:"全国大学生节能减排竞赛官方网站", link:"https://www.jienengjianpai.org",
+          note:"围绕“双碳”战略的全国大学生实践创新活动，分科技作品类和社会实践调查类；评审看重科学性、创新性、可行性和经济性。主办方：教育部高等教育司、教育部高等学校能源动力类专业教学指导委员会指导，全国大学生节能减排社会实践与科技竞赛委员会主办。参赛对象：在校中国籍专科生、本科生、研究生（不含在职研究生），每组不超过 7 人；大一可参加，社会实践类对专业要求低。一般举办时间：每年一次，原则上 4 月申报、8 月竞赛；2026 年（第十九届）作品申报 5 月 20 日，决赛 7 月 31 日—8 月 2 日；2027 年（第二十届）在中南大学（长沙）举办。截止时间：以官网通知为准（2027 年作品申报预计 5 月 20 日左右）。" },
+        { category:"竞赛", title:"中国大学生计算机设计大赛（4C）", source:"中国大学生计算机设计大赛信息发布网站（报名系统）", link:"http://jsjds.blcu.edu.cn",
+          note:"教育部认证的全国性 A 类学科竞赛，2008 年创办，我国最早面向高校本科生的赛事之一；分校级赛、省级赛、全国决赛三级。2026 年（第 19 届）设 11 大类：软件应用与开发、微课与 AI 辅助教学、物联网应用、大数据应用、人工智能应用、信息可视化设计、数媒静态设计、数媒动漫与短片、数媒游戏与交互设计、计算机音乐创作、国际生“汉学”。主办方：教育部计算机相关教指委。参赛对象：全国高等院校所有专业在籍本科生（含港澳台学生、来华留学生），不允许跨校组队；大一可参加（数媒类、软件类门槛相对低）。一般举办时间：每年一次；2026 年报名截止 4 月 5 日，作品提交截止 4 月 10 日，总决赛 7—8 月。截止时间：以官网通知为准（2026 年为 4 月 5 日）。" },
+        { category:"竞赛", title:"全国大学生市场调查与分析大赛（“正大杯”）", source:"中国商业统计学会官网（市调大赛专题页）", link:"http://www.china-cssc.org",
+          note:"中国商业统计学会 2010 年创办，覆盖全国 34 个省级行政区，累计 1400 余所高校、180 余万学生参赛；2018 年起纳入《全国普通高校学科竞赛目录》，属全国一级 A 类竞赛。分知识赛（个人在线理论考试，仅本科组）和实践赛（团队调查报告）两个阶段。主办方：中国商业统计学会。参赛对象：全日制在校本科生、研究生及在华留学生均可报名，专业不限；本科组、研究生组、在华留学生组分开评审。非常适合经管法背景，大一可参加。一般举办时间：每年一届，9 月启动；第十七届：本科组报名截止 2026 年 10 月 31 日，知识赛 11 月 1 日—20 日。大赛专题页：http://www.china-cssc.org/list-60-1.html。截止时间：以官网通知为准（2026 年本科组为 10 月 31 日）。" },
+        { category:"竞赛", title:"国家级大学生创新创业训练计划（大创）", source:"国家级大学生创新训练计划平台", link:"http://gjcxcy.bjtu.edu.cn",
+          note:"教育部推行的本科生创新创业训练项目，分创新训练项目、创业训练项目、创业实践项目三类；项目执行期一般 1—2 年，学校和国家给予经费支持；优秀项目可进一步参加中国国际大学生创新大赛、“挑战杯”等。主办方：教育部高等教育司。参赛对象：全日制在校本科生均可申报（项目负责人须为非毕业年级本科生）；一般以团队形式申报，每队不超过 5 人。大一可申报，建议大一下学期或大二上学期申报。一般举办时间：每年一次，立项通常 11—12 月启动（2026 年申报于 2025 年 11 月启动）；学生申报走学校自己的大创管理系统（教务处/团委通知），校级→省级→国家级逐级推荐。链接为国家级大学生创新训练计划平台，主要供学校、省厅报送与查询；学生申报以学校系统为准。截止时间：以学校通知为准。" },
+        { category:"竞赛", title:"全国大学生机器人大赛 ROBOCON（第二十五届，2026 年）", source:"全国大学生机器人大赛 ROBOCON 官网（报名系统）", link:"https://robocon.org.cn",
+          note:"全国大学生机器人赛事，设多个赛项（如仿生足式挑战赛、沙排之王、武林探秘等）；分报名、中期检查、国内选拔赛等阶段；优胜队可代表中国参加 ABU ROBOCON 亚洲大赛。不收取报名费。主办方：全国大学生机器人大赛 ROBOCON 组织委员会。参赛对象：高校在校学生组队参加（每队 1 位领队老师、1 位指导老师、队长/副队长/队员）。需要机器人、机械电子基础；转工科后可参加。另有 RoboMaster 赛道（官网 https://www.robomaster.com）。报名系统：https://data.robocon.org.cn。一般举办时间：每年一届；2026 年（第二十五届）：报名截止 6 月 10 日，国内选拔赛 7 月 9 日—16 日（南京理工大学江阴校区）。截止时间：以官网通知为准（2026 年为 6 月 10 日 23:59）。" },
+        { category:"考研", title:"2027 年全国硕士研究生招生考试（初试）", source:"中国研究生招生信息网（研招网）", link:"https://yz.chsi.com.cn",
+          note:"你是 2026 级本科生，正常参加的是 2030 年入学那届（2029 年 12 月初试），这份 2027 年入学的时间表只供参考流程和时间节奏，到报考时以当年研招网通知为准。教育部《2027 年全国硕士研究生招生工作管理规定》已公布的关键时间。2027 年起实行网上报名和网上确认一体化，报名照片改为学信网 APP 在线拍摄上传。预报名：2026 年 10 月 9 日—12 日，每日 9:00—22:00（已结束）。正式报名：2026 年 10 月 15 日—24 日，每日 9:00—22:00（已结束，逾期不得补办）。网上确认：2026 年 10 月 26 日—31 日（首次审核结束 10 月 30 日 12:00；补充材料截止 10 月 31 日 12:00；审核结束 10 月 31 日 17:00）。初试时间：2026 年 12 月 19 日—20 日（每天上午 8:30—11:30，下午 14:00—17:00，北京时间）。准考证打印：以官网通知为准（往年为考前 10 天左右开始打印）。成绩查询：以官网通知为准（预计 2027 年 2 月中下旬，各省陆续公布）。复试时间：以官网通知为准（2027 年 3—4 月，各招生单位自行组织）。调剂时间：以官网通知为准（2027 年 4 月，研招网调剂系统开通后进行）。" },
+        { category:"考研", title:"考研报名提醒：只认研招网，逾期不补报", source:"中国研究生招生信息网（研招网）", link:"https://yz.chsi.com.cn",
+          note:"① 报名、准考证下载、成绩查询、调剂全程只通过研招网办理，不要用任何第三方“代报名”“快速报名”入口，不要在非官方页面输入身份证号、银行卡号或短信验证码。② 2027 年起报名与网上确认一体化：填完报考信息后一并提交核验材料并缴费，否则报名无效；照片用学信网 APP 在线拍摄上传，不用提前准备。③ 报名只有 10 天（10 月 15 日—24 日），每天 9:00—22:00，逾期不得补办；报名后及时关注研招网公众号接收审核结果。截止时间：以官网通知为准。" },
+        { category:"保研", title:"保研推免全流程：夏令营 → 预推免 → 正式推免（九推）", source:"教育部推免服务系统（中国研究生招生信息网）", link:"https://yz.chsi.com.cn/tm",
+          note:"保研全称“推荐优秀应届本科毕业生免试攻读硕士学位研究生”，不用参加全国统考初试，由本校推荐、经招生单位考核录取。三大阶段：① 获取本校推免资格；② 参加夏令营/预推免拿 offer；③ 在教育部推免服务系统填报并确认待录取。流程与大致时间：1. 夏令营（大三下学期 3—5 月报名，6—8 月大三暑假参营）：目标院校自研系统报名，考核 3—7 天（讲座、笔试、面试、学术汇报），优秀营员约等于提前 offer，是保研的黄金主战场。2. 预推免（8 月底—9 月下旬，推免系统开放之前）：院校自研系统报名，考核 1—2 天（大多只有笔面试），是夏令营没拿到满意结果的同学的主战场。3. 正式推免（九推）（9 月底推免系统开放起）：登录教育部推免服务系统填报志愿，可填 3 个平行志愿，每个志愿提交后 48 小时内不允许修改；通过复试后院校发待录取通知，需在规定时间内（一般 24 小时内）确认，超时视为放弃；确认待录取后不能再参加统考。4. 十推（10 月中至系统关闭）：民间叫法，不是官方独立批次，是九推后期的零散补录，名额极少，不要赌十推。关键前提：必须先获得本校推免资格——大三下学期末（9 月上旬）本校核算前六学期成绩与加分项并公示推免名单；只有先拿到本校推免名额，之前拿到的优秀营员和预推免 offer 才有效。2026 年系统时间参考（2027 年以当年通知为准）：9 月 18 日起填报个人资料，9 月 21 日 9:00 起填报志愿，10 月中下旬系统关闭。截止时间：以官网通知为准。" },
+        { category:"保研", title:"大一开始为保研准备的三件事", source:"教育部推免服务系统", link:"https://yz.chsi.com.cn/tm",
+          note:"① 成绩排名是硬门槛：从大一就要保住专业前列，很多学校夏令营要求专业排名前 10%—30%，名校要求前 10% 甚至前 5%，且不能挂科、不能受处分。② 英语四六级争取 500+：部分名校夏令营明确要求四六级 500 分以上，大一、大二尽早考出高分。③ 竞赛、科研、论文是加分项：大一就可以开始攒——数学建模、英语竞赛、大创、创新大赛这些比赛经历，在夏令营和预推免简历里都是实打实的加分；也可以早点联系老师进实验室做科研助理。截止时间：以官网通知为准。" }
+      ];
+      function seedInfosIfNeeded(){
+        DB.settings = DB.settings || { theme: "sky", hideGuide: false, lastBackupAt: 0 };
+        if(!Array.isArray(DB.infos)) DB.infos = [];
+        var dismissed = Array.isArray(DB.settings.seedInfoDismissed) ? DB.settings.seedInfoDismissed : [];
+        var existing = {};
+        DB.infos.forEach(function(i){ existing[i.id] = true; });
+        var base = 1796227200000;
+        var added = 0;
+        SEED_INFOS.forEach(function(s, idx){
+          var id = "seed-info-" + (idx + 1);
+          if(existing[id] || dismissed.indexOf(id) >= 0) return;
+          DB.infos.push({
+            id: id, seed: true,
+            title: s.title, category: s.category, deadline: "",
+            source: "助手搜集 · " + s.source, link: s.link, note: s.note,
+            status: "未看", createdAt: base - idx * 1000
+          });
+          added++;
+        });
+        DB.settings.infoSeeded = true;
+        if(added) save();
+        return added;
+      }
+      function missingSeedCount(){
+        var live = {};
+        (DB.infos || []).forEach(function(i){ if(!i.deleted_at) live[i.id] = true; });
+        var n = 0;
+        SEED_INFOS.forEach(function(s, idx){ if(!live["seed-info-" + (idx + 1)]) n++; });
+        return n;
+      }
+
+      /* ================= 初始化 ================= */
+      (function init(){
+        var now = new Date();
+        document.getElementById("sideDate").textContent = (now.getMonth()+1) + "月" + now.getDate() + "日";
+        document.getElementById("sideWeek").textContent = now.getFullYear() + "年 · 星期" + WEEK_CN[now.getDay()];
+        document.documentElement.setAttribute("data-theme", (DB.settings && DB.settings.theme) || "sky");
+        applyAppearance();
+        if(window.matchMedia){
+          var mqDark = window.matchMedia("(prefers-color-scheme: dark)");
+          var onSysChange = function(){ if(modeSetting() === "auto"){ applyAppearance(); render(); } };
+          if(mqDark.addEventListener) mqDark.addEventListener("change", onSysChange);
+          else if(mqDark.addListener) mqDark.addListener(onSysChange);
+        }
+        var retry = document.getElementById("saveRetry");
+        if(retry) retry.addEventListener("click", function(){
+          STORAGE_OK = checkStorage();
+          save();
+          showStorageAlert();
+          if(STORAGE_OK) toast("已重新保存");
+          if(current === "settings" || current === "mine") render();
+        });
+        seedInfosIfNeeded();
+        if(STORAGE_OK){
+          var hasToday = SNAPS.some(function(s){ return dateStr(new Date(s.at)) === todayStr(); });
+          if(!hasToday){ makeSnapshot("每日自动备份"); save(); }
+        }
+        setSaveStatus(STORAGE_OK ? "saved" : "error");
+        showStorageAlert();
+        go("home");
+      })();
+    </script>
+  </body>
+</html>
