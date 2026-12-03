@@ -225,7 +225,7 @@
       .kv b{ font-weight:650; }
 
       /* ---------- offline guide / storage ---------- */
-      .offline-guide{ position:relative; padding:20px 44px 20px 20px; margin-bottom:18px; }
+      .offline-guide{ position:relative; padding:20px; margin-bottom:18px; }
       .offline-guide h2{ margin:0 0 6px; font-size:17px; font-weight:650; padding-right:8px; }
       .offline-guide p{ margin:0 0 10px; font-size:14px; line-height:1.65; color:var(--text2); }
       .offline-guide ul{ margin:0; padding-left:20px; font-size:14.5px; line-height:1.75; color:var(--text); }
@@ -542,6 +542,312 @@
       .pager .btn[disabled]{ opacity:.4; pointer-events:none; }
       .update-bar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:16px; font-size:13.5px; color:var(--text2); }
       .daily-badge{ background:var(--ok-bg); color:var(--ok); font-weight:700; padding:3px 11px; border-radius:980px; font-size:12.5px; }
+
+      /* ---------- UP 主大卡（取景框看世界入口） / 分区标题 ---------- */
+      .up-hero{
+        position:relative; overflow:hidden; margin-bottom:16px; padding:26px 24px 22px;
+        border-radius:26px; color:#fff; box-shadow:var(--shadow);
+        background:linear-gradient(118deg,#0b3d66 0%,#0e6ea8 46%,#0aa2a2 100%);
+      }
+      .up-hero::before,.up-hero::after{ content:""; position:absolute; width:34px; height:34px; border:3px solid rgba(255,255,255,.75); }
+      .up-hero::before{ top:12px; left:12px; border-right:0; border-bottom:0; border-top-left-radius:10px; }
+      .up-hero::after{ bottom:12px; right:12px; border-left:0; border-top:0; border-bottom-right-radius:10px; }
+      .up-kicker{ font-size:12.5px; font-weight:700; letter-spacing:.14em; opacity:.85; }
+      .up-name{ font-size:34px; font-weight:800; letter-spacing:.01em; line-height:1.15; margin:7px 0 5px; }
+      .up-intro{ font-size:14.5px; line-height:1.6; opacity:.94; }
+      .up-stats{ display:flex; gap:10px; flex-wrap:wrap; margin:16px 0 18px; }
+      .up-stat{ background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.35); border-radius:14px; padding:9px 15px; }
+      .up-stat b{ display:block; font-size:17px; font-weight:800; line-height:1.25; }
+      .up-stat span{ font-size:12px; opacity:.88; }
+      .up-enter{
+        background:#fff; color:#0b4a73; border:0; border-radius:980px; padding:12px 26px;
+        font-size:15.5px; font-weight:800; box-shadow:0 8px 20px rgba(0,20,40,.25);
+        transition:transform .15s cubic-bezier(.22,1,.36,1), box-shadow .18s ease;
+      }
+      .up-enter:active{ transform:scale(.97); }
+      .lib-head{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:22px 2px 12px; }
+      .lib-head:first-child{ margin-top:2px; }
+      .lib-title{ font-size:19px; font-weight:750; letter-spacing:-.01em; }
+
+      /* ---------- 外观主题：设置页预览卡 / 首页快速切换 ---------- */
+      .appear-grid{ display:flex; gap:12px; flex-wrap:wrap; }
+      .appear-card{
+        flex:1 1 104px; max-width:158px; display:flex; flex-direction:column; text-align:left;
+        border:2px solid var(--stroke); background:var(--card-strong); border-radius:16px;
+        padding:10px; cursor:pointer; font:inherit; color:var(--text);
+        transition:transform .15s cubic-bezier(.22,1,.36,1), border-color .18s ease, box-shadow .18s ease;
+      }
+      .appear-card:active{ transform:scale(.97); }
+      .appear-card.on{ border-color:var(--accent); box-shadow:0 0 0 3px rgba(127,127,140,.28); }
+      .ap-prev{ display:block; height:56px; border-radius:10px; padding:8px; margin-bottom:9px; overflow:hidden; }
+      .ap-prev .ap-bar,.ap-prev .ap-line{ display:block; height:11px; border-radius:4px; margin-bottom:6px; }
+      .ap-prev .ap-line{ height:7px; }
+      .ap-name{ font-size:14px; font-weight:700; }
+      .ap-desc{ font-size:12px; color:var(--text2); margin-top:2px; line-height:1.45; }
+      .ap-glass .ap-prev{ background:linear-gradient(125deg,#bcd9ff,#ffd9e8,#ffedbe); }
+      .ap-glass .ap-bar,.ap-glass .ap-line{ background:rgba(255,255,255,.78); }
+      .ap-tech .ap-prev{ background:#050d16; }
+      .ap-tech .ap-bar{ background:#0e2a3f; box-shadow:inset 0 0 0 1px #00c8ff; border-radius:2px; }
+      .ap-tech .ap-line{ background:#16405c; border-radius:2px; }
+      .ap-cartoon .ap-prev{ background:#ffedbe; box-shadow:inset 0 0 0 2px #43302a; border-radius:16px; }
+      .ap-cartoon .ap-bar{ background:#ff8a5c; border:2px solid #43302a; border-radius:99px; }
+      .ap-cartoon .ap-line{ background:#fff; border:2px solid #43302a; border-radius:99px; }
+      .ap-mono .ap-prev{ background:#f2f2f2; }
+      .ap-mono .ap-bar{ background:#111; border-radius:2px; }
+      .ap-mono .ap-line{ background:#c9c9c9; border-radius:2px; }
+      .ap-auto .ap-prev{ background:linear-gradient(90deg,#eef2f7 50%,#141a22 50%); }
+      .ap-auto .ap-bar{ background:linear-gradient(90deg,#ffffff 50%,#2a3442 50%); }
+      .ap-auto .ap-line{ background:linear-gradient(90deg,#d5dde6 50%,#3d4a5c 50%); }
+      .style-quick{ display:inline-flex; align-items:center; gap:7px; font-size:13.5px; font-weight:600; color:var(--text2); }
+      .style-quick select{
+        padding:7px 10px; border-radius:10px; border:1px solid var(--stroke);
+        background:var(--input); color:var(--text); font:inherit; font-size:13.5px; font-weight:600; min-height:2.25rem;
+      }
+
+      /* ---------- 主题 · 科技（深色霓虹、硬朗线条） ---------- */
+      html[data-style="tech"]{
+        color-scheme:dark;
+        --g1:#04070d; --g2:#04070d; --g3:#04070d; --g4:#04070d;
+        --card:rgba(7,17,28,.94); --card-strong:#0a1a29;
+        --glass-clear:rgba(7,17,28,.92); --glass-regular:rgba(9,22,36,.96);
+        --stroke:rgba(0,200,255,.38);
+        --text:#d9f4ff; --text2:#93bccd; --text3:#5f8296;
+        --accent:#00b7eb; --accent-ink:#4fe3ff;
+        --honey:#00c2d8; --honey-deep:#00e5ff;
+        --danger:#ff5470; --danger-bg:rgba(255,84,112,.16);
+        --warn:#ffc857; --warn-bg:rgba(255,200,87,.15);
+        --ok:#2ee6a8; --ok-bg:rgba(46,230,168,.14);
+        --input:#0a1c2c;
+        --shadow:0 0 0 1px rgba(0,200,255,.14), 0 14px 34px rgba(0,0,0,.55);
+        --shadow-sm:0 0 0 1px rgba(0,200,255,.09), 0 6px 18px rgba(0,0,0,.45);
+        --hover:rgba(0,200,255,.1); --note-bg:rgba(0,200,255,.07);
+      }
+      html[data-style="tech"] body{
+        background-color:#04070d;
+        background-image:linear-gradient(rgba(0,200,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(0,200,255,.055) 1px,transparent 1px);
+        background-size:34px 34px;
+      }
+      html[data-style="tech"] body::before, html[data-style="tech"] body::after{ display:none; }
+      html[data-style="tech"] .glass{
+        background:var(--card); backdrop-filter:none; -webkit-backdrop-filter:none;
+        border-radius:8px; box-shadow:var(--shadow-sm);
+      }
+      html[data-style="tech"] .sidebar, html[data-style="tech"] .modal{
+        background:var(--glass-regular); backdrop-filter:none; -webkit-backdrop-filter:none;
+        border-radius:8px; box-shadow:var(--shadow);
+      }
+      html[data-style="tech"] .tabbar, html[data-style="tech"] .save-status{
+        background:var(--glass-clear); backdrop-filter:none; -webkit-backdrop-filter:none; border-radius:10px;
+      }
+      html[data-style="tech"] .info-card, html[data-style="tech"] .cap, html[data-style="tech"] .quick-btn{
+        background:var(--card); backdrop-filter:none; -webkit-backdrop-filter:none; border-radius:8px;
+      }
+      html[data-style="tech"] .btn{ border-radius:6px; box-shadow:0 0 14px rgba(0,183,235,.35); }
+      html[data-style="tech"] .btn.ghost{ box-shadow:none; }
+      html[data-style="tech"] .chip, html[data-style="tech"] .tag{ border-radius:4px; }
+      html[data-style="tech"] .seg{ border-radius:6px; }
+      html[data-style="tech"] .seg button{ border-radius:4px; }
+      html[data-style="tech"] .page-head h1{ letter-spacing:.03em; text-shadow:0 0 18px rgba(0,200,255,.35); }
+      html[data-style="tech"] .card h2::before, html[data-style="tech"] .fold-head .fh-title::before{
+        border-radius:0; box-shadow:0 0 9px var(--mc, var(--accent));
+      }
+      html[data-style="tech"] .nav button.active, html[data-style="tech"] .tabbar button.active,
+      html[data-style="tech"] .chip.active, html[data-style="tech"] .seg button.on,
+      html[data-style="tech"] .hub-tabs button.on{ color:#03222e; }
+      html[data-style="tech"] .nav button.active svg{ stroke:#03222e; }
+      html[data-style="tech"] .hub-tabs button{ border-radius:8px; backdrop-filter:none; -webkit-backdrop-filter:none; }
+      html[data-style="tech"] .up-hero{
+        background:linear-gradient(118deg,#02141f,#06314d 55%,#045a63);
+        border:1px solid rgba(0,229,255,.55); border-radius:8px;
+      }
+      html[data-style="tech"] .up-enter{ color:#04263b; box-shadow:0 0 16px rgba(0,229,255,.45); }
+
+      /* ---------- 主题 · 卡通（暖底、圆润大圆角、活泼配色） ---------- */
+      html[data-style="cartoon"]{
+        --g1:#ffe3ae; --g2:#ffd3dd; --g3:#fff0b3; --g4:#c9f2d8;
+        --card:#fffdf4; --card-strong:#ffffff;
+        --glass-clear:#fff6e3; --glass-regular:#fffdf4;
+        --stroke:#e3cdbb;
+        --text:#40312a; --text2:#7a6558; --text3:#a68d7d;
+        --accent:#ff6b4a; --accent-ink:#e04e2a;
+        --honey:#ffb020; --honey-deep:#e08e00;
+        --danger:#e23b3b; --danger-bg:#ffe1e1;
+        --warn:#c77400; --warn-bg:#ffedbe;
+        --ok:#1f9d55; --ok-bg:#d9f5e3;
+        --input:#ffffff;
+        --shadow:5px 5px 0 rgba(64,49,42,.16);
+        --shadow-sm:3px 3px 0 rgba(64,49,42,.13);
+        --hover:#ffedbe; --note-bg:#fff3d6;
+      }
+      html[data-style="cartoon"] .glass{
+        background:var(--card); backdrop-filter:none; -webkit-backdrop-filter:none;
+        border:2px solid #43302a; border-radius:26px; box-shadow:4px 4px 0 rgba(64,49,42,.18);
+      }
+      html[data-style="cartoon"] .sidebar, html[data-style="cartoon"] .modal{
+        background:var(--glass-regular); backdrop-filter:none; -webkit-backdrop-filter:none;
+        border:2px solid #43302a; border-radius:26px; box-shadow:4px 4px 0 rgba(64,49,42,.18);
+      }
+      html[data-style="cartoon"] .tabbar{
+        background:var(--glass-regular); backdrop-filter:none; -webkit-backdrop-filter:none;
+        border:2px solid #43302a; box-shadow:4px 4px 0 rgba(64,49,42,.18);
+      }
+      html[data-style="cartoon"] .save-status{
+        background:var(--glass-regular); backdrop-filter:none; -webkit-backdrop-filter:none;
+        border:2px solid #43302a; box-shadow:2px 2px 0 rgba(64,49,42,.2);
+      }
+      html[data-style="cartoon"] .btn{ border:2px solid #43302a; box-shadow:3px 3px 0 rgba(64,49,42,.75); }
+      html[data-style="cartoon"] .btn.ghost{ box-shadow:3px 3px 0 rgba(64,49,42,.3); }
+      html[data-style="cartoon"] .info-card, html[data-style="cartoon"] .quick-btn{
+        background:var(--card); backdrop-filter:none; -webkit-backdrop-filter:none;
+        border:2px solid #43302a; border-radius:22px; box-shadow:3px 3px 0 rgba(64,49,42,.15);
+      }
+      html[data-style="cartoon"] .cap{
+        background:var(--card); backdrop-filter:none; -webkit-backdrop-filter:none;
+        border:2px solid #43302a; box-shadow:3px 3px 0 rgba(64,49,42,.15);
+      }
+      html[data-style="cartoon"] .chip{ border:2px solid #43302a; background:#fff; }
+      html[data-style="cartoon"] .hub-tabs button{ border:2px solid #43302a; backdrop-filter:none; -webkit-backdrop-filter:none; border-radius:16px; }
+      html[data-style="cartoon"] .page-head h1{ font-weight:800; letter-spacing:.01em; }
+      html[data-style="cartoon"] .card h2{ font-weight:800; }
+      html[data-style="cartoon"] .up-hero{
+        background:linear-gradient(118deg,#ff8a5c,#ff6b4a 55%,#ffb020);
+        border:2px solid #43302a; box-shadow:5px 5px 0 rgba(64,49,42,.32);
+      }
+      html[data-style="cartoon"] .up-enter{ border:2px solid #43302a; box-shadow:3px 3px 0 rgba(64,49,42,.8); color:#7a2d12; }
+      html[data-style="cartoon"] .up-stat{ background:rgba(255,255,255,.28); border-color:rgba(67,48,42,.45); }
+
+      /* ---------- 主题 · 简约黑白（纯黑白灰、扁平无阴影、留白大） ---------- */
+      html[data-style="mono"]{
+        --g1:#f4f4f4; --g2:#f4f4f4; --g3:#f4f4f4; --g4:#f4f4f4;
+        --card:#ffffff; --card-strong:#ffffff;
+        --glass-clear:#ffffff; --glass-regular:#ffffff;
+        --stroke:#dcdcdc;
+        --text:#111111; --text2:#555555; --text3:#8f8f8f;
+        --accent:#111111; --accent-ink:#000000;
+        --honey:#111111; --honey-deep:#000000;
+        --danger:#3d3d3d; --danger-bg:#eeeeee;
+        --warn:#5a5a5a; --warn-bg:#f0f0f0;
+        --ok:#111111; --ok-bg:#ececec;
+        --input:#ffffff;
+        --shadow:none; --shadow-sm:none;
+        --hover:#f0f0f0; --note-bg:#f5f5f5;
+      }
+      html[data-style="mono"] body{ background:#f4f4f4; }
+      html[data-style="mono"] body::before, html[data-style="mono"] body::after{ display:none; }
+      html[data-style="mono"] #content, html[data-style="mono"] .nav button,
+      html[data-style="mono"] .cap, html[data-style="mono"] .sum-card,
+      html[data-style="mono"] .quick-btn{ --mc:#3d3d3d !important; }
+      html[data-style="mono"] .glass{
+        background:#fff; backdrop-filter:none; -webkit-backdrop-filter:none;
+        border-radius:6px; box-shadow:none;
+      }
+      html[data-style="mono"] .sidebar, html[data-style="mono"] .modal,
+      html[data-style="mono"] .tabbar, html[data-style="mono"] .save-status{
+        background:#fff; backdrop-filter:none; -webkit-backdrop-filter:none;
+        box-shadow:none; border-radius:8px;
+      }
+      html[data-style="mono"] .btn{ box-shadow:none; border-radius:6px; }
+      html[data-style="mono"] .info-card, html[data-style="mono"] .cap, html[data-style="mono"] .quick-btn{
+        background:#fff; backdrop-filter:none; -webkit-backdrop-filter:none;
+        box-shadow:none; border-radius:6px;
+      }
+      html[data-style="mono"] .cap{ border-radius:6px; }
+      html[data-style="mono"] .card{ padding:28px; }
+      html[data-style="mono"] .stack{ gap:24px; }
+      html[data-style="mono"] .tag.blue{ background:#eee; color:#111; }
+      html[data-style="mono"] .hub-tabs button{ backdrop-filter:none; -webkit-backdrop-filter:none; border-radius:6px; }
+      html[data-style="mono"] .vcover{ background:#e4e4e4; }
+      html[data-style="mono"] .vcover .ph{ color:#555; }
+      html[data-style="mono"] .vcover img{ filter:grayscale(1); }
+      html[data-style="mono"] .up-hero{ background:#111; border-radius:6px; box-shadow:none; }
+      html[data-style="mono"] .up-enter{ box-shadow:none; }
+
+      /* ---------- 主题 · 日夜（跟随系统自动切换浅色 / 深色） ---------- */
+      html[data-style="autonight"]{
+        --g1:#e8edf3; --g2:#eef1f6; --g3:#e9eef4; --g4:#eef3ee;
+        --card:rgba(255,255,255,.9); --card-strong:#ffffff;
+        --glass-clear:rgba(255,255,255,.82); --glass-regular:rgba(255,255,255,.94);
+        --stroke:#d3dae2;
+        --text:#16191d; --text2:#5a636e; --text3:#8b95a1;
+        --accent:#0b62c4; --accent-ink:#0b56ab;
+        --honey:#d98a06; --honey-deep:#b96f00;
+        --danger:#d70015; --danger-bg:rgba(255,59,48,.1);
+        --warn:#b25e00; --warn-bg:rgba(255,149,0,.14);
+        --ok:#1d7a35; --ok-bg:rgba(52,199,89,.14);
+        --input:#ffffff;
+        --shadow:0 10px 28px -14px rgba(31,45,61,.25);
+        --shadow-sm:0 4px 14px -6px rgba(31,45,61,.18);
+        --hover:#e8edf3; --note-bg:rgba(31,45,61,.05);
+      }
+      @media (prefers-color-scheme: dark){
+        html[data-style="autonight"]{
+          color-scheme:dark;
+          --g1:#0b0e13; --g2:#0b0e13; --g3:#0b0e13; --g4:#0b0e13;
+          --card:rgba(23,28,36,.94); --card-strong:#1b212b;
+          --glass-clear:rgba(20,25,33,.9); --glass-regular:rgba(24,30,39,.96);
+          --stroke:#333e4d;
+          --text:#eef2f7; --text2:#b7c1cd; --text3:#7e8b9a;
+          --accent:#4aa3ff; --accent-ink:#8fc2ff;
+          --honey:#e8a93d; --honey-deep:#e8a93d;
+          --danger:#ff7a72; --danger-bg:rgba(255,105,97,.18);
+          --warn:#ffb340; --warn-bg:rgba(255,159,10,.18);
+          --ok:#3ddc84; --ok-bg:rgba(61,220,132,.15);
+          --input:rgba(255,255,255,.07);
+          --shadow:0 12px 30px rgba(0,0,0,.5);
+          --shadow-sm:0 5px 16px rgba(0,0,0,.4);
+          --hover:rgba(255,255,255,.08); --note-bg:rgba(255,255,255,.05);
+        }
+      }
+      html[data-style="autonight"][data-dark="1"]{
+        color-scheme:dark;
+        --g1:#0b0e13; --g2:#0b0e13; --g3:#0b0e13; --g4:#0b0e13;
+        --card:rgba(23,28,36,.94); --card-strong:#1b212b;
+        --glass-clear:rgba(20,25,33,.9); --glass-regular:rgba(24,30,39,.96);
+        --stroke:#333e4d;
+        --text:#eef2f7; --text2:#b7c1cd; --text3:#7e8b9a;
+        --accent:#4aa3ff; --accent-ink:#8fc2ff;
+        --honey:#e8a93d; --honey-deep:#e8a93d;
+        --danger:#ff7a72; --danger-bg:rgba(255,105,97,.18);
+        --warn:#ffb340; --warn-bg:rgba(255,159,10,.18);
+        --ok:#3ddc84; --ok-bg:rgba(61,220,132,.15);
+        --input:rgba(255,255,255,.07);
+        --shadow:0 12px 30px rgba(0,0,0,.5);
+        --shadow-sm:0 5px 16px rgba(0,0,0,.4);
+        --hover:rgba(255,255,255,.08); --note-bg:rgba(255,255,255,.05);
+      }
+      html[data-style="autonight"][data-dark="0"]{
+        color-scheme:light;
+        --g1:#e8edf3; --g2:#eef1f6; --g3:#e9eef4; --g4:#eef3ee;
+        --card:rgba(255,255,255,.9); --card-strong:#ffffff;
+        --glass-clear:rgba(255,255,255,.82); --glass-regular:rgba(255,255,255,.94);
+        --stroke:#d3dae2;
+        --text:#16191d; --text2:#5a636e; --text3:#8b95a1;
+        --accent:#0b62c4; --accent-ink:#0b56ab;
+        --honey:#d98a06; --honey-deep:#b96f00;
+        --danger:#d70015; --danger-bg:rgba(255,59,48,.1);
+        --warn:#b25e00; --warn-bg:rgba(255,149,0,.14);
+        --ok:#1d7a35; --ok-bg:rgba(52,199,89,.14);
+        --input:#ffffff;
+        --shadow:0 10px 28px -14px rgba(31,45,61,.25);
+        --shadow-sm:0 4px 14px -6px rgba(31,45,61,.18);
+        --hover:#e8edf3; --note-bg:rgba(31,45,61,.05);
+      }
+      html[data-style="autonight"] body::before, html[data-style="autonight"] body::after{ display:none; }
+      html[data-style="autonight"] .glass{
+        background:var(--card); backdrop-filter:none; -webkit-backdrop-filter:none;
+        border-radius:16px; box-shadow:var(--shadow-sm);
+      }
+      html[data-style="autonight"] .sidebar, html[data-style="autonight"] .modal{
+        background:var(--glass-regular); backdrop-filter:none; -webkit-backdrop-filter:none;
+        border-radius:18px; box-shadow:var(--shadow-sm);
+      }
+      html[data-style="autonight"] .tabbar, html[data-style="autonight"] .save-status{
+        background:var(--glass-clear); backdrop-filter:none; -webkit-backdrop-filter:none;
+      }
+      html[data-style="autonight"] .info-card, html[data-style="autonight"] .cap, html[data-style="autonight"] .quick-btn{
+        background:var(--card); backdrop-filter:none; -webkit-backdrop-filter:none;
+      }
+      html[data-style="autonight"] .hub-tabs button{ backdrop-filter:none; -webkit-backdrop-filter:none; }
     </style>
   </head>
   <body>
@@ -849,6 +1155,39 @@
       function applyAppearance(){
         document.documentElement.setAttribute("data-dark", isDark() ? "1" : "0");
       }
+      /* 外观主题（5 版）：glass 玻璃（默认）/ tech 科技 / cartoon 卡通 / mono 简约黑白 / autonight 日夜 */
+      var STYLE_LIST = [
+        ["glass", "玻璃"],
+        ["tech", "科技"],
+        ["cartoon", "卡通"],
+        ["mono", "简约黑白"],
+        ["autonight", "日夜"]
+      ];
+      function styleSetting(){
+        var s = DB.settings && DB.settings.style;
+        for(var i = 0; i < STYLE_LIST.length; i++){ if(STYLE_LIST[i][0] === s) return s; }
+        return "glass";
+      }
+      function styleName(s){
+        for(var i = 0; i < STYLE_LIST.length; i++){ if(STYLE_LIST[i][0] === s) return STYLE_LIST[i][1]; }
+        return "玻璃";
+      }
+      function applyStyle(){
+        document.documentElement.setAttribute("data-style", styleSetting());
+      }
+      function setStyle(s){
+        DB.settings = DB.settings || {};
+        DB.settings.style = s;
+        applyStyle(); save(); render();
+        toast("已切换为「" + styleName(s) + "」主题");
+      }
+      function styleQuickHTML(){
+        var cur = styleSetting();
+        return '<label class="style-quick">主题 <select data-change="style-quick" aria-label="切换外观主题">' +
+          STYLE_LIST.map(function(t){
+            return '<option value="' + t[0] + '"' + (cur === t[0] ? " selected" : "") + ">" + t[1] + "</option>";
+          }).join("") + "</select></label>";
+      }
       function modeToggleBtnHTML(){
         var dark = isDark();
         return '<button type="button" class="btn ghost mode-toggle-btn" data-action="mode-toggle" aria-label="切换深夜模式">' +
@@ -958,6 +1297,7 @@
 
       var content = document.getElementById("content");
       function render(){
+        applyStyle();
         var fn = RENDER[current] || RENDER.home;
         content.style.setProperty("--mc", MODCOLORS[current] || "#0071e3");
         content.innerHTML = fn();
@@ -1104,14 +1444,14 @@
         var guideHTML = "";
         if(!(DB.settings && DB.settings.hideGuide)){
           guideHTML = '<section class="glass offline-guide" aria-label="离线使用说明">' +
-            '<button type="button" class="guide-close" data-action="guide-close" aria-label="关闭离线使用说明">×</button>' +
             '<h2>离线使用说明</h2>' +
             '<p>这个 App 不用登录、不用联网，下载到手机或电脑上、用浏览器打开就能离线使用。</p>' +
             '<ul>' + offlineGuideListHTML() + '</ul>' +
-            '<div class="guide-foot"><button type="button" class="btn ghost sm" data-action="goto" data-page="settings">去数据与设置看存储状态</button></div>' +
+            '<div class="guide-foot"><button type="button" class="btn ghost sm" data-action="goto" data-page="settings">去数据与设置看存储状态</button>' +
+            '<button type="button" class="btn ghost sm" data-action="guide-close">关闭说明</button></div>' +
             '</section>';
         }
-        return headHTML("今日总览", dateLine + (overdue ? " · 有 " + overdue + " 条待办已过期" : ""), modeToggleBtnHTML()) +
+        return headHTML("今日总览", dateLine + (overdue ? " · 有 " + overdue + " 条待办已过期" : ""), '<span style="display:inline-flex;gap:10px;flex-wrap:wrap;align-items:center">' + styleQuickHTML() + modeToggleBtnHTML() + "</span>") +
           quickGridHTML() +
           capsulesHTML() +
           attentionHTML() +
@@ -1362,10 +1702,44 @@
       /* 信息平台：按分类折叠分组，每组每页 10 条分页；默认只展开第一组，搜索时自动展开有结果的组 */
       var INFO_GROUP_ORDER = ["竞赛","考研","保研","考公","期末考试","青年大学习","大学生活","职业与赚钱","专业与选科","学习方法与资源","考研复试","面试","其他"];
       var INFO_PAGE_SIZE = 10;
-      function infoGroupOpen(cat, hasSearch){
+      function infoGroupOpen(key, hasSearch, defaultOpen){
         if(hasSearch) return true;
-        if(ui.infoOpen[cat] !== undefined) return ui.infoOpen[cat];
-        return cat === INFO_GROUP_ORDER[0];
+        if(ui.infoOpen[key] !== undefined) return ui.infoOpen[key];
+        return !!defaultOpen;
+      }
+      /* 一组折叠分组（视频组 key 前缀 v-，文字组 t-，避免同名分类互相串状态） */
+      function infoGroupsHTML(items, prefix, hasSearch, firstDefaultOpen){
+        var groups = {};
+        items.forEach(function(i){ (groups[i.category] = groups[i.category] || []).push(i); });
+        var order = INFO_GROUP_ORDER.slice();
+        Object.keys(groups).forEach(function(c){ if(order.indexOf(c) < 0) order.push(c); });
+        var h = "", first = true;
+        order.forEach(function(cat){
+          var gitems = groups[cat];
+          if(!gitems || !gitems.length) return;
+          gitems.sort(function(a,b){
+            var da = a.deadline || "9999", db = b.deadline || "9999";
+            if(da !== db) return da < db ? -1 : 1;
+            return b.createdAt - a.createdAt;
+          });
+          var key = prefix + "-" + cat;
+          var open = infoGroupOpen(key, hasSearch, first && firstDefaultOpen);
+          first = false;
+          var pages = Math.max(1, Math.ceil(gitems.length / INFO_PAGE_SIZE));
+          var page = Math.min(Math.max(1, ui.infoPages[key] || 1), pages);
+          h += '<section class="glass info-group" id="infogroup-' + esc(key) + '"><button type="button" class="fold-head" data-action="info-group-toggle" data-gkey="' + esc(key) + '" aria-expanded="' + open + '"><span class="fh-title">' + esc(cat) + '</span><span class="tag">' + gitems.length + ' 条</span><span class="fold-arrow">' + (open ? "▾" : "▸") + "</span></button>";
+          if(open){
+            h += '<div class="fold-body">' + gitems.slice((page - 1) * INFO_PAGE_SIZE, page * INFO_PAGE_SIZE).map(infoCardHTML).join("");
+            if(pages > 1){
+              h += '<div class="pager"><button type="button" class="btn ghost sm" data-action="info-page" data-gkey="' + esc(key) + '" data-page="' + (page - 1) + '"' + (page <= 1 ? " disabled" : "") + '>← 上一页</button>' +
+                '<span class="pg-info">第 ' + page + " / " + pages + " 页 · 共 " + gitems.length + " 条</span>" +
+                '<button type="button" class="btn ghost sm" data-action="info-page" data-gkey="' + esc(key) + '" data-page="' + (page + 1) + '"' + (page >= pages ? " disabled" : "") + ">下一页 →</button></div>";
+            }
+            h += "</div>";
+          }
+          h += "</section>";
+        });
+        return h;
       }
       function infosListHTML(){
         var q = ui.infoQ.toLowerCase();
@@ -1375,35 +1749,18 @@
           return true;
         });
         if(!list.length) return liveList("infos").length ? emptyHTML("没有符合条件的信息，换个关键词试试。") : '<div class="empty">这里暂时是空的。内置的竞赛 / 考研 / 保研信息和「取景框看世界」的视频如果不见了，点下面按钮就能全部找回。<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn sm" data-action="info-restore-seeds">恢复内置信息</button><button type="button" class="btn ghost sm" data-action="info-add">＋ 添加信息</button></div></div>';
-        var groups = {};
-        list.forEach(function(i){ (groups[i.category] = groups[i.category] || []).push(i); });
-        var order = INFO_GROUP_ORDER.slice();
-        Object.keys(groups).forEach(function(c){ if(order.indexOf(c) < 0) order.push(c); });
         var hasSearch = !!q;
+        var videos = list.filter(function(i){ return !!i.bvid; });
+        var texts = list.filter(function(i){ return !i.bvid; });
         var h = "";
-        order.forEach(function(cat){
-          var items = groups[cat];
-          if(!items || !items.length) return;
-          items.sort(function(a,b){
-            var da = a.deadline || "9999", db = b.deadline || "9999";
-            if(da !== db) return da < db ? -1 : 1;
-            return b.createdAt - a.createdAt;
-          });
-          var open = infoGroupOpen(cat, hasSearch);
-          var pages = Math.max(1, Math.ceil(items.length / INFO_PAGE_SIZE));
-          var page = Math.min(Math.max(1, ui.infoPages[cat] || 1), pages);
-          h += '<section class="glass info-group" id="infogroup-' + esc(cat) + '"><button type="button" class="fold-head" data-action="info-group-toggle" data-cat="' + esc(cat) + '" aria-expanded="' + open + '"><span class="fh-title">' + esc(cat) + '</span><span class="tag">' + items.length + ' 条</span><span class="fold-arrow">' + (open ? "▾" : "▸") + "</span></button>";
-          if(open){
-            h += '<div class="fold-body">' + items.slice((page - 1) * INFO_PAGE_SIZE, page * INFO_PAGE_SIZE).map(infoCardHTML).join("");
-            if(pages > 1){
-              h += '<div class="pager"><button type="button" class="btn ghost sm" data-action="info-page" data-cat="' + esc(cat) + '" data-page="' + (page - 1) + '"' + (page <= 1 ? " disabled" : "") + '>← 上一页</button>' +
-                '<span class="pg-info">第 ' + page + " / " + pages + " 页 · 共 " + items.length + " 条</span>" +
-                '<button type="button" class="btn ghost sm" data-action="info-page" data-cat="' + esc(cat) + '" data-page="' + (page + 1) + '"' + (page >= pages ? " disabled" : "") + ">下一页 →</button></div>";
-            }
-            h += "</div>";
-          }
-          h += "</section>";
-        });
+        if(videos.length){
+          h += '<div class="lib-head" id="videoLib"><span class="lib-title">取景框看世界 · 视频库</span><span class="tag">' + videos.length + ' 条视频</span></div>';
+          h += infoGroupsHTML(videos, "v", hasSearch, true);
+        }
+        if(texts.length){
+          h += '<div class="lib-head" id="textLib"><span class="lib-title">竞赛 · 考研 · 保研信息</span><span class="tag">' + texts.length + ' 条</span></div>';
+          h += infoGroupsHTML(texts, "t", hasSearch, !videos.length);
+        }
         return h;
       }
       /* 封面懒加载：卡片滚到接近可见时才给 img 赋值加载；加载失败就隐藏 img、只留纯色占位块和标题 */
@@ -1457,9 +1814,20 @@
         var missing = missingSeedCount();
         var headBtns = '<span style="display:inline-flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn" data-action="info-add">＋ 添加信息</button>' +
           (missing ? '<button type="button" class="btn ghost" data-action="info-restore-seeds">恢复内置信息（缺 ' + missing + " 条）</button>" : "") + "</span>";
-        return headHTML("信息搜集平台", "竞赛、考研、保研信息，再加上「取景框看世界」的 151 条视频，都按分类折叠收好了：点分类标题展开，每组每页 10 条、翻页慢慢看；视频点开就能在线看，播不了也能一键去 B 站。",
+        return headHTML("信息搜集平台", "「取景框看世界」的 151 条视频放在最上面，竞赛、考研、保研信息在下面，都按分类折叠收好了：点分类标题展开，每组每页 10 条、翻页慢慢看；视频点开就能在线看，播不了也能一键去 B 站。",
           headBtns) +
           '<div class="update-bar"><span class="daily-badge">每日更新</span><span>最后更新：' + DATA_VERSION + '</span><button type="button" class="btn ghost sm" data-action="info-check-update">检查更新</button></div>' +
+          '<section class="up-hero">' +
+            '<div class="up-kicker">B 站 UP 主 · 视频库入口</div>' +
+            '<div class="up-name">取景框看世界</div>' +
+            '<div class="up-intro">复旦大学博士 · B站大学辅导员</div>' +
+            '<div class="up-stats">' +
+              '<div class="up-stat"><b>406.4 万</b><span>粉丝</span></div>' +
+              '<div class="up-stat"><b>2023 百大</b><span>百大 UP 主</span></div>' +
+              '<div class="up-stat"><b>151 条</b><span>视频总数</span></div>' +
+            '</div>' +
+            '<button type="button" class="up-enter" data-action="info-enter-videos">进入视频库 →</button>' +
+          '</section>' +
           '<section class="glass card" style="margin-bottom:16px"><div class="searchbar"><input type="search" id="infoSearch" placeholder="搜索标题、简介或来源…" value="' + esc(ui.infoQ) + '" /></div></section>' +
           '<div id="infosList">' + infosListHTML() + "</div>";
       }
@@ -1541,8 +1909,14 @@
           '<div class="ms2">' + (mode === "auto" ? "正在跟随系统：系统现在是" + (systemDark() ? "深色" : "浅色") + "，系统变了这里会自动跟着变。点开关可以手动固定。" : "已手动固定为" + (darkNow ? "深夜" : "日间") + "模式，不再跟随系统。") + '</div></div>' +
           (mode !== "auto" ? '<button type="button" class="btn ghost sm" data-action="mode-auto">改回跟随系统</button>' : '<span class="tag blue">跟随系统中</span>') +
           '</div></section>';
+        var styleCur = styleSetting();
+        var styleCard = '<section class="glass card"><h2>外观主题</h2><p class="hint">5 版风格随便换，点一下立即生效；选择只存在当前设备的浏览器里，关掉重开还是这一版。和上面的深夜模式互不影响，都能用。</p>' +
+          '<div class="appear-grid">' +
+          [["glass","玻璃","苹果毛玻璃 · 半透明磨砂","ap-glass"],["tech","科技","深色霓虹 · 硬朗线条","ap-tech"],["cartoon","卡通","暖色圆润 · 活泼可爱","ap-cartoon"],["mono","简约黑白","纯黑白灰 · 扁平极简","ap-mono"],["autonight","日夜","跟随系统 · 自动切换","ap-auto"]].map(function(t){
+            return '<button type="button" class="appear-card ' + t[3] + (styleCur === t[0] ? " on" : "") + '" data-action="style-set" data-style-val="' + t[0] + '" aria-pressed="' + (styleCur === t[0]) + '"><span class="ap-prev"><span class="ap-bar"></span><span class="ap-line"></span><span class="ap-line" style="width:62%"></span></span><span class="ap-name">' + t[1] + (styleCur === t[0] ? " ✓" : "") + '</span><span class="ap-desc">' + t[2] + "</span></button>";
+          }).join("") + "</div></section>";
         return headHTML("数据与设置", "备份、恢复、回收站、清空和外观设置都在这里。") +
-          '<div class="stack">' + modeCard +
+          '<div class="stack">' + modeCard + styleCard +
           '<section class="glass card"><h2>备份与恢复</h2><p class="hint">导出会把全部数据打成一个 JSON 文件下载下来；换设备或清了数据，用导入把备份文件选回来就能恢复。导入前会先校验文件，坏文件会被拒绝、不会覆盖现有数据。</p>' +
             '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="btn big" data-action="export">导出备份</button>' +
             '<button type="button" class="btn ghost" data-action="import">导入备份恢复</button></div>' +
@@ -1763,6 +2137,14 @@
           if(!data.settings || typeof data.settings !== "object" || Array.isArray(data.settings)) return null;
           b.settings = normalizeData({ settings: data.settings }).settings;
         }
+        /* 条目 id 会被拼进 HTML 属性：导入时只接受本 App 的 id 字符集（字母/数字/连字符/下划线），
+           其余一律换成新 id，防止别人制作的备份文件借 id 注入属性、执行脚本 */
+        var idOk = /^[A-Za-z0-9_-]+$/;
+        keys.forEach(function(k){
+          (b[k] || []).forEach(function(it){
+            if(it && typeof it === "object" && (typeof it.id !== "string" || !idOk.test(it.id))) it.id = uid();
+          });
+        });
         return b;
       }
       var importInput = document.getElementById("importFile");
@@ -2037,16 +2419,29 @@
           render(); return;
         }
         if(action === "info-group-toggle"){
-          var gcat = el.getAttribute("data-cat");
-          ui.infoOpen[gcat] = !infoGroupOpen(gcat, !!ui.infoQ);
+          var gkey = el.getAttribute("data-gkey");
+          ui.infoOpen[gkey] = !(el.getAttribute("aria-expanded") === "true");
           refreshInfosList(); return;
         }
         if(action === "info-page"){
-          var pcat = el.getAttribute("data-cat");
-          ui.infoPages[pcat] = Math.max(1, parseInt(el.getAttribute("data-page"), 10) || 1);
+          var pkey = el.getAttribute("data-gkey");
+          ui.infoPages[pkey] = Math.max(1, parseInt(el.getAttribute("data-page"), 10) || 1);
           refreshInfosList();
-          var grp = document.getElementById("infogroup-" + pcat);
+          var grp = document.getElementById("infogroup-" + pkey);
           if(grp) grp.scrollIntoView();
+          return;
+        }
+        if(action === "info-enter-videos"){
+          var vCats = {};
+          DB.infos.forEach(function(i){ if(!i.deleted_at && i.bvid) vCats[i.category] = true; });
+          Object.keys(vCats).forEach(function(c){ ui.infoOpen["v-" + c] = true; });
+          refreshInfosList();
+          var vt = document.getElementById("videoLib");
+          if(vt) vt.scrollIntoView();
+          return;
+        }
+        if(action === "style-set"){
+          setStyle(el.getAttribute("data-style-val"));
           return;
         }
         if(action === "info-check-update"){
@@ -2158,6 +2553,10 @@
       content.addEventListener("change", function(e){
         var el = e.target.closest("[data-change]");
         if(!el) return;
+        if(el.getAttribute("data-change") === "style-quick"){
+          setStyle(el.value);
+          return;
+        }
         if(el.getAttribute("data-change") === "game-status"){
           var g = DB.games.filter(function(x){ return x.id === el.getAttribute("data-id"); })[0];
           if(g){ g.status = el.value; save(); render(); toast("状态已改为「" + el.value + "」"); }
@@ -2464,6 +2863,7 @@
         document.getElementById("sideWeek").textContent = now.getFullYear() + "年 · 星期" + WEEK_CN[now.getDay()];
         document.documentElement.setAttribute("data-theme", (DB.settings && DB.settings.theme) || "sky");
         applyAppearance();
+        applyStyle();
         if(window.matchMedia){
           var mqDark = window.matchMedia("(prefers-color-scheme: dark)");
           var onSysChange = function(){ if(modeSetting() === "auto"){ applyAppearance(); render(); } };
