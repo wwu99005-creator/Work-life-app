@@ -9,18 +9,24 @@
     <style>
       :root{
         --g1:#bcd9ff; --g2:#ffd9e8; --g3:#ffedbe; --g4:#c9f2dd;
-        --card:rgba(255,255,255,.58);
-        --card-strong:rgba(255,255,255,.78);
+        --card:rgba(255,252,245,.58);
+        --card-strong:rgba(255,253,248,.8);
+        /* 玻璃三档：clear 最透（顶/底悬浮栏）· regular（侧栏/弹窗）· frosted = --card（内容卡，最实） */
+        --glass-clear:rgba(255,253,247,.44);
+        --glass-regular:rgba(255,252,246,.72);
         --stroke:rgba(255,255,255,.65);
         --text:#1d1d1f; --text2:#5f5f66; --text3:#8a8a91;
         --accent:#0071e3; --accent-ink:#0060c9;
+        --honey:#e8a93d; --honey-deep:#c07f1d;
         --danger:#d70015; --danger-bg:rgba(255,59,48,.12);
         --warn:#b25e00; --warn-bg:rgba(255,149,0,.16);
         --ok:#1d7a35; --ok-bg:rgba(52,199,89,.16);
         --input:rgba(255,255,255,.7);
-        --shadow:0 10px 34px rgba(50,60,120,.12);
-        --shadow-sm:0 4px 16px rgba(50,60,120,.08);
+        /* 阴影：宽、淡、带暖环境色，两层叠加 */
+        --shadow:0 26px 54px -20px rgba(96,74,44,.22), 0 5px 16px rgba(96,74,44,.09);
+        --shadow-sm:0 10px 26px -10px rgba(96,74,44,.15), 0 2px 8px rgba(96,74,44,.06);
         --hover:rgba(255,255,255,.55);
+        --note-bg:rgba(140,110,55,.08);
       }
       html[data-theme="peach"]{ --g1:#ffd9c2; --g2:#ffc9d6; --g3:#ffe9b8; --g4:#d8f3dc; }
       html[data-theme="mint"]{ --g1:#b8ecd9; --g2:#c4e7ff; --g3:#e6f7c9; --g4:#ffe3ee; }
@@ -30,6 +36,9 @@
         --g1:#101c30; --g2:#241a33; --g3:#2b2113; --g4:#0e2a22;
         --card:rgba(28,30,40,.58);
         --card-strong:rgba(36,38,50,.88);
+        --glass-clear:rgba(30,32,44,.44);
+        --glass-regular:rgba(34,36,50,.8);
+        --note-bg:rgba(255,255,255,.06);
         --stroke:rgba(255,255,255,.16);
         --text:#f5f5f7; --text2:#cfcfd6; --text3:#9a9aa3;
         --accent:#2997ff; --accent-ink:#7ab8ff;
@@ -67,10 +76,11 @@
       /* ---------- sidebar ---------- */
       .sidebar{
         position:sticky; top:20px; flex:0 0 248px; width:248px;
-        background:var(--card); border:1px solid var(--stroke); border-radius:24px;
-        backdrop-filter:blur(22px) saturate(170%); -webkit-backdrop-filter:blur(22px) saturate(170%);
-        box-shadow:var(--shadow); padding:20px 14px 16px;
+        background:var(--glass-regular); border:1px solid var(--stroke); border-radius:24px;
+        backdrop-filter:blur(38px) saturate(160%); -webkit-backdrop-filter:blur(38px) saturate(160%);
+        box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6), inset 0 -1px 0 rgba(80,64,30,.06), var(--shadow); padding:20px 14px 16px;
       }
+      html[data-dark="1"] .sidebar{ box-shadow:inset 0 1.5px 0 rgba(255,255,255,.14), inset 0 -1px 0 rgba(0,0,0,.35), var(--shadow); }
       .side-date{ padding:2px 10px 14px; border-bottom:1px solid var(--stroke); margin-bottom:12px; }
       .side-date .d1{ font-size:15px; font-weight:600; }
       .side-date .d2{ font-size:12.5px; color:var(--text2); margin-top:2px; }
@@ -83,7 +93,7 @@
       }
       .nav button svg{ flex:0 0 20px; width:20px; height:20px; stroke:var(--text2); }
       .nav button:hover{ background:var(--hover); }
-      .nav button.active{ background:var(--accent); color:#fff; box-shadow:0 6px 16px rgba(0,113,227,.35); }
+      .nav button.active{ background:var(--honey); color:#fff; box-shadow:0 6px 16px rgba(232,169,61,.38); }
       .nav button.active svg{ stroke:#fff; }
       .side-foot{ margin-top:14px; padding:10px; font-size:12px; line-height:1.55; color:var(--text2); background:var(--hover); border-radius:12px; }
 
@@ -112,7 +122,7 @@
         transition:transform .12s ease, background .15s ease;
       }
       .btn:hover{ background:#0077ed; }
-      .btn:active{ transform:scale(.97); }
+      .btn:active{ transform:scale(.975); }
       .btn.ghost{ background:var(--card-strong); color:var(--text); box-shadow:var(--shadow-sm); border:1px solid var(--stroke); }
       .btn.ghost:hover{ background:var(--hover); }
       .btn.danger{ background:#ff3b30; box-shadow:0 5px 14px rgba(255,59,48,.28); }
@@ -174,7 +184,7 @@
         border:1px solid var(--stroke); background:var(--card); color:var(--text);
         border-radius:980px; padding:7px 15px; font-size:13.5px; font-weight:550; min-height:2.25rem;
       }
-      .chip.active{ background:var(--accent); border-color:var(--accent); color:#fff; }
+      .chip.active{ background:var(--honey); border-color:var(--honey); color:#fff; }
 
       /* ---------- summary cards ---------- */
       .sum-card{ padding:18px 20px; cursor:pointer; text-align:left; width:100%; font:inherit; color:inherit; transition:transform .15s ease, box-shadow .15s ease; }
@@ -196,7 +206,7 @@
       .stat-lab{ font-size:13px; color:var(--text2); margin-top:2px; }
       .seg{ display:inline-flex; flex-wrap:wrap; justify-content:flex-end; background:var(--hover); border-radius:980px; padding:3px; gap:2px; max-width:100%; }
       .seg button{ border:0; background:transparent; border-radius:980px; padding:5px 12px; font-size:13px; font-weight:600; color:var(--text2); min-height:1.9rem; white-space:nowrap; }
-      .seg button.on{ background:var(--card-strong); color:var(--text); box-shadow:var(--shadow-sm); }
+      .seg button.on{ background:var(--honey); color:#fff; box-shadow:0 3px 10px rgba(232,169,61,.35); }
       .meal-slot{ display:flex; align-items:center; gap:12px; padding:13px 10px; border-radius:14px; }
       .meal-slot:hover{ background:var(--hover); }
       .meal-slot .ic{ flex:0 0 40px; width:40px; height:40px; border-radius:12px; background:var(--hover); display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:700; color:var(--accent-ink); }
@@ -258,9 +268,9 @@
       .overlay.open{ display:flex; }
       .modal{
         width:min(500px,94vw); max-height:88vh; overflow:auto; padding:24px;
-        background:var(--card-strong); border:1px solid var(--stroke); border-radius:24px;
-        backdrop-filter:blur(26px) saturate(170%); -webkit-backdrop-filter:blur(26px) saturate(170%);
-        box-shadow:0 24px 60px rgba(0,0,0,.25);
+        background:var(--glass-regular); border:1px solid var(--stroke); border-radius:24px;
+        backdrop-filter:blur(38px) saturate(160%); -webkit-backdrop-filter:blur(38px) saturate(160%);
+        box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55), 0 24px 60px rgba(0,0,0,.25);
       }
       .modal h3{ margin:0 0 16px; font-size:19px; font-weight:700; }
       .modal .mfoot{ display:flex; gap:10px; justify-content:flex-end; margin-top:18px; flex-wrap:wrap; }
@@ -291,7 +301,7 @@
 
       /* ---------- save status / quick actions / attention ---------- */
       .statusbar{ position:relative; z-index:2; max-width:1360px; margin:0 auto; padding:14px 20px 0; display:flex; justify-content:flex-end; }
-      .save-status{ display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:var(--text2); background:var(--card); border:1px solid var(--stroke); border-radius:980px; padding:6px 8px 6px 14px; backdrop-filter:blur(18px) saturate(170%); -webkit-backdrop-filter:blur(18px) saturate(170%); box-shadow:var(--shadow-sm); }
+      .save-status{ display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:var(--text2); background:var(--glass-clear); border:1px solid var(--stroke); border-radius:980px; padding:6px 8px 6px 14px; backdrop-filter:blur(26px) saturate(160%); -webkit-backdrop-filter:blur(26px) saturate(160%); box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6), var(--shadow-sm); }
       .save-status .dot{ flex:0 0 8px; width:8px; height:8px; border-radius:50%; background:var(--ok); }
       .save-status.saving .dot{ background:var(--warn); }
       .save-status.error{ color:var(--danger); }
@@ -310,7 +320,7 @@
       .btn.big{ padding:14px 28px; font-size:16.5px; min-height:54px; }
       .hub-tabs{ display:flex; gap:8px; margin:2px 0 16px; }
       .hub-tabs button{ flex:1 1 0; min-height:48px; padding:8px 6px; border:1px solid var(--stroke); background:var(--card); border-radius:14px; font-size:14.5px; font-weight:650; color:var(--text2); backdrop-filter:blur(18px) saturate(170%); -webkit-backdrop-filter:blur(18px) saturate(170%); }
-      .hub-tabs button.on{ background:var(--accent); color:#fff; border-color:var(--accent); }
+      .hub-tabs button.on{ background:var(--honey); color:#fff; border-color:var(--honey); box-shadow:0 5px 14px rgba(232,169,61,.32); }
       .modal .mhead{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:16px; }
       .modal .mhead h3{ margin:0; }
       .modal-x{ flex:0 0 40px; width:40px; height:40px; min-height:40px; border:0; border-radius:12px; background:var(--hover); color:var(--text2); font-size:20px; line-height:1; display:inline-flex; align-items:center; justify-content:center; }
@@ -329,12 +339,13 @@
         .sidebar{ display:none; }
         .quick-grid{ grid-template-columns:1fr 1fr; }
         .quick-btn{ min-height:64px; flex-direction:row; font-size:15.5px; }
-        .tabbar{ display:flex; position:fixed; left:0; right:0; bottom:0; z-index:60; gap:4px; padding:6px 6px calc(6px + env(safe-area-inset-bottom)); background:var(--card-strong); border-top:1px solid var(--stroke); backdrop-filter:blur(24px) saturate(170%); -webkit-backdrop-filter:blur(24px) saturate(170%); box-shadow:0 -6px 24px rgba(50,60,120,.12); }
-        .tabbar button{ flex:1 1 0; min-height:52px; border:0; background:transparent; border-radius:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; font-size:12px; font-weight:600; color:var(--text2); padding:4px 2px; }
+        .tabbar{ display:flex; position:fixed; left:10px; right:10px; bottom:calc(10px + env(safe-area-inset-bottom)); z-index:60; gap:4px; padding:6px; background:var(--glass-clear); border:1px solid var(--stroke); border-radius:26px; backdrop-filter:blur(26px) saturate(160%); -webkit-backdrop-filter:blur(26px) saturate(160%); box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6), 0 18px 40px -12px rgba(96,74,44,.28); }
+        html[data-dark="1"] .tabbar{ box-shadow:inset 0 1.5px 0 rgba(255,255,255,.14), 0 18px 40px -12px rgba(0,0,0,.55); }
+        .tabbar button{ flex:1 1 0; min-height:52px; border:0; background:transparent; border-radius:20px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; font-size:12px; font-weight:600; color:var(--text2); padding:4px 2px; }
         .tabbar button svg{ width:22px; height:22px; stroke:currentColor; }
-        .tabbar button.active{ background:var(--accent); color:#fff; }
-        body{ padding-bottom:84px; }
-        #toast{ bottom:96px; }
+        .tabbar button.active{ background:var(--honey); color:#fff; box-shadow:0 5px 14px rgba(232,169,61,.35); }
+        body{ padding-bottom:106px; }
+        #toast{ bottom:112px; }
         .overlay{ align-items:flex-end; padding:0; }
         .modal{ width:100%; max-height:92vh; border-radius:24px 24px 0 0; padding:20px 18px calc(16px + env(safe-area-inset-bottom)); }
         .modal .mfoot{ position:sticky; bottom:calc(-16px - env(safe-area-inset-bottom)); background:var(--card-strong); padding:12px 0 2px; margin-top:14px; }
@@ -345,30 +356,30 @@
       button{ touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
       .glass{
         background:linear-gradient(150deg, rgba(255,255,255,.34), rgba(255,255,255,.05) 55%), var(--card);
-        box-shadow:inset 0 1px 0 rgba(255,255,255,.55), inset 0 0 0 1px rgba(255,255,255,.06), var(--shadow-sm);
+        box-shadow:inset 0 1.5px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(80,64,30,.07), inset 0 0 0 1px rgba(255,255,255,.06), var(--shadow-sm);
       }
       html[data-dark="1"] .glass{
         background:linear-gradient(150deg, rgba(255,255,255,.09), rgba(255,255,255,.015) 55%), var(--card);
-        box-shadow:inset 0 1px 0 rgba(255,255,255,.14), var(--shadow-sm);
+        box-shadow:inset 0 1.5px 0 rgba(255,255,255,.15), inset 0 -1px 0 rgba(0,0,0,.38), var(--shadow-sm);
       }
       .card{ padding:22px; }
       .card h2::before{
         content:""; display:inline-block; width:8px; height:8px; border-radius:50%;
         background:var(--mc, var(--accent)); margin-right:9px; vertical-align:2px;
-        box-shadow:0 0 0 4px color-mix(in srgb, var(--mc, var(--accent)) 18%, transparent);
+        box-shadow:0 0 0 4px rgba(127,127,140,.18);
       }
       .nav button{ transition:background .18s ease, transform .18s ease; }
       .nav button svg{ stroke:var(--mc, var(--text2)); transition:transform .18s ease; }
       .nav button:hover svg{ transform:scale(1.12); }
       .nav button.active svg{ stroke:#fff; }
-      .nav button:active{ transform:scale(.97); }
+      .nav button:active{ transform:scale(.975); }
       .tabbar button{ transition:background .18s ease, transform .15s ease; }
       .tabbar button:active{ transform:scale(.94); }
       .btn,.chip,.icon-btn,.theme-dot,.seg button,.hub-tabs button,.stepper button,.modal-x,.guide-close,.save-status button{
-        transition:transform .16s cubic-bezier(.34,1.4,.64,1), background .18s ease, box-shadow .18s ease, color .18s ease, border-color .18s ease;
+        transition:transform .15s cubic-bezier(.22,1,.36,1), background .18s ease, box-shadow .18s ease, color .18s ease, border-color .18s ease;
       }
-      .btn:active,.chip:active,.theme-dot:active,.seg button:active,.hub-tabs button:active,.stepper button:active{ transform:scale(.95); }
-      .icon-btn:active,.modal-x:active,.guide-close:active{ transform:scale(.82); }
+      .btn:active,.chip:active,.theme-dot:active,.seg button:active,.hub-tabs button:active,.stepper button:active{ transform:scale(.975); }
+      .icon-btn:active,.modal-x:active,.guide-close:active{ transform:scale(.94); }
       .chip:hover,.hub-tabs button:hover{ box-shadow:var(--shadow-sm); }
       .todo,.row-item,.meal-slot,.memo-item{ transition:background .18s ease, transform .18s ease; }
       .sum-card{
@@ -379,7 +390,7 @@
       .sum-card:active{ transform:scale(.975); }
       .sum-card .sc-head svg{
         width:28px; height:28px; padding:5px; border-radius:9px; box-sizing:border-box;
-        stroke:var(--mc, var(--accent)); background:color-mix(in srgb, var(--mc, var(--accent)) 15%, transparent);
+        stroke:var(--mc, var(--accent)); background:rgba(127,127,140,.14);
       }
       .sum-card .go{ color:var(--mc, var(--accent-ink)); }
       .quick-btn{
@@ -387,10 +398,10 @@
         transition:transform .22s cubic-bezier(.22,.9,.3,1.2), box-shadow .22s ease;
       }
       .quick-btn:hover{ transform:translateY(-3px); box-shadow:var(--shadow); }
-      .quick-btn:active{ transform:scale(.96); }
+      .quick-btn:active{ transform:scale(.975); }
       .quick-btn svg{
         width:34px; height:34px; padding:6px; border-radius:11px; box-sizing:border-box;
-        stroke:var(--mc, var(--accent)); background:color-mix(in srgb, var(--mc, var(--accent)) 15%, transparent);
+        stroke:var(--mc, var(--accent)); background:rgba(127,127,140,.14);
       }
       .attn-row{ position:relative; overflow:hidden; transition:background .18s ease, transform .18s cubic-bezier(.34,1.4,.64,1); }
       .attn-row:active{ transform:scale(.98); }
@@ -408,16 +419,16 @@
       @keyframes rippleGo{ to{ transform:scale(1); opacity:0; } }
       /* 打勾动效 */
       .check{ transition:background .2s ease, border-color .2s ease, transform .18s cubic-bezier(.34,1.6,.64,1); }
-      .check:active{ transform:scale(.82); }
+      .check:active{ transform:scale(.9); }
       .check.done{ animation:checkPop .38s cubic-bezier(.34,1.6,.64,1); }
       .check.done svg path{ stroke-dasharray:24; stroke-dashoffset:24; animation:checkDraw .32s .05s ease forwards; }
       @keyframes checkPop{ 0%{ transform:scale(.7); } 55%{ transform:scale(1.18); } 100%{ transform:scale(1); } }
       @keyframes checkDraw{ to{ stroke-dashoffset:0; } }
       /* 页面切换 */
-      main.page-enter{ animation:pageIn .3s cubic-bezier(.22,.8,.3,1) both; }
-      @keyframes pageIn{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:translateY(0); } }
+      main.page-enter{ animation:pageIn .23s cubic-bezier(.22,1,.36,1) both; }
+      @keyframes pageIn{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:translateY(0); } }
       /* 深夜模式开关 */
-      .mode-card{ border-color:color-mix(in srgb, var(--accent) 35%, var(--stroke)); }
+      .mode-card{ border-color:rgba(0,113,227,.35); }
       .mode-row{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
       .mode-row .mode-state{ flex:1 1 180px; min-width:0; }
       .mode-row .mode-state .ms1{ font-size:16.5px; font-weight:700; }
@@ -442,6 +453,58 @@
       @media (prefers-reduced-motion: reduce){
         main.page-enter,.check.done,.check.done svg path,.ripple{ animation:none !important; }
       }
+
+      /* ---------- 胶囊数据卡（首页，Work Buddy 式） ---------- */
+      .caps{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:18px; }
+      @media (min-width:861px){ .caps{ grid-template-columns:repeat(4,1fr); } }
+      .cap{
+        display:flex; align-items:center; gap:10px; min-height:58px; padding:12px 18px;
+        border:1px solid var(--stroke); border-radius:999px; text-align:left; cursor:pointer;
+        background:linear-gradient(150deg, rgba(255,255,255,.3), rgba(255,255,255,.04) 55%), var(--card);
+        backdrop-filter:blur(18px) saturate(150%); -webkit-backdrop-filter:blur(18px) saturate(150%);
+        box-shadow:inset 0 1.5px 0 rgba(255,255,255,.65), var(--shadow-sm);
+        transition:transform .15s cubic-bezier(.22,1,.36,1), box-shadow .18s ease;
+      }
+      html[data-dark="1"] .cap{ box-shadow:inset 0 1.5px 0 rgba(255,255,255,.13), var(--shadow-sm); }
+      .cap:active{ transform:scale(.975); }
+      .cap .num{ font-size:22px; font-weight:750; letter-spacing:-.01em; color:var(--mc, var(--accent-ink)); white-space:nowrap; }
+      .cap .num small{ font-size:13px; font-weight:650; }
+      .cap .lab{ margin-left:auto; font-size:13.5px; font-weight:600; color:var(--text2); white-space:nowrap; }
+
+      /* ---------- 需要关注：左侧 4px 竖线 ---------- */
+      .attn-bar{ flex:0 0 4px; width:4px; align-self:stretch; border-radius:99px; background:var(--honey); }
+      .attn-row.red .attn-bar{ background:var(--danger); }
+      .attn-row.blue .attn-bar{ background:#0284c7; }
+
+      /* ---------- 信息平台：新闻卡 ---------- */
+      .info-card{
+        position:relative; padding:15px 16px 13px; margin-bottom:12px; border-radius:18px;
+        border:1px solid var(--stroke);
+        background:linear-gradient(150deg, rgba(255,255,255,.3), rgba(255,255,255,.04) 55%), var(--card);
+        backdrop-filter:blur(18px) saturate(150%); -webkit-backdrop-filter:blur(18px) saturate(150%);
+        box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6), var(--shadow-sm);
+      }
+      html[data-dark="1"] .info-card{ box-shadow:inset 0 1.5px 0 rgba(255,255,255,.13), var(--shadow-sm); }
+      .info-card .ic-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+      .info-card .ic-title{ font-size:15.5px; font-weight:650; line-height:1.45; overflow-wrap:anywhere; }
+      .info-card .ic-title.playable{ cursor:pointer; }
+      .info-card .ic-title.playable:hover{ color:var(--accent-ink); }
+      .info-card .ic-meta{ font-size:12px; color:var(--text2); margin-top:7px; line-height:1.7; overflow-wrap:anywhere; }
+      .info-card .ic-note{ margin-top:9px; font-size:13.5px; line-height:1.65; color:var(--text); background:var(--note-bg); border-radius:12px; padding:9px 11px; overflow-wrap:anywhere; }
+      .info-card .ic-actions{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:11px; }
+      .info-card .ic-actions .spacer{ flex:1 1 auto; }
+      .text-btn{
+        border:0; background:transparent; color:var(--text2); font-size:13.5px; font-weight:600;
+        padding:6px 9px; border-radius:9px; min-height:2rem;
+        transition:transform .15s cubic-bezier(.22,1,.36,1), background .18s ease, color .18s ease;
+      }
+      .text-btn:hover{ background:var(--hover); color:var(--text); }
+      .text-btn:active{ transform:scale(.975); }
+
+      /* ---------- 视频详情弹窗 ---------- */
+      .video-wrap{ position:relative; padding-top:56.25%; border-radius:14px; overflow:hidden; background:#000; }
+      .video-wrap iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+      .video-meta{ font-size:13px; color:var(--text2); line-height:1.7; margin:12px 0 4px; }
     </style>
   </head>
   <body>
@@ -880,31 +943,31 @@
         var od = liveList("todos").filter(function(t){ return !t.done && t.date < today; })
           .sort(function(a,b){ return a.date < b.date ? -1 : 1; });
         od.slice(0, 6).forEach(function(t){
-          items.push({ text: "待办已过期：" + t.title + "（" + fmtDate(t.date) + "）", page: "plan", red: true });
+          items.push({ text: "待办已过期：" + t.title + "（" + fmtDate(t.date) + "）", page: "plan", tone: "red" });
         });
-        if(od.length > 6) items.push({ text: "还有 " + (od.length - 6) + " 条过期未完成的待办", page: "plan", red: true });
+        if(od.length > 6) items.push({ text: "还有 " + (od.length - 6) + " 条过期未完成的待办", page: "plan", tone: "red" });
         liveList("infos").filter(function(i){
           if(!i.deadline) return false;
           var dl = daysLeft(i.deadline);
           return dl >= 0 && dl <= 3;
         }).sort(function(a,b){ return a.deadline < b.deadline ? -1 : 1; }).forEach(function(i){
           var dl = daysLeft(i.deadline);
-          items.push({ text: i.title + (dl === 0 ? " · 今天截止" : " · 还剩 " + dl + " 天截止"), page: "info", red: dl === 0 });
+          items.push({ text: i.title + (dl === 0 ? " · 今天截止" : " · 还剩 " + dl + " 天截止"), page: "info", tone: dl === 0 ? "red" : "amber" });
         });
         var trained = liveList("workouts").some(function(w){ return w.date === today; });
-        if(!trained) items.push({ text: "今天还没记运动，动一动吧", page: "fitness", red: false });
+        if(!trained) items.push({ text: "今天还没记运动，动一动吧", page: "fitness", tone: "blue" });
         return items;
       }
       function attentionHTML(){
         var items = attentionItems();
         var inner = items.length ? items.map(function(it){
-          return '<button type="button" class="attn-row' + (it.red ? " red" : "") + '" data-action="goto" data-page="' + it.page + '"><span class="attn-dot"></span><span style="flex:1 1 auto;min-width:0">' + esc(it.text) + '</span><span class="attn-go">去处理 →</span></button>';
+          return '<button type="button" class="attn-row ' + (it.tone || "amber") + '" data-action="goto" data-page="' + it.page + '"><span class="attn-bar"></span><span style="flex:1 1 auto;min-width:0">' + esc(it.text) + '</span><span class="attn-go">去处理 →</span></button>';
         }).join("") : '<div class="empty" style="padding:14px 10px">目前没有紧急事项 ✓</div>';
         return '<section class="glass card" style="margin-bottom:18px"><h2>需要关注</h2><p class="hint">过期的、快截止的、今天还没做的，都在这里。</p>' + inner + "</section>";
       }
       function homeTodayHTML(){
         var list = todosFor(todayStr());
-        if(!list.length) return emptyActionHTML("今天还没有安排，加第一条吧。", "＋ 添加待办", "todo-add");
+        if(!list.length) return emptyActionHTML("今天还没有安排，先记一件最重要的事吧。", "＋ 添加待办", "todo-add");
         var h = "";
         PERIODS.forEach(function(p){
           var items = list.filter(function(t){ return t.period === p; });
@@ -920,6 +983,23 @@
           return '<div class="memo-item" data-swipe="memo-del" data-sid="' + m.id + '"><div class="m">' + esc(m.text) + "<time>" + fmtTime(m.createdAt) + "</time></div>" +
             '<button type="button" class="icon-btn" data-action="memo-del" data-id="' + m.id + '" aria-label="删除备忘">×</button></div>';
         }).join("");
+      }
+      function capsulesHTML(){
+        var tList = todosFor(todayStr());
+        var done = tList.filter(function(t){ return t.done; }).length;
+        var rate = tList.length ? Math.round(done / tList.length * 100) + "%" : "0%";
+        var remain = tList.length - done;
+        var weekWorkouts = liveList("workouts").filter(function(w){ return inThisWeek(w.date); }).length;
+        var unseen = liveList("infos").filter(function(i){ return i.status === "未看"; }).length;
+        function cap(page, numHTML, lab){
+          return '<button type="button" class="cap" style="--mc:' + (MODCOLORS[page] || "#0071e3") + '" data-action="goto" data-page="' + page + '"><span class="num">' + numHTML + '</span><span class="lab">' + lab + "</span></button>";
+        }
+        return '<div class="caps">' +
+          cap("plan", rate, "今日完成率") +
+          cap("plan", remain + ' <small>条</small>', "今日待办") +
+          cap("fitness", weekWorkouts + ' <small>次</small>', "本周运动") +
+          cap("info", unseen + ' <small>条</small>', "待看信息") +
+          "</div>";
       }
       function sumCard(page, icon, label, inner){
         return '<button type="button" class="glass sum-card" style="--mc:' + (MODCOLORS[page] || "#0071e3") + '" data-action="goto" data-page="' + page + '">' +
@@ -988,6 +1068,7 @@
         }
         return headHTML("今日总览", dateLine + (overdue ? " · 有 " + overdue + " 条待办已过期" : ""), modeToggleBtnHTML()) +
           quickGridHTML() +
+          capsulesHTML() +
           attentionHTML() +
           guideHTML +
           '<div class="grid2">' +
@@ -1186,7 +1267,7 @@
       }
 
       /* ================= 信息搜集平台 ================= */
-      var INFO_CATS = ["竞赛","考研","保研","考研复试","面试","其他"];
+      var INFO_CATS = ["竞赛","考研","保研","考公","期末考试","青年大学习","大学生活","职业与赚钱","专业与选科","学习方法与资源","考研复试","面试","其他"];
       function infoDeadlineTag(i){
         if(!i.deadline) return "";
         var dl = daysLeft(i.deadline);
@@ -1195,38 +1276,70 @@
         if(dl <= 7) return '<span class="tag orange">还剩 ' + dl + " 天 · " + esc(i.deadline) + "</span>";
         return '<span class="tag">截止 ' + esc(i.deadline) + "</span>";
       }
+      function hrefOf(url){
+        if(!url) return "";
+        var u = String(url);
+        if(!/^https?:\/\//i.test(u)) u = "https://" + u;
+        return u;
+      }
+      function infoCardHTML(i){
+        var isVideo = !!i.bvid;
+        var seg = ["未看","已看","已报名"].map(function(s){
+          return '<button type="button" class="' + (i.status === s ? "on" : "") + '" data-action="info-status" data-id="' + i.id + '" data-status="' + s + '">' + s + "</button>";
+        }).join("");
+        var head = '<div class="ic-head"><div class="ic-title' + (isVideo ? " playable" : "") + '"' +
+          (isVideo ? ' data-action="info-play" data-id="' + i.id + '" role="button" title="点开在线播放"' : "") + ">" + esc(i.title) + "</div>" +
+          (infoDeadlineTag(i) ? '<span style="flex:0 0 auto">' + infoDeadlineTag(i) + "</span>" : "") + "</div>";
+        var meta = '<div class="ic-meta"><span class="tag blue">' + esc(i.category) + "</span> " +
+          (isVideo
+            ? esc("发布 " + (i.pubdate || "") + " · 时长 " + (i.dur || "") + " · 播放 " + (i.plays || "") + " · 来源：" + (i.source || ""))
+            : (i.source ? esc("来源：" + i.source) : "")) + "</div>";
+        var note = i.note ? '<div class="ic-note">' + esc(i.note) + "</div>" : "";
+        var mainBtn = isVideo
+          ? '<button type="button" class="btn sm" data-action="info-play" data-id="' + i.id + '">▶ 在线播放</button>' +
+            '<a class="btn ghost sm" href="' + esc(hrefOf(i.link)) + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none">在 B 站打开</a>'
+          : (i.link ? '<a class="btn sm" href="' + esc(hrefOf(i.link)) + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none">去看看</a>' : "");
+        var actions = '<div class="ic-actions">' + mainBtn + '<span class="spacer"></span>' +
+          '<span class="seg">' + seg + "</span>" +
+          '<button type="button" class="text-btn" data-action="info-to-todo" data-id="' + i.id + '">转为今日事项</button>' +
+          '<button type="button" class="icon-btn" data-action="info-del" data-id="' + i.id + '" aria-label="删除信息">×</button></div>';
+        return '<div class="info-card" data-swipe="info-del" data-sid="' + i.id + '">' + head + meta + note + actions + "</div>";
+      }
       function infosListHTML(){
         var q = ui.infoQ.toLowerCase();
         var list = DB.infos.filter(function(i){
           if(i.deleted_at) return false;
           if(ui.infoCat !== "全部" && i.category !== ui.infoCat) return false;
-          if(q && (i.title + " " + (i.note||"") + " " + (i.source||"")).toLowerCase().indexOf(q) < 0) return false;
+          if(q && (i.title + " " + (i.note||"") + " " + (i.source||"") + " " + (i.bvid||"")).toLowerCase().indexOf(q) < 0) return false;
           return true;
         }).sort(function(a,b){
           var da = a.deadline || "9999", db = b.deadline || "9999";
           if(da !== db) return da < db ? -1 : 1;
           return b.createdAt - a.createdAt;
         });
-        if(!list.length) return liveList("infos").length ? emptyHTML("没有符合条件的信息，换个分类或关键词试试。") : '<div class="empty">这里暂时是空的。内置的竞赛 / 考研 / 保研信息如果不见了，点下面按钮就能全部找回。<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn sm" data-action="info-restore-seeds">恢复内置信息</button><button type="button" class="btn ghost sm" data-action="info-add">＋ 添加信息</button></div></div>';
-        return list.map(function(i){
-          var seg = ["未看","已看","已报名"].map(function(s){
-            return '<button type="button" class="' + (i.status === s ? "on" : "") + '" data-action="info-status" data-id="' + i.id + '" data-status="' + s + '">' + s + "</button>";
-          }).join("");
-          return '<div class="row-item" style="align-items:flex-start" data-swipe="info-del" data-sid="' + i.id + '"><div class="main"><div class="title">' + esc(i.title) + "</div>" +
-            '<div class="meta"><span class="tag blue">' + esc(i.category) + "</span> " + infoDeadlineTag(i) +
-            (i.source ? '<div style="margin-top:4px">来源：' + esc(i.source) + "</div>" : "") +
-            (i.note ? "<div>" + esc(i.note) + "</div>" : "") +
-            (i.link ? "<div>" + linkHTML(i.link) + "</div>" : "") + "</div></div>" +
-            '<div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end"><span class="seg">' + seg + "</span>" +
-            '<button type="button" class="icon-btn" data-action="info-del" data-id="' + i.id + '" aria-label="删除信息">×</button></div></div>';
-        }).join("");
+        if(!list.length) return liveList("infos").length ? emptyHTML("没有符合条件的信息，换个分类或关键词试试。") : '<div class="empty">这里暂时是空的。内置的竞赛 / 考研 / 保研信息和「取景框看世界」的视频如果不见了，点下面按钮就能全部找回。<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn sm" data-action="info-restore-seeds">恢复内置信息</button><button type="button" class="btn ghost sm" data-action="info-add">＋ 添加信息</button></div></div>';
+        return list.map(infoCardHTML).join("");
+      }
+      function openInfoVideo(id){
+        var it = findItem("infos", id);
+        if(!it || !it.bvid) return;
+        var link = hrefOf(it.link) || ("https://www.bilibili.com/video/" + it.bvid);
+        modalBox.innerHTML = '<div class="mhead"><h3 style="line-height:1.4">' + esc(it.title) + '</h3><button type="button" class="modal-x" id="mclose" aria-label="关闭">×</button></div>' +
+          '<div class="video-wrap"><iframe src="https://player.bilibili.com/player.html?bvid=' + encodeURIComponent(it.bvid) + '&page=1" allowfullscreen="true" scrolling="no" title="B站视频播放器"></iframe></div>' +
+          '<div class="video-meta">' + esc("发布 " + (it.pubdate || "") + " · 时长 " + (it.dur || "") + " · 播放 " + (it.plays || "")) + "<br>来源：" + esc(it.source || "取景框看世界 · B站") + " · " + esc(it.bvid) + "</div>" +
+          '<p style="margin-top:6px">播放器是点开这一刻才加载的；如果这里播不了，点下面按钮去 B 站看。</p>' +
+          '<div class="mfoot"><button type="button" class="btn ghost" id="mcancel">关闭</button>' +
+          '<a class="btn" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none">在 B 站打开</a></div>';
+        overlay.classList.add("open");
+        document.getElementById("mcancel").addEventListener("click", closeModal);
+        document.getElementById("mclose").addEventListener("click", closeModal);
       }
       function renderInfo(){
         var cats = ["全部"].concat(INFO_CATS);
         var missing = missingSeedCount();
         var headBtns = '<span style="display:inline-flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn" data-action="info-add">＋ 添加信息</button>' +
           (missing ? '<button type="button" class="btn ghost" data-action="info-restore-seeds">恢复内置信息（缺 ' + missing + " 条）</button>" : "") + "</span>";
-        return headHTML("信息搜集平台", "竞赛、考研、保研等信息收在一起，截止时间临近的会标出来。内置的 16 条竞赛 / 考研 / 保研信息每次打开都会自动补齐，不会再丢。",
+        return headHTML("信息搜集平台", "竞赛、考研、保研信息，再加上「取景框看世界」的 45 条视频，都收在这里；视频点开就能在线看，播不了也能一键去 B 站。内置内容每次打开都会自动补齐，不会再丢。",
           headBtns) +
           '<section class="glass card"><div class="searchbar"><input type="search" id="infoSearch" placeholder="搜索标题、备注或来源…" value="' + esc(ui.infoQ) + '" />' +
           '<div class="chips">' + cats.map(function(c){
@@ -1512,7 +1625,7 @@
         document.documentElement.setAttribute("data-theme", "sky");
         applyAppearance();
         seedInfosIfNeeded();
-        save(); render(); toast("已清空全部数据（内置竞赛信息已自动保留）");
+        save(); render(); toast("已清空全部数据（内置信息和视频已自动保留）");
       }
 
       function parseImport(text){
@@ -1790,6 +1903,15 @@
           if(inf){ inf.status = el.getAttribute("data-status"); save(); render(); }
           return;
         }
+        if(action === "info-play"){ openInfoVideo(id); return; }
+        if(action === "info-to-todo"){
+          var inf2 = findItem("infos", id);
+          if(inf2){
+            DB.todos.push({ id: uid(), title: inf2.title, period: currentPeriod(), priority: "普通", date: todayStr(), done: false, createdAt: Date.now() });
+            save(); toast("已加到今日计划，去「今日计划」里就能看到");
+          }
+          return;
+        }
         if(action === "info-cat"){
           ui.infoCat = el.getAttribute("data-cat"); render(); return;
         }
@@ -1799,7 +1921,7 @@
           DB.infos.forEach(function(i){ if(i.seed) delete i.deleted_at; });
           seedInfosIfNeeded();
           ui.infoCat = "全部"; ui.infoQ = "";
-          save(); render(); toast("内置竞赛 / 考研 / 保研信息已全部恢复");
+          save(); render(); toast("内置信息已全部恢复（竞赛 / 考研 / 保研 + 取景框看世界视频）");
           return;
         }
 
@@ -1930,7 +2052,8 @@
       });
 
       /* ================= 信息平台种子数据（助手搜集，2026-12-03 核实） =================
-         规则：这 16 条是内置参考信息，按固定 id（seed-info-序号）管理。
+         规则：16 条文字信息（seed-info-序号）+ 45 条「取景框看世界」视频（seed-video-序号）
+         都是内置参考内容，按固定 id 管理，共用同一套自动补齐 / 永久删除不复活机制。
          每次打开、清空数据、导入备份、恢复快照后都会自动补齐缺失的内置条目，
          不再用一次性标记拦截——旧逻辑只要标记被写上、数据却被清空/导入/恢复弄丢，
          内容就永远回不来，这正是「竞赛信息平台内容丢失」的原因。
@@ -1971,6 +2094,55 @@
         { category:"保研", title:"大一开始为保研准备的三件事", source:"教育部推免服务系统", link:"https://yz.chsi.com.cn/tm",
           note:"① 成绩排名是硬门槛：从大一就要保住专业前列，很多学校夏令营要求专业排名前 10%—30%，名校要求前 10% 甚至前 5%，且不能挂科、不能受处分。② 英语四六级争取 500+：部分名校夏令营明确要求四六级 500 分以上，大一、大二尽早考出高分。③ 竞赛、科研、论文是加分项：大一就可以开始攒——数学建模、英语竞赛、大创、创新大赛这些比赛经历，在夏令营和预推免简历里都是实打实的加分；也可以早点联系老师进实验室做科研助理。截止时间：以官网通知为准。" }
       ];
+      /* 「取景框看世界」视频种子（B站 UID 40427625，2026-12-03 逐条核实为本人投稿；
+         c=分类 t=标题 bv=BV号 d=发布日期 dur=时长 p=播放量） */
+      var SEED_VIDEOS = [
+        { c:"考研", t:"考公降温，考研回暖！年轻人不想要稳定了？", bv:"BV1wQ1ezvEkv", d:"2026-12-01", dur:"05:33", p:"5.1万" },
+        { c:"考研", t:"考研热退潮，都去考公了…？", bv:"BV1t1BLBHEMz", d:"2025-12-24", dur:"07:25", p:"46.9万" },
+        { c:"考研", t:"一个视频讲透保研的一切！流程/种类/绩点/英语/科研/夏令营/预推免/九推/保研率/信息源/跨保/外保/内保…", bv:"BV1tetnzZEHQ", d:"2025-08-05", dur:"30:51", p:"58.8万" },
+        { c:"考研", t:"一个视频讲透考研的一切！时间线/信息源/初试/复试/政治/外语/数学/专业课/择校/择专业", bv:"BV1qwzdY4EqG", d:"2024-12-01", dur:"37:21", p:"250.8万" },
+        { c:"考研", t:"用一个视频，梳理大学期间所有关键时间线！升本/考研/保研/留学/公考/考证/就业", bv:"BV1VvxfeLENz", d:"2024-10-04", dur:"04:31", p:"49.2万" },
+        { c:"考公", t:"一个视频讲透公务员考试的一切！行测/申论/国考/省考/选调/事业编/公告/考公选岗/公考备考", bv:"BV1f7mKYrE55", d:"2024-10-16", dur:"35:09", p:"387.5万" },
+        { c:"期末考试", t:"大学生期末通关最全攻略！", bv:"BV1KR17zbEhW", d:"2026-11-26", dur:"04:51", p:"8.1万" },
+        { c:"青年大学习", t:"青年大学习：如何租房？", bv:"BV1zq5565EuV", d:"2026-05-13", dur:"09:57", p:"37.3万" },
+        { c:"青年大学习", t:"青年大学习：什么是六险两金？", bv:"BV1rRdwBUE6g", d:"2026-05-07", dur:"07:05", p:"24.6万" },
+        { c:"大学生活", t:"早晚自习、上课点名、定点查寝，谁把大学变成了高中？", bv:"BV15zsh65E7w", d:"2026-11-19", dur:"09:54", p:"16.0万" },
+        { c:"大学生活", t:"论薄肌大水理论成为大学必修课的意义", bv:"BV16n486sEZt", d:"2026-11-05", dur:"05:24", p:"11.6万" },
+        { c:"大学生活", t:"大学所有的信息差都在这里了！！！收藏好了！", bv:"BV1D3th6VEHQ", d:"2026-08-31", dur:"12:05", p:"16.8万" },
+        { c:"大学生活", t:"\"上了大学就轻松了\"是世界上最大的骗局！！！！！", bv:"BV1ht896UEa3", d:"2026-08-26", dur:"06:37", p:"30.4万" },
+        { c:"大学生活", t:"20分钟带你速通大学所有专业！", bv:"BV17VjZ6qEcK", d:"2026-06-25", dur:"19:44", p:"34.1万" },
+        { c:"大学生活", t:"15分钟速通所有适合读大学的城市！", bv:"BV1B3jG63EMr", d:"2026-06-16", dur:"14:10", p:"29.1万" },
+        { c:"大学生活", t:"是时候聊聊大学的真相到底是啥…？", bv:"BV1YhrpBREmS", d:"2026-01-15", dur:"05:34", p:"76.2万" },
+        { c:"大学生活", t:"大学生怎么才能拿高薪？手把手教你大学该干啥", bv:"BV1nZY5z1E6w", d:"2025-09-07", dur:"13:35", p:"56.1万" },
+        { c:"大学生活", t:"20分钟速通大学所有专业！", bv:"BV1rNNyzxE5K", d:"2025-06-21", dur:"17:25", p:"143.2万" },
+        { c:"大学生活", t:"1222万人毕业！在校大学生出路在哪？", bv:"BV18dXPYiE5g", d:"2025-03-20", dur:"07:57", p:"102.1万" },
+        { c:"大学生活", t:"现在的大学教育到底有多水？", bv:"BV1vS9qYkEfC", d:"2025-03-03", dur:"04:52", p:"89.8万" },
+        { c:"大学生活", t:"只要10分钟，请为未来的自己看完这个视频吧，大学开学保姆级攻略【2024】", bv:"BV12i421r75Z", d:"2024-08-27", dur:"12:56", p:"86.0万" },
+        { c:"大学生活", t:"当代大学生，最应该掌握哪些技能？", bv:"BV1Tb421J7sC", d:"2024-08-21", dur:"06:52", p:"59.4万" },
+        { c:"大学生活", t:"大学百科全书：一个视频速通所有大学核心话题！", bv:"BV1hT42167eV", d:"2024-07-23", dur:"14:24", p:"69.0万" },
+        { c:"大学生活", t:"出坑了？一个视频讲透材料类所有专业！【框框的b站大学-材料类】材料科学与工程、材料物理、材料化学、金属/无机非金属材料工程、高分子材料与工程、新能源材料与器件…", bv:"BV1LT421Y73A", d:"2024-06-18", dur:"53:05", p:"59.5万" },
+        { c:"大学生活", t:"铁饭碗？一个视频讲透教育学类所有专业！【框框的b站大学-教育学类】教育学、科学教育、人文教育、教育技术学、艺术教育、学前教育、小学教育、特殊教育、教育康复学", bv:"BV1Wi421i7Ve", d:"2024-06-16", dur:"31:31", p:"29.0万" },
+        { c:"大学生活", t:"越老越吃香？一个视频讲透临床医学类所有专业！【框框的b站大学-临床医学类】临床医学、麻醉学、医学影像学、眼视光医学、精神医学、放射医学、儿科学", bv:"BV15b421v7ox", d:"2024-06-13", dur:"44:23", p:"46.1万" },
+        { c:"大学生活", t:"一个视频讲透大学的一切！2023年所有高校均适用", bv:"BV15j41127WJ", d:"2023-08-27", dur:"131:24", p:"126.0万" },
+        { c:"大学生活", t:"中学思维读大学？绝大部分人踩过的坑！", bv:"BV1iF411y7pL", d:"2023-08-19", dur:"07:14", p:"245.0万" },
+        { c:"大学生活", t:"文科版本答案？一个视频讲透法学类所有专业/行业！【框框的b站大学-法学类】律师、法务、公检法司、法学、知识产权、监狱学… | 我的志愿", bv:"BV19h411T7rd", d:"2023-06-15", dur:"46:49", p:"136.6万" },
+        { c:"大学生活", t:"就业形势如何？一个视频讲透工商财会类所有专业！【框框的b站大学-管理学上】工商管理、市场营销、会计学、财务管理、国际商务、人力资源管理、审计学、文化产业管理…", bv:"BV14N411k7th", d:"2023-06-11", dur:"71:21", p:"82.8万" },
+        { c:"职业与赚钱", t:"速通公积金的全部隐藏玩法，教你搞钱！", bv:"BV14aWd6wE4M", d:"2026-11-12", dur:"05:44", p:"5.3万" },
+        { c:"职业与赚钱", t:"找工作最推荐去哪座城市？", bv:"BV1KGen6sEKJ", d:"2026-09-15", dur:"11:36", p:"20.5万" },
+        { c:"职业与赚钱", t:"最全实习攻略：实习时机/实习岗位选择/实习渠道/简历撰写/面试技巧/实习注意", bv:"BV1kL411R74z", d:"2023-03-19", dur:"06:08", p:"173.6万" },
+        { c:"专业与选科", t:"一口气讲完所有专业的就业出路！", bv:"BV1uiYk6sEHP", d:"2026-09-14", dur:"18:16", p:"12.0万" },
+        { c:"专业与选科", t:"一个视频讲透2026高考志愿填报的一切！所有省份适用！", bv:"BV1doj26BErZ", d:"2026-06-23", dur:"173:43", p:"74.5万" },
+        { c:"专业与选科", t:"填志愿必看，未来十年最稳的10大行业50个专业！", bv:"BV1W37P6AEB3", d:"2026-06-22", dur:"09:16", p:"21.8万" },
+        { c:"专业与选科", t:"十五五规划定了！哪些专业和行业更吃香？", bv:"BV1kmQzB5EVM", d:"2026-03-24", dur:"11:45", p:"89.4万" },
+        { c:"专业与选科", t:"难到爆炸？！一个视频讲透物理/天文/力学/地球物理类所有专业！物理学、物理学师范、应用物理学、工程力学、天文学、地球物理学…", bv:"BV1GaMvzoEA2", d:"2025-06-16", dur:"42:07", p:"59.0万" },
+        { c:"学习方法与资源", t:"一个视频，从0到1带你备考英语四六级！", bv:"BV14K4y1F7tv", d:"2023-09-24", dur:"34:13", p:"163.8万" },
+        { c:"学习方法与资源", t:"只因知道了这15个神级网站，就能白嫖全世界资源！照片/壁纸/AI语音/音频视频素材/图标/插画/字体/电子书/画作/地图", bv:"BV1nR4y1h7WM", d:"2023-01-28", dur:"05:11", p:"163.4万" },
+        { c:"学习方法与资源", t:"6个方法就能帮你找到所有想要资源！！你都会吗？！", bv:"BV14W4y1e7K8", d:"2022-10-02", dur:"02:58", p:"195.0万" },
+        { c:"其他", t:"越早明白，越早赚到钱", bv:"BV1xhsz6QE9e", d:"2026-11-17", dur:"03:38", p:"9.0万" },
+        { c:"其他", t:"教你如何废掉一个应届生", bv:"BV15pap6BEah", d:"2026-09-29", dur:"05:32", p:"16.0万" },
+        { c:"其他", t:"医保怎么用最省钱？2026看病医保使用全流程！", bv:"BV1T9GX6cE5n", d:"2026-05-28", dur:"07:39", p:"17.9万" },
+        { c:"其他", t:"学生都痛的难题！迷茫/难专注/怕社交，解法大剖析！", bv:"BV1Za4y1Q7Wo", d:"2023-10-30", dur:"32:39", p:"172.5万" }
+      ];
       function seedInfosIfNeeded(){
         DB.settings = DB.settings || { theme: "sky", hideGuide: false, lastBackupAt: 0 };
         if(!Array.isArray(DB.infos)) DB.infos = [];
@@ -1990,6 +2162,19 @@
           });
           added++;
         });
+        SEED_VIDEOS.forEach(function(s, idx){
+          var id = "seed-video-" + (idx + 1);
+          if(existing[id] || dismissed.indexOf(id) >= 0) return;
+          DB.infos.push({
+            id: id, seed: true, video: true, bvid: s.bv,
+            title: s.t, category: s.c, deadline: "",
+            source: "取景框看世界 · B站",
+            link: "https://www.bilibili.com/video/" + s.bv,
+            note: "", pubdate: s.d, dur: s.dur, plays: s.p,
+            status: "未看", createdAt: base - 100000 - idx * 1000
+          });
+          added++;
+        });
         DB.settings.infoSeeded = true;
         if(added) save();
         return added;
@@ -1999,6 +2184,7 @@
         (DB.infos || []).forEach(function(i){ if(!i.deleted_at) live[i.id] = true; });
         var n = 0;
         SEED_INFOS.forEach(function(s, idx){ if(!live["seed-info-" + (idx + 1)]) n++; });
+        SEED_VIDEOS.forEach(function(s, idx){ if(!live["seed-video-" + (idx + 1)]) n++; });
         return n;
       }
 
