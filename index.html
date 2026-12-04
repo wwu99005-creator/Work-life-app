@@ -384,6 +384,15 @@
       }
       .btn:active,.chip:active,.sq-card:active,.theme-dot:active,.seg button:active,.hub-tabs button:active,.stepper button:active{ transform:scale(.975); }
       .icon-btn:active,.modal-x:active,.guide-close:active{ transform:scale(.94); }
+      /* L 按压手感补齐：折叠标题行（点下背景变深）、日历格（缩放）、视频封面（缩放）、开关旋钮（缩放） */
+      .fold-head{ transition:background .12s ease, transform .15s cubic-bezier(.22,1,.36,1); border-radius:12px; }
+      .fold-head:active{ background:var(--hover); }
+      .cal-d{ transition:transform .15s cubic-bezier(.22,1,.36,1), background .18s ease; }
+      .cal-d:active{ transform:scale(.92); }
+      .vcover{ transition:transform .15s cubic-bezier(.22,1,.36,1), box-shadow .18s ease; }
+      .vcover[data-action]{ cursor:pointer; }
+      .vcover[data-action]:active{ transform:scale(.985); }
+      .switch:active .knob{ transform:scale(.9); }
       .chip:hover,.hub-tabs button:hover{ box-shadow:var(--shadow-sm); }
       .todo,.row-item,.meal-slot,.memo-item{ transition:background .18s ease, transform .18s ease; }
       .sum-card{
@@ -509,6 +518,13 @@
       .video-wrap{ position:relative; padding-top:56.25%; border-radius:14px; overflow:hidden; background:var(--c-ink); }
       .video-wrap iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
       .video-meta{ font-size:13px; color:var(--text2); line-height:1.7; margin:12px 0 4px; }
+      /* G 视频详情：封面上的播放角标（点封面播放的入口提示） */
+      .vcover .play-badge{
+        position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:2;
+        background:rgba(0,0,0,.55); color:#fff; font-size:15px; font-weight:700;
+        padding:10px 18px; border-radius:999px; pointer-events:none; white-space:nowrap;
+      }
+      .video-stage{ margin-top:4px; }
 
       /* ---------- 折叠分组 / 视频封面 / 分页 / 更新条 ---------- */
       .app{ padding-bottom:64px; }
@@ -1051,15 +1067,19 @@
       .mood-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
       .mood-lab{ font-size:16px; font-weight:700; }
       .mood-btn{
-        height:40px; min-height:40px; padding:6px 18px; border-radius:999px;
+        display:inline-flex; align-items:center; gap:7px;
+        height:46px; min-height:46px; padding:6px 14px; border-radius:999px;
         border:1px solid var(--stroke); background:var(--card-strong); color:var(--text);
         font-size:14px; font-weight:650;
         transition:transform .15s cubic-bezier(.22,1,.36,1), background .18s ease, color .18s ease;
       }
+      /* K 人/表情呈现：表情 20px 在前、文字作辅助说明 */
+      .mood-face{ font-size:20px; line-height:1; }
+      .mood-txt{ font-size:14px; font-weight:650; }
       .mood-btn:active{ transform:scale(.975); }
       .mood-btn.on{ background:var(--sel-bg); border-color:var(--sel-bg); color:var(--sel-fg); }
-      .mood-fb{ font-size:14px; color:var(--text2); margin-top:12px; min-height:20px; }
-      .weekdots{ display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+      .mood-fb{ font-size:14px; color:var(--text2); margin-top:8px; min-height:20px; }
+      .weekdots{ display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
       .wdot{
         width:36px; height:36px; border-radius:50%; border:1px solid var(--stroke);
         background:var(--card-strong); color:var(--text2); font-size:13px; font-weight:650;
@@ -1084,6 +1104,12 @@
         width:6px; height:6px; border-radius:50%; background:var(--accent);
       }
       .cal-d.sel .cdot{ background:var(--sel-fg); }
+      /* M 打卡日历：已打卡的日期蜂蜜黄填实＋白字，选中态优先 */
+      .cal-d.trained{ background:var(--honey); border-color:var(--honey); color:var(--c-white); }
+      .cal-d.trained .cdot{ background:var(--c-white); }
+      .cal-d.trained.sel{ background:var(--sel-bg); border-color:var(--sel-bg); color:var(--sel-fg); }
+      .cal-legend{ display:flex; gap:16px; flex-wrap:wrap; font-size:12.5px; color:var(--text2); margin-top:10px; }
+      .cal-legend .sw{ display:inline-block; width:12px; height:12px; border-radius:4px; margin-right:6px; vertical-align:-1px; }
       /* E11 今日计划行：58px、方形勾选框边框＝优先级色 */
       .todo{ min-height:58px; border-radius:0; box-shadow:inset 0 -1px 0 var(--stroke); align-items:center; }
       .todo .check{ border-radius:8px; width:26px; height:26px; flex-basis:26px; }
@@ -1124,6 +1150,8 @@
       .title-card .tc-rule{ margin-left:auto; font-size:12px; color:var(--text2); text-align:right; line-height:1.5; max-width:52%; }
       /* E18 刷新区 */
       .update-bar .btn.refresh{ background:var(--honey); color:var(--c-white); border:0; height:40px; min-height:40px; box-shadow:0 5px 14px color-mix(in srgb, var(--honey) 32%, transparent); }
+      /* L 刷新加载态：点下立刻变「检查中…」并禁用防重复点 */
+      .update-bar .btn.refresh[disabled]{ opacity:.55; pointer-events:none; }
       @media (min-width:861px){ .update-bar .btn.refresh{ height:36px; min-height:36px; } }
       .update-note{ font-size:12px; color:var(--text2); width:100%; }
       /* E19 UP 主卡头像占位 */
@@ -1549,7 +1577,7 @@
         { id:"settings", name:"数据与设置",   icon:"gear" }
       ];
       var current = "home";
-      var ui = { mealDate: todayStr(), noteCat: "全部", noteQ: "", infoCat: "全部", infoQ: "", resCat: "全部", resQ: "", hubTab: "notes", mineTab: "food", infoOpen: {}, infoPages: {}, folds: {}, planSel: todayStr(), planMonth: null, expanded: {}, fitAll: false, infoChecking: false, updateMsg: "" };
+      var ui = { mealDate: todayStr(), noteCat: "全部", noteQ: "", infoCat: "全部", infoQ: "", resCat: "全部", resQ: "", resOpen: {}, fitMonth: null, fitSel: null, hubTab: "notes", mineTab: "food", infoOpen: {}, infoPages: {}, folds: {}, planSel: todayStr(), planMonth: null, expanded: {}, fitAll: false, infoChecking: false, updateMsg: "" };
 
       var navEl = document.getElementById("nav");
       navEl.innerHTML = PAGES.map(function(p){
@@ -1756,18 +1784,18 @@
           cap("fitness", weekWorkouts + ' <small>次</small>', "本周运动") +
           "</div>";
       }
-      /* E21 心情卡：三选一＋反馈语＋本周星期行（只存本机） */
+      /* E21 心情卡：三选一＋反馈语＋本周星期行（只存本机）；K：人/表情呈现，表情在前、文字作辅助说明 */
       var MOODS = [
-        ["good", "挺好", "状态不错，照着清单走就好。"],
-        ["ok", "一般", "一般也没关系，先做一件小事。"],
-        ["tired", "有点累", "累了就放慢一点，今天少做一件也行。"]
+        ["good", "😊", "挺好", "状态不错，照着清单走就好。"],
+        ["ok", "😐", "一般", "一般也没关系，先做一件小事。"],
+        ["tired", "😪", "有点累", "累了就放慢一点，今天少做一件也行。"]
       ];
       function moodCardHTML(){
         var moods = DB.moods || {};
         var today = todayStr();
         var cur = moods[today] || "";
         var fb = "";
-        MOODS.forEach(function(m){ if(m[0] === cur) fb = m[2]; });
+        MOODS.forEach(function(m){ if(m[0] === cur) fb = m[3]; });
         var wr = weekRange();
         var dots = "";
         for(var i = 0; i < 7; i++){
@@ -1777,7 +1805,7 @@
         }
         return '<section class="glass card" style="margin-bottom:18px"><div class="mood-row"><span class="mood-lab">今天的状态：</span>' +
           MOODS.map(function(m){
-            return '<button type="button" class="mood-btn' + (cur === m[0] ? " on" : "") + '" data-action="mood-set" data-mood="' + m[0] + '">' + m[1] + "</button>";
+            return '<button type="button" class="mood-btn' + (cur === m[0] ? " on" : "") + '" data-action="mood-set" data-mood="' + m[0] + '" aria-label="今天状态：' + m[2] + '"><span class="mood-face" aria-hidden="true">' + m[1] + '</span><span class="mood-txt">' + m[2] + "</span></button>";
           }).join("") + "</div>" +
           '<div class="mood-fb">' + (fb ? esc(fb) : "选一个，记录一下今天的状态。") + "</div>" +
           '<div class="weekdots">' + dots + "</div></section>";
@@ -2032,6 +2060,32 @@
         if(!w.sets || !w.sets.length) return "";
         return " · " + w.sets.map(function(s){ return (s.reps || 0) + " 次 × " + (s.weight || 0) + " kg"; }).join("、");
       }
+      /* M 打卡日历：月视图显示每天打卡情况——已打卡蜂蜜黄填实、未打卡空白；点某天只看当天记录（先核对：原健身页只有记录列表和分析卡，没有日历视图） */
+      function fitnessCalHTML(){
+        var all = liveList("workouts");
+        var trained = {};
+        all.forEach(function(w){ trained[w.date] = true; });
+        var base = ui.fitMonth ? parseD(ui.fitMonth) : new Date();
+        var y = base.getFullYear(), mo = base.getMonth();
+        var first = new Date(y, mo, 1);
+        var startOffset = (first.getDay() + 6) % 7; /* 周一起 */
+        var start = new Date(y, mo, 1 - startOffset);
+        var monthTrained = 0;
+        Object.keys(trained).forEach(function(ds){ var d = parseD(ds); if(d.getFullYear() === y && d.getMonth() === mo) monthTrained++; });
+        var h = '<div class="cal-head"><button type="button" class="btn ghost sm" data-action="fit-cal-nav" data-d="-1">← 上月</button>' +
+          '<span class="cal-title">' + y + " 年 " + (mo + 1) + " 月 · 已打卡 " + monthTrained + " 天</span>" +
+          '<button type="button" class="btn ghost sm" data-action="fit-cal-nav" data-d="1">下月 →</button></div>';
+        h += '<div class="cal-grid">' + ["一","二","三","四","五","六","日"].map(function(w){ return '<span class="cal-wd">周' + w + "</span>"; }).join("");
+        for(var i = 0; i < 42; i++){
+          var d = new Date(start); d.setDate(start.getDate() + i);
+          var ds = dateStr(d);
+          var cls = "cal-d" + (d.getMonth() !== mo ? " dim" : "") + (ds === todayStr() ? " today" : "") + (trained[ds] ? " trained" : "") + (ds === ui.fitSel ? " sel" : "");
+          h += '<button type="button" class="' + cls + '" data-action="fit-cal-day" data-date="' + ds + '"' + (trained[ds] ? ' aria-label="' + ds + ' 已打卡"' : "") + '>' + d.getDate() +
+            (trained[ds] ? '<span class="cdot"></span>' : "") + "</button>";
+        }
+        h += '</div><div class="cal-legend"><span><span class="sw" style="background:var(--honey)"></span>已打卡</span><span><span class="sw" style="background:var(--card-strong);border:1px solid var(--stroke)"></span>未打卡</span><span>点某天只看当天的记录</span></div>';
+        return h;
+      }
       function renderFitness(){
         var all = liveList("workouts");
         var week = all.filter(function(w){ return inThisWeek(w.date); });
@@ -2040,9 +2094,11 @@
           if(a.date !== b.date) return a.date < b.date ? 1 : -1;
           return b.createdAt - a.createdAt;
         });
+        if(ui.fitSel) list = list.filter(function(w){ return w.date === ui.fitSel; });
         var h = headHTML("健身计划", "记下每一次运动，一周练了几次一眼看清。",
           '<button type="button" class="btn" data-action="workout-add">＋ 添加运动记录</button>');
         h += fitnessAnaHTML(all);
+        h += '<section class="glass card" style="margin-top:18px"><h2>打卡日历</h2><p class="hint">每天有没有运动，一眼看清；点某天只看当天的记录。</p>' + fitnessCalHTML() + "</section>";
         var tpls = DB.templates || [];
         var tplInner = '<p class="hint">常练的运动存成模板，点「开始训练」就按上次的组数、次数和重量直接生成今天的记录。</p>' +
           '<div style="margin-bottom:8px"><button type="button" class="btn ghost sm" data-action="template-add">＋ 新建模板</button></div>';
@@ -2052,13 +2108,14 @@
             '<button type="button" class="icon-btn" data-action="template-del" data-id="' + tp.id + '" aria-label="删除模板">×</button></div>';
         }).join("") : emptyActionHTML("还没有模板，常练的运动存一个，下次一键开始。", "＋ 新建模板", "template-add");
         h += foldSectionHTML("fitness-templates", "常用模板", tpls.length + " 个", tplInner, "margin-top:18px");
-        h += '<section class="glass card" style="margin-top:18px"><h2>运动记录</h2>';
+        h += '<section class="glass card" style="margin-top:18px"><h2>运动记录' + (ui.fitSel ? " · " + esc(fmtDate(ui.fitSel)) : "") + "</h2>";
+        if(ui.fitSel) h += '<div style="margin-bottom:8px"><button type="button" class="chip active" data-action="fit-cal-all">只看 ' + esc(fmtDate(ui.fitSel)) + " ×</button></div>";
         h += list.length ? list.map(function(w){
           return '<div class="row-item" data-swipe="workout-del" data-sid="' + w.id + '"><div class="main"><div class="title">' + esc(w.type) + '</div><div class="meta">' +
             esc(fmtDate(w.date)) + "（" + esc(w.date) + "）· " + (+w.duration || 0) + " 分钟" + esc(workoutSetsText(w)) + (w.note ? " · " + esc(w.note) : "") + "</div></div>" +
             '<button type="button" class="btn ghost sm" data-action="workout-edit" data-id="' + w.id + '">编辑</button>' +
             '<button type="button" class="icon-btn" data-action="workout-del" data-id="' + w.id + '" aria-label="删除记录">×</button></div>';
-        }).join("") : emptyActionHTML("还没有运动记录，添加第一次运动吧。", "＋ 添加运动记录", "workout-add");
+        }).join("") : (ui.fitSel ? emptyHTML("这一天还没有运动记录，点上面的「＋ 添加运动记录」记一条吧。") : emptyActionHTML("还没有运动记录，添加第一次运动吧。", "＋ 添加运动记录", "workout-add"));
         return h + "</section>";
       }
 
@@ -2200,7 +2257,7 @@
         var pillTxt = dl !== null && dl >= 0 && dl <= 3 ? (dl === 0 ? "今天截止" : "还剩 " + dl + " 天") : i.status;
         var cover = "";
         if(isVideo){
-          cover = '<div class="vcover"><span class="ph">' + esc(i.title) + "</span>" +
+          cover = '<div class="vcover" data-action="info-play" data-id="' + i.id + '" role="button" title="点开看视频详情"><span class="ph">' + esc(i.title) + "</span>" +
             (i.cover ? '<img data-src="' + esc(i.cover) + '" alt="" referrerpolicy="no-referrer" />' : "") +
             (i.dur ? '<span class="dur-badge">' + esc(i.dur) + "</span>" : "") + "</div>";
         }
@@ -2327,20 +2384,54 @@
         var box = document.getElementById("infosList");
         if(box){ box.innerHTML = infosListHTML(); observeCovers(); }
       }
+      /* G 视频详情（多页式）：详情页含封面、标题、简介、播放入口；点封面或「播放视频」才加载播放器，列表页只放封面图、不加载播放器 */
       function openInfoVideo(id){
         var it = findItem("infos", id);
         if(!it || !it.bvid) return;
         var link = hrefOf(it.link) || ("https://www.bilibili.com/video/" + it.bvid);
+        function detailHTML(){
+          return '<div class="video-stage" id="videoStage"><div class="vcover" id="videoCover" role="button" tabindex="0" title="点封面开始播放"><span class="ph">' + esc(it.title) + "</span>" +
+            (it.cover ? '<img src="' + esc(it.cover) + '" alt="" referrerpolicy="no-referrer" style="opacity:1" />' : "") +
+            (it.dur ? '<span class="dur-badge">' + esc(it.dur) + "</span>" : "") +
+            '<span class="play-badge">▶ 点击封面播放</span></div></div>' +
+            '<div class="video-meta">' + esc("发布 " + (it.pubdate || "") + " · 时长 " + (it.dur || "") + " · 播放 " + (it.plays || "")) + "<br>来源：" + esc(it.source || "取景框看世界 · B站") + " · " + esc(it.bvid) + " · 更新 " + esc(it.updated || DATA_VERSION) + "</div>" +
+            (it.desc ? '<div class="ic-note" style="margin-top:8px">' + esc(it.desc) + "</div>" : '<div class="ic-note" style="margin-top:8px">—（UP 主未填写简介）</div>') +
+            '<div class="mfoot" style="margin-top:14px"><button type="button" class="btn" id="vplay">▶ 播放视频</button>' +
+            '<a class="btn ghost" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none">在 B 站打开</a></div>';
+        }
+        function playerHTML(){
+          return '<div class="video-stage" id="videoStage"><div class="video-wrap"><iframe src="https://player.bilibili.com/player.html?bvid=' + encodeURIComponent(it.bvid) + '&page=1" allowfullscreen="true" scrolling="no" title="B站视频播放器"></iframe></div>' +
+            '<div style="margin-top:10px"><button type="button" class="text-btn" id="vback">‹ 返回详情</button></div></div>';
+        }
+        function bindDetail(){
+          var cv = document.getElementById("videoCover");
+          if(cv){
+            cv.addEventListener("click", showPlayer);
+            cv.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); showPlayer(); } });
+          }
+          var pb = document.getElementById("vplay");
+          if(pb) pb.addEventListener("click", showPlayer);
+        }
+        function showPlayer(){
+          var box = document.getElementById("videoDetail");
+          if(!box) return;
+          box.innerHTML = playerHTML();
+          var back = document.getElementById("vback");
+          if(back) back.addEventListener("click", function(){
+            var box2 = document.getElementById("videoDetail");
+            if(!box2) return;
+            box2.innerHTML = detailHTML();
+            bindDetail();
+          });
+        }
         modalBox.innerHTML = '<div class="mhead"><h3 style="line-height:1.4">' + esc(it.title) + '</h3><button type="button" class="modal-x" id="mclose" aria-label="关闭">×</button></div>' +
-          '<div class="video-wrap"><iframe src="https://player.bilibili.com/player.html?bvid=' + encodeURIComponent(it.bvid) + '&page=1" allowfullscreen="true" scrolling="no" title="B站视频播放器"></iframe></div>' +
-          '<div class="video-meta">' + esc("发布 " + (it.pubdate || "") + " · 时长 " + (it.dur || "") + " · 播放 " + (it.plays || "")) + "<br>来源：" + esc(it.source || "取景框看世界 · B站") + " · " + esc(it.bvid) + " · 更新 " + esc(it.updated || DATA_VERSION) + "</div>" +
-          (it.desc ? '<div class="ic-note" style="margin-top:8px">' + esc(it.desc) + "</div>" : "") +
-          '<p style="margin-top:6px">播放器是点开这一刻才加载的；如果这里播不了，点下面按钮去 B 站看。</p>' +
-          '<div class="mfoot"><button type="button" class="btn ghost" id="mcancel">关闭</button>' +
-          '<a class="btn" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none">在 B 站打开</a></div>';
+          '<div id="videoDetail">' + detailHTML() + "</div>" +
+          '<p style="margin-top:10px">播放器是点封面或「播放视频」那一刻才加载的；如果这里播不了，点「在 B 站打开」去 B 站看。</p>' +
+          '<div class="mfoot"><button type="button" class="btn ghost" id="mcancel">关闭</button></div>';
         overlay.classList.add("open"); document.documentElement.classList.add("modal-open");
         document.getElementById("mcancel").addEventListener("click", closeModal);
         document.getElementById("mclose").addEventListener("click", closeModal);
+        bindDetail();
       }
       function renderInfo(){
         var missing = missingSeedCount();
@@ -2405,16 +2496,41 @@
           return b.createdAt - a.createdAt;
         });
         if(!list.length) return liveList("resources").length ? emptyHTML("没有符合条件的资料，换个分类或关键词试试。") : emptyActionHTML("还没有资料，添加第一条考研或四六级资料吧。", "＋ 添加资料", "res-add");
-        return list.map(function(r){
-          return '<div class="row-item" data-swipe="res-del" data-sid="' + r.id + '"><div class="main"><div class="title">' + esc(r.title) + "</div>" +
-            '<div class="meta"><span class="tag blue">' + esc(r.category) + "</span>" +
-            (r.fmt ? ' <span class="tag">' + esc(r.fmt) + "</span>" : "") +
-            (r.source ? " 来源：" + esc(r.source) : "") +
-            (r.note ? '<div style="margin-top:4px">' + esc(r.note) + "</div>" : "") +
-            (r.link ? '<div style="margin-top:3px">' + linkHTML(r.link) + "</div>" : "") + "</div></div>" +
-            (r.link ? '<a class="btn ghost sm" href="' + esc(hrefOf(r.link)) + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none">下载</a>' : "") +
-            '<button type="button" class="icon-btn" data-action="res-del" data-id="' + r.id + '" aria-label="删除资料">×</button></div>';
-        }).join("");
+        /* J 折叠分组：分类选「全部」且无搜索时按分类分组，默认只展开第一组，其余点开合（箭头＋条数角标）；选了具体分类或搜索时保持平铺列表 */
+        if(ui.resCat !== "全部" || q) return list.map(resRowHTML).join("");
+        return resGroupsHTML(list);
+      }
+      function resRowHTML(r){
+        return '<div class="row-item" data-swipe="res-del" data-sid="' + r.id + '"><div class="main"><div class="title">' + esc(r.title) + "</div>" +
+          '<div class="meta"><span class="tag blue">' + esc(r.category) + "</span>" +
+          (r.fmt ? ' <span class="tag">' + esc(r.fmt) + "</span>" : "") +
+          (r.source ? " 来源：" + esc(r.source) : "") +
+          (r.note ? '<div style="margin-top:4px">' + esc(r.note) + "</div>" : "") +
+          (r.link ? '<div style="margin-top:3px">' + linkHTML(r.link) + "</div>" : "") + "</div></div>" +
+          (r.link ? '<a class="btn ghost sm" href="' + esc(hrefOf(r.link)) + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none">下载</a>' : "") +
+          '<button type="button" class="icon-btn" data-action="res-del" data-id="' + r.id + '" aria-label="删除资料">×</button></div>';
+      }
+      function resGroupOpen(key, defaultOpen){
+        if(ui.resOpen[key] !== undefined) return ui.resOpen[key];
+        return !!defaultOpen;
+      }
+      function resGroupsHTML(list){
+        var groups = {};
+        list.forEach(function(r){ (groups[r.category] = groups[r.category] || []).push(r); });
+        var order = RES_CATS.slice();
+        Object.keys(groups).forEach(function(c){ if(order.indexOf(c) < 0) order.push(c); });
+        var h = "", first = true;
+        order.forEach(function(cat){
+          var gitems = groups[cat];
+          if(!gitems || !gitems.length) return;
+          var key = "res-" + cat;
+          var open = resGroupOpen(key, first);
+          first = false;
+          h += '<section class="glass info-group" id="resgroup-' + esc(key) + '"><button type="button" class="fold-head" data-action="res-group-toggle" data-gkey="' + esc(key) + '" aria-expanded="' + open + '"><span class="fh-title">' + esc(cat) + '</span><span class="tag">' + gitems.length + ' 条</span><span class="fold-arrow">' + (open ? "▾" : "▸") + "</span></button>";
+          if(open) h += '<div class="fold-body">' + gitems.map(resRowHTML).join("") + "</div>";
+          h += "</section>";
+        });
+        return h;
       }
       function renderResource(){
         var cats = ["全部"].concat(RES_CATS);
@@ -3032,6 +3148,18 @@
           var cd = parseD(ui.planSel); ui.planMonth = cd.getFullYear() + "-" + pad(cd.getMonth()+1) + "-01";
           render(); return;
         }
+        /* M 打卡日历：上下月、点某天筛选当天记录、清除筛选 */
+        if(action === "fit-cal-nav"){
+          var fb = ui.fitMonth ? parseD(ui.fitMonth) : new Date();
+          fb.setDate(1); fb.setMonth(fb.getMonth() + (+el.getAttribute("data-d") || 0));
+          ui.fitMonth = dateStr(fb); render(); return;
+        }
+        if(action === "fit-cal-day"){
+          ui.fitSel = el.getAttribute("data-date");
+          var fd = parseD(ui.fitSel); ui.fitMonth = fd.getFullYear() + "-" + pad(fd.getMonth()+1) + "-01";
+          render(); return;
+        }
+        if(action === "fit-cal-all"){ ui.fitSel = null; render(); return; }
         if(action === "fold-toggle"){
           var fid = el.getAttribute("data-fold");
           ui.folds[fid] = !ui.folds[fid];
@@ -3068,8 +3196,10 @@
           refreshInfosList(); return;
         }
         if(action === "info-refresh"){
-          /* E18/E31/E35：手动再检查一次——重新拉同目录的定时更新数据文件，检查期间列表区显示骨架线，
-             拉不到就用内置种子；结果显示「已更新 n 条」或「已是最新」 */
+          /* E18/E31/E35 + L：先给即时反馈——按钮立刻变「检查中…」并禁用防重复点，再拉数据；拉不到用内置种子并提示结果 */
+          if(ui.infoChecking) return;
+          el.disabled = true;
+          el.textContent = "检查中…";
           var rr = document.getElementById("refreshResult");
           if(rr) rr.textContent = "检查中…";
           var il = document.getElementById("infosList");
@@ -3130,6 +3260,12 @@
           return;
         }
         if(action === "res-del"){ doSoftDelete("res-del", id); return; }
+        if(action === "res-group-toggle"){
+          var rkey = el.getAttribute("data-gkey");
+          ui.resOpen[rkey] = !(el.getAttribute("aria-expanded") === "true");
+          document.getElementById("resList").innerHTML = resListHTML();
+          return;
+        }
         if(action === "res-cat"){
           ui.resCat = el.getAttribute("data-cat"); render(); return;
         }
