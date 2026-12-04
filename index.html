@@ -237,6 +237,9 @@
       }
       .offline-guide .guide-close:hover{ background:var(--hover); color:var(--text); }
       .offline-guide .guide-foot{ margin-top:12px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+      /* 首页离线说明默认折叠：收起时只留一行标题，上下留白收紧 */
+      .offline-guide.guide-folded{ padding-top:12px; padding-bottom:12px; }
+      .offline-guide .fold-head{ min-height:2.25rem; }
       .storage-banner{
         max-width:1360px; margin:16px auto 0; padding:0 20px; position:relative; z-index:2;
       }
@@ -261,11 +264,12 @@
 
       /* ---------- modal / toast ---------- */
       .overlay{
-        position:fixed; inset:0; z-index:50; background:color-mix(in srgb, var(--c-ink) 32%, transparent);
+        position:fixed; inset:0; z-index:70; background:color-mix(in srgb, var(--c-ink) 32%, transparent);
         backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
         display:none; align-items:center; justify-content:center; padding:18px;
       }
       .overlay.open{ display:flex; }
+      html.modal-open .tabbar{ display:none; }
       .modal{
         width:min(500px,94vw); max-height:88vh; overflow:auto; padding:24px;
         background:var(--glass-regular); border:1px solid var(--stroke); border-radius:24px;
@@ -347,8 +351,8 @@
         body{ padding-bottom:106px; }
         #toast{ bottom:112px; }
         .overlay{ align-items:flex-end; padding:0; }
-        .modal{ width:100%; max-height:92vh; border-radius:24px 24px 0 0; padding:20px 18px calc(16px + env(safe-area-inset-bottom)); }
-        .modal .mfoot{ position:sticky; bottom:calc(-16px - env(safe-area-inset-bottom)); background:var(--card-strong); padding:12px 0 2px; margin-top:14px; }
+        .modal{ width:100%; max-height:92vh; border-radius:24px 24px 0 0; padding:20px 18px calc(28px + env(safe-area-inset-bottom)); }
+        .modal .mfoot{ position:sticky; bottom:calc(-28px - env(safe-area-inset-bottom)); background:var(--card-strong); padding:12px 0 2px; margin-top:14px; }
         .modal .mfoot .btn{ flex:1 1 0; min-height:52px; font-size:16px; }
       }
 
@@ -375,12 +379,12 @@
       .nav button:active{ transform:scale(.975); }
       .tabbar button{ transition:background .18s ease, transform .15s ease; }
       .tabbar button:active{ transform:scale(.94); }
-      .btn,.chip,.icon-btn,.theme-dot,.seg button,.hub-tabs button,.stepper button,.modal-x,.guide-close,.save-status button{
+      .btn,.chip,.sq-btn,.icon-btn,.theme-dot,.seg button,.hub-tabs button,.stepper button,.modal-x,.guide-close,.save-status button{
         transition:transform .15s cubic-bezier(.22,1,.36,1), background .18s ease, box-shadow .18s ease, color .18s ease, border-color .18s ease;
       }
-      .btn:active,.chip:active,.theme-dot:active,.seg button:active,.hub-tabs button:active,.stepper button:active{ transform:scale(.975); }
+      .btn:active,.chip:active,.sq-btn:active,.theme-dot:active,.seg button:active,.hub-tabs button:active,.stepper button:active{ transform:scale(.975); }
       .icon-btn:active,.modal-x:active,.guide-close:active{ transform:scale(.94); }
-      .chip:hover,.hub-tabs button:hover{ box-shadow:var(--shadow-sm); }
+      .chip:hover,.sq-btn:hover,.hub-tabs button:hover{ box-shadow:var(--shadow-sm); }
       .todo,.row-item,.meal-slot,.memo-item{ transition:background .18s ease, transform .18s ease; }
       .sum-card{
         position:relative; overflow:hidden;
@@ -408,8 +412,8 @@
       .game-card{ transition:transform .22s ease, box-shadow .22s ease; }
       .game-card:hover{ transform:translateY(-3px); box-shadow:var(--shadow); }
       /* 涟漪 */
-      .btn,.sum-card,.quick-btn,.attn-row,.chip,.nav button,.tabbar button,.hub-tabs button{ position:relative; }
-      .btn,.chip,.nav button,.tabbar button,.hub-tabs button{ overflow:hidden; }
+      .btn,.sum-card,.quick-btn,.attn-row,.chip,.sq-btn,.nav button,.tabbar button,.hub-tabs button{ position:relative; }
+      .btn,.chip,.sq-btn,.nav button,.tabbar button,.hub-tabs button{ overflow:hidden; }
       .ripple{
         position:absolute; border-radius:50%; pointer-events:none; z-index:0;
         background:radial-gradient(circle, color-mix(in srgb, var(--c-white) 55%, transparent) 0%, color-mix(in srgb, var(--c-white) 18%, transparent) 55%, transparent 70%);
@@ -581,6 +585,11 @@
       .ap-prev .ap-bar,.ap-prev .ap-line{ display:block; height:11px; border-radius:4px; margin-bottom:6px; }
       .ap-prev .ap-line{ height:7px; }
       .ap-name{ font-size:14px; font-weight:700; }
+      .ap-on{
+        display:inline-block; vertical-align:1px; margin-left:5px; white-space:nowrap;
+        background:var(--sel-bg); color:var(--sel-fg);
+        font-size:12px; font-weight:700; line-height:1.5; padding:1px 9px; border-radius:980px;
+      }
       .ap-desc{ font-size:12px; color:var(--text2); margin-top:2px; line-height:1.45; }
       .ap-glass .ap-prev{ background:linear-gradient(125deg,var(--g1),var(--g2),var(--g3)); }
       .ap-glass .ap-bar,.ap-glass .ap-line{ background:color-mix(in srgb, var(--c-white) 78%, transparent); }
@@ -596,11 +605,25 @@
       .ap-auto .ap-prev{ background:linear-gradient(90deg,var(--c-autolt) 50%,var(--c-autodk) 50%); }
       .ap-auto .ap-bar{ background:linear-gradient(90deg,var(--c-white) 50%,var(--c-autobard) 50%); }
       .ap-auto .ap-line{ background:linear-gradient(90deg,color-mix(in srgb, var(--c-autolt) 85%, var(--c-ink)) 50%,var(--c-autobard) 50%); }
-      .style-quick{ display:inline-flex; align-items:center; gap:7px; font-size:13.5px; font-weight:600; color:var(--text2); }
-      .style-quick select{
-        padding:7px 10px; border-radius:10px; border:1px solid var(--stroke);
-        background:var(--input); color:var(--text); font:inherit; font-size:13.5px; font-weight:600; min-height:2.25rem;
+      .style-quick{ display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; max-width:100%; }
+      .style-quick .sq-cap{ font-size:13.5px; font-weight:600; color:var(--text2); margin-right:2px; }
+      .sq-btn{
+        display:inline-flex; align-items:center; gap:7px; min-height:2.25rem;
+        padding:7px 13px; border:1px solid var(--stroke); border-radius:980px;
+        background:var(--card); color:var(--text);
+        font-size:14px; font-weight:700; letter-spacing:.01em; white-space:nowrap;
       }
+      .sq-btn .sq-dot{
+        flex:0 0 10px; width:10px; height:10px; border-radius:50%;
+        box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--c-ink) 22%, transparent);
+      }
+      .sq-btn[data-style-val="glass"] .sq-dot{ background:var(--c-sky); }
+      .sq-btn[data-style-val="tech"] .sq-dot{ background:var(--c-neon); }
+      .sq-btn[data-style-val="cartoon"] .sq-dot{ background:var(--c-peach); }
+      .sq-btn[data-style-val="mono"] .sq-dot{ background:var(--c-ink); }
+      .sq-btn[data-style-val="autonight"] .sq-dot{ background:linear-gradient(90deg,var(--c-autolt) 50%,var(--c-autodk) 50%); }
+      .sq-btn.on{ background:var(--sel-bg); border-color:var(--sel-bg); color:var(--sel-fg); }
+      .sq-btn.on .sq-dot{ box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--c-ink) 22%, transparent), 0 0 0 1.5px color-mix(in srgb, var(--sel-fg) 55%, transparent); }
 
       /* ---------- 主题 · 科技（深色霓虹、硬朗线条） ---------- */
       html[data-style="tech"]{
@@ -642,7 +665,7 @@
       }
       html[data-style="tech"] .btn{ border-radius:6px; box-shadow:0 0 14px color-mix(in srgb, var(--c-neon) 35%, transparent); }
       html[data-style="tech"] .btn.ghost{ box-shadow:none; }
-      html[data-style="tech"] .chip, html[data-style="tech"] .tag{ border-radius:4px; }
+      html[data-style="tech"] .chip, html[data-style="tech"] .tag, html[data-style="tech"] .sq-btn{ border-radius:4px; }
       html[data-style="tech"] .seg{ border-radius:6px; }
       html[data-style="tech"] .seg button{ border-radius:4px; }
       html[data-style="tech"] .page-head h1{ letter-spacing:.03em; text-shadow:0 0 18px color-mix(in srgb, var(--c-neon) 35%, transparent); }
@@ -651,7 +674,8 @@
       }
       html[data-style="tech"] .nav button.active, html[data-style="tech"] .tabbar button.active,
       html[data-style="tech"] .chip.active, html[data-style="tech"] .seg button.on,
-      html[data-style="tech"] .hub-tabs button.on{ color:var(--c-techink); }
+      html[data-style="tech"] .hub-tabs button.on, html[data-style="tech"] .sq-btn.on,
+      html[data-style="tech"] .ap-on{ color:var(--c-techink); }
       html[data-style="tech"] .nav button.active svg{ stroke:var(--c-techink); }
       html[data-style="tech"] .hub-tabs button{ border-radius:8px; backdrop-filter:none; -webkit-backdrop-filter:none; }
       html[data-style="tech"] .up-hero{
@@ -703,7 +727,8 @@
         background:var(--card); backdrop-filter:none; -webkit-backdrop-filter:none;
         border:2px solid var(--c-ink-brown); box-shadow:3px 3px 0 color-mix(in srgb, var(--c-ink-brown) 15%, transparent);
       }
-      html[data-style="cartoon"] .chip{ border:2px solid var(--c-ink-brown); background:var(--c-white); }
+      html[data-style="cartoon"] .chip, html[data-style="cartoon"] .sq-btn{ border:2px solid var(--c-ink-brown); background:var(--c-white); }
+      html[data-style="cartoon"] .chip.active, html[data-style="cartoon"] .sq-btn.on{ background:var(--sel-bg); color:var(--sel-fg); }
       html[data-style="cartoon"] .hub-tabs button{ border:2px solid var(--c-ink-brown); backdrop-filter:none; -webkit-backdrop-filter:none; border-radius:16px; }
       html[data-style="cartoon"] .page-head h1{ font-weight:800; letter-spacing:.01em; }
       html[data-style="cartoon"] .card h2{ font-weight:800; }
@@ -753,7 +778,7 @@
       html[data-style="mono"] .card{ padding:28px; }
       html[data-style="mono"] .stack{ gap:24px; }
       html[data-style="mono"] .tag.blue{ background:var(--icon-bg); color:var(--c-ink); }
-      html[data-style="mono"] .hub-tabs button{ backdrop-filter:none; -webkit-backdrop-filter:none; border-radius:6px; }
+      html[data-style="mono"] .hub-tabs button, html[data-style="mono"] .sq-btn{ backdrop-filter:none; -webkit-backdrop-filter:none; border-radius:6px; }
       html[data-style="mono"] .vcover img{ filter:grayscale(1); }
       html[data-style="mono"] .up-hero{ background:var(--hero1); border-radius:6px; box-shadow:none; }
       html[data-style="mono"] .vcover{ background:var(--cover1); }
@@ -1343,7 +1368,7 @@
       /* ================= 弹窗 ================= */
       var overlay = document.getElementById("overlay");
       var modalBox = document.getElementById("modalBox");
-      function closeModal(){ overlay.classList.remove("open"); modalBox.innerHTML = ""; }
+      function closeModal(){ overlay.classList.remove("open"); document.documentElement.classList.remove("modal-open"); modalBox.innerHTML = ""; }
       overlay.addEventListener("click", function(e){ if(e.target === overlay) closeModal(); });
       document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeModal(); });
 
@@ -1374,7 +1399,7 @@
           fields.map(fieldHTML).join("") +
           '<div class="mfoot"><button type="button" class="btn ghost" id="mcancel">取消</button>' +
           '<button type="submit" class="btn">' + esc(submitText || "保存") + "</button></div></form>";
-        overlay.classList.add("open");
+        overlay.classList.add("open"); document.documentElement.classList.add("modal-open");
         document.getElementById("mcancel").addEventListener("click", closeModal);
         document.getElementById("mclose").addEventListener("click", closeModal);
         var first = modalBox.querySelector("input,select,textarea");
@@ -1399,7 +1424,7 @@
         modalBox.innerHTML = '<div class="mhead"><h3>' + esc(title) + '</h3><button type="button" class="modal-x" id="mclose" aria-label="关闭">×</button></div><p>' + esc(text) + '</p>' +
           '<div class="mfoot"><button type="button" class="btn ghost" id="mcancel">再想想</button>' +
           '<button type="button" class="btn' + (danger ? " danger" : "") + '" id="mok">' + esc(okText) + "</button></div>";
-        overlay.classList.add("open");
+        overlay.classList.add("open"); document.documentElement.classList.add("modal-open");
         document.getElementById("mcancel").addEventListener("click", closeModal);
         document.getElementById("mclose").addEventListener("click", closeModal);
         document.getElementById("mok").addEventListener("click", function(){ closeModal(); onOk(); });
@@ -1457,10 +1482,11 @@
       }
       function styleQuickHTML(){
         var cur = styleSetting();
-        return '<label class="style-quick">主题 <select data-change="style-quick" aria-label="切换外观主题">' +
+        return '<span class="style-quick" role="group" aria-label="切换外观主题"><span class="sq-cap">主题</span>' +
           STYLE_LIST.map(function(t){
-            return '<option value="' + t[0] + '"' + (cur === t[0] ? " selected" : "") + ">" + t[1] + "</option>";
-          }).join("") + "</select></label>";
+            var on = cur === t[0];
+            return '<button type="button" class="sq-btn' + (on ? " on" : "") + '" data-action="style-set" data-style-val="' + t[0] + '" aria-pressed="' + on + '"><span class="sq-dot" aria-hidden="true"></span>' + t[1] + "</button>";
+          }).join("") + "</span>";
       }
       function modeToggleBtnHTML(){
         var dark = isDark();
@@ -1769,12 +1795,16 @@
 
         var guideHTML = "";
         if(!(DB.settings && DB.settings.hideGuide)){
-          guideHTML = '<section class="glass offline-guide" aria-label="离线使用说明">' +
-            '<h2>离线使用说明</h2>' +
+          var guideOpen = !!ui.folds["home-guide"];
+          guideHTML = '<section class="glass offline-guide' + (guideOpen ? "" : " guide-folded") + '" aria-label="离线使用说明">' +
+            '<button type="button" class="fold-head" data-action="fold-toggle" data-fold="home-guide" aria-expanded="' + guideOpen + '"><span class="fh-title">离线使用说明</span>' +
+            '<span class="fold-arrow">' + (guideOpen ? "▾" : "▸") + '</span></button>' +
+            (guideOpen ? '<div class="fold-body">' +
             '<p>这个 App 不用登录、不用联网，下载到手机或电脑上、用浏览器打开就能离线使用。</p>' +
             '<ul>' + offlineGuideListHTML() + '</ul>' +
             '<div class="guide-foot"><button type="button" class="btn ghost sm" data-action="goto" data-page="settings">去数据与设置看存储状态</button>' +
             '<button type="button" class="btn ghost sm" data-action="guide-close">关闭说明</button></div>' +
+            '</div>' : "") +
             '</section>';
         }
         /* E20 首页第一行就是问候语；E10 首屏只留胶囊＋心情卡＋今日计划，其余摘要收进「更多」 */
@@ -2264,7 +2294,7 @@
           '<p style="margin-top:6px">播放器是点开这一刻才加载的；如果这里播不了，点下面按钮去 B 站看。</p>' +
           '<div class="mfoot"><button type="button" class="btn ghost" id="mcancel">关闭</button>' +
           '<a class="btn" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none">在 B 站打开</a></div>';
-        overlay.classList.add("open");
+        overlay.classList.add("open"); document.documentElement.classList.add("modal-open");
         document.getElementById("mcancel").addEventListener("click", closeModal);
         document.getElementById("mclose").addEventListener("click", closeModal);
       }
@@ -2391,7 +2421,7 @@
         var styleCard = '<section class="glass card"><h2>外观主题</h2><p class="hint">5 版风格随便换，点一下立即生效；选择只存在当前设备的浏览器里，关掉重开还是这一版。和上面的深夜模式互不影响，都能用。</p>' +
           '<div class="appear-grid">' +
           [["glass","玻璃","苹果毛玻璃 · 半透明磨砂","ap-glass"],["tech","科技","深色霓虹 · 硬朗线条","ap-tech"],["cartoon","卡通","暖色圆润 · 活泼可爱","ap-cartoon"],["mono","简约黑白","纯黑白灰 · 扁平极简","ap-mono"],["autonight","日夜","跟随系统 · 自动切换","ap-auto"]].map(function(t){
-            return '<button type="button" class="appear-card ' + t[3] + (styleCur === t[0] ? " on" : "") + '" data-action="style-set" data-style-val="' + t[0] + '" aria-pressed="' + (styleCur === t[0]) + '"><span class="ap-prev"><span class="ap-bar"></span><span class="ap-line"></span><span class="ap-line" style="width:62%"></span></span><span class="ap-name">' + t[1] + (styleCur === t[0] ? " ✓" : "") + '</span><span class="ap-desc">' + t[2] + "</span></button>";
+            return '<button type="button" class="appear-card ' + t[3] + (styleCur === t[0] ? " on" : "") + '" data-action="style-set" data-style-val="' + t[0] + '" aria-pressed="' + (styleCur === t[0]) + '"><span class="ap-prev"><span class="ap-bar"></span><span class="ap-line"></span><span class="ap-line" style="width:62%"></span></span><span class="ap-name">' + t[1] + (styleCur === t[0] ? ' ✓ <span class="ap-on">使用中</span>' : "") + '</span><span class="ap-desc">' + t[2] + "</span></button>";
           }).join("") + "</div></section>";
         var reduceOn = !!(DB.settings && DB.settings.reduceMotion);
         var reduceCard = '<section class="glass card"><h2>减动效 / 省电</h2><p class="hint">打开后全部卡片退化为纯色底＋1px 描边、所有动效关闭，老手机更流畅、更省电。系统开了「减动效」时也会自动同样处理。</p>' +
@@ -2537,7 +2567,7 @@
           '<button type="button" class="btn ghost sm" id="addSet" style="margin-top:8px">＋ 加一组</button></div>' +
           fieldHTML({ name:"note", label:"备注（可选）", value: w.note || "", placeholder:"比如：5 公里" }) +
           '<div class="mfoot"><button type="button" class="btn ghost" id="mcancel">取消</button><button type="submit" class="btn">保存</button></div></form>';
-        overlay.classList.add("open");
+        overlay.classList.add("open"); document.documentElement.classList.add("modal-open");
         var setsBox = document.getElementById("setsBox");
         function drawSets(){
           setsBox.innerHTML = sets.map(function(s, i){ return setRowHTML(s, i, sets.length); }).join("");
@@ -2997,7 +3027,7 @@
             '<p>联网时 App 打开会自动拉同目录的更新数据文件，拉不到就用内置数据；顶部「刷新」按钮可以手动再检查一次。个人数据（待办、健身、饮食、游戏、备忘）只存本机浏览器，不上传。</p>' +
             '<div class="mfoot"><button type="button" class="btn ghost" id="mcancel">关闭</button>' +
             '<button type="button" class="btn" id="mrefresh">刷新页面</button></div>';
-          overlay.classList.add("open");
+          overlay.classList.add("open"); document.documentElement.classList.add("modal-open");
           document.getElementById("mcancel").addEventListener("click", closeModal);
           document.getElementById("mclose").addEventListener("click", closeModal);
           document.getElementById("mrefresh").addEventListener("click", function(){ location.reload(); });
@@ -3114,10 +3144,6 @@
       content.addEventListener("change", function(e){
         var el = e.target.closest("[data-change]");
         if(!el) return;
-        if(el.getAttribute("data-change") === "style-quick"){
-          setStyle(el.value);
-          return;
-        }
         if(el.getAttribute("data-change") === "game-status"){
           var g = DB.games.filter(function(x){ return x.id === el.getAttribute("data-id"); })[0];
           if(g){ g.status = el.value; save(); render(); toast("状态已改为「" + el.value + "」"); }
@@ -3127,7 +3153,7 @@
       /* ================= 按压涟漪 ================= */
       document.addEventListener("pointerdown", function(e){
         if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        var el = e.target.closest(".btn, .sum-card, .quick-btn, .attn-row, .chip, .nav button, .tabbar button, .hub-tabs button");
+        var el = e.target.closest(".btn, .sum-card, .quick-btn, .attn-row, .chip, .sq-btn, .nav button, .tabbar button, .hub-tabs button");
         if(!el || el.disabled) return;
         var rect = el.getBoundingClientRect();
         if(!rect.width) return;
