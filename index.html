@@ -379,12 +379,12 @@
       .nav button:active{ transform:scale(.975); }
       .tabbar button{ transition:background .18s ease, transform .15s ease; }
       .tabbar button:active{ transform:scale(.94); }
-      .btn,.chip,.sq-btn,.icon-btn,.theme-dot,.seg button,.hub-tabs button,.stepper button,.modal-x,.guide-close,.save-status button{
+      .btn,.chip,.sq-card,.icon-btn,.theme-dot,.seg button,.hub-tabs button,.stepper button,.modal-x,.guide-close,.save-status button{
         transition:transform .15s cubic-bezier(.22,1,.36,1), background .18s ease, box-shadow .18s ease, color .18s ease, border-color .18s ease;
       }
-      .btn:active,.chip:active,.sq-btn:active,.theme-dot:active,.seg button:active,.hub-tabs button:active,.stepper button:active{ transform:scale(.975); }
+      .btn:active,.chip:active,.sq-card:active,.theme-dot:active,.seg button:active,.hub-tabs button:active,.stepper button:active{ transform:scale(.975); }
       .icon-btn:active,.modal-x:active,.guide-close:active{ transform:scale(.94); }
-      .chip:hover,.sq-btn:hover,.hub-tabs button:hover{ box-shadow:var(--shadow-sm); }
+      .chip:hover,.hub-tabs button:hover{ box-shadow:var(--shadow-sm); }
       .todo,.row-item,.meal-slot,.memo-item{ transition:background .18s ease, transform .18s ease; }
       .sum-card{
         position:relative; overflow:hidden;
@@ -412,8 +412,8 @@
       .game-card{ transition:transform .22s ease, box-shadow .22s ease; }
       .game-card:hover{ transform:translateY(-3px); box-shadow:var(--shadow); }
       /* 涟漪 */
-      .btn,.sum-card,.quick-btn,.attn-row,.chip,.sq-btn,.nav button,.tabbar button,.hub-tabs button{ position:relative; }
-      .btn,.chip,.sq-btn,.nav button,.tabbar button,.hub-tabs button{ overflow:hidden; }
+      .btn,.sum-card,.quick-btn,.attn-row,.chip,.sq-card,.nav button,.tabbar button,.hub-tabs button{ position:relative; }
+      .btn,.chip,.sq-card,.nav button,.tabbar button,.hub-tabs button{ overflow:hidden; }
       .ripple{
         position:absolute; border-radius:50%; pointer-events:none; z-index:0;
         background:radial-gradient(circle, color-mix(in srgb, var(--c-white) 55%, transparent) 0%, color-mix(in srgb, var(--c-white) 18%, transparent) 55%, transparent 70%);
@@ -571,59 +571,90 @@
       .lib-head:first-child{ margin-top:2px; }
       .lib-title{ font-size:19px; font-weight:750; letter-spacing:-.01em; }
 
-      /* ---------- 外观主题：设置页预览卡 / 首页快速切换 ---------- */
+      /* ---------- 外观主题：实景预览卡（设置页大卡 / 首页迷你卡，共用 .pv 微缩预览） ---------- */
       .appear-grid{ display:flex; gap:12px; flex-wrap:wrap; }
       .appear-card{
-        flex:1 1 104px; max-width:158px; display:flex; flex-direction:column; text-align:left;
+        flex:1 1 150px; max-width:196px; display:flex; flex-direction:column; text-align:left;
         border:2px solid var(--stroke); background:var(--card-strong); border-radius:16px;
         padding:10px; cursor:pointer; font:inherit; color:var(--text);
         transition:transform .15s cubic-bezier(.22,1,.36,1), border-color .18s ease, box-shadow .18s ease;
       }
       .appear-card:active{ transform:scale(.97); }
-      .appear-card.on{ border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--text3) 28%, transparent); }
-      .ap-prev{ display:block; height:56px; border-radius:10px; padding:8px; margin-bottom:9px; overflow:hidden; }
-      .ap-prev .ap-bar,.ap-prev .ap-line{ display:block; height:11px; border-radius:4px; margin-bottom:6px; }
-      .ap-prev .ap-line{ height:7px; }
-      .ap-name{ font-size:14px; font-weight:700; }
+      .appear-card.on{
+        border-color:var(--honey);
+        box-shadow:0 0 0 3px color-mix(in srgb, var(--honey) 24%, transparent), 0 12px 26px -12px color-mix(in srgb, var(--honey) 50%, transparent);
+      }
+      /* 每张设置卡的外框按它自己主题的形状语言走 */
+      .appear-card.ap-tech{ border-radius:8px; }
+      .appear-card.ap-cartoon{ border:2px solid var(--c-ink-brown); border-radius:20px; box-shadow:3px 3px 0 color-mix(in srgb, var(--c-ink-brown) 16%, transparent); }
+      .appear-card.ap-cartoon.on{ border-color:var(--honey); box-shadow:0 0 0 3px color-mix(in srgb, var(--honey) 24%, transparent), 3px 3px 0 color-mix(in srgb, var(--c-ink-brown) 16%, transparent); }
+      .appear-card.ap-mono{ border-radius:6px; box-shadow:none; }
+      .appear-card.ap-mono.on{ box-shadow:0 0 0 3px color-mix(in srgb, var(--honey) 22%, transparent); }
+      .ap-name{ display:flex; align-items:center; gap:7px; flex-wrap:wrap; font-size:15px; font-weight:800; margin-top:10px; }
       .ap-on{
-        display:inline-block; vertical-align:1px; margin-left:5px; white-space:nowrap;
+        display:inline-block; white-space:nowrap;
         background:var(--sel-bg); color:var(--sel-fg);
         font-size:12px; font-weight:700; line-height:1.5; padding:1px 9px; border-radius:980px;
       }
-      .ap-desc{ font-size:12px; color:var(--text2); margin-top:2px; line-height:1.45; }
-      .ap-glass .ap-prev{ background:linear-gradient(125deg,var(--g1),var(--g2),var(--g3)); }
-      .ap-glass .ap-bar,.ap-glass .ap-line{ background:color-mix(in srgb, var(--c-white) 78%, transparent); }
-      .ap-tech .ap-prev{ background:var(--c-techbg); }
-      .ap-tech .ap-bar{ background:var(--c-techbar); box-shadow:inset 0 0 0 1px var(--c-neon); border-radius:2px; }
-      .ap-tech .ap-line{ background:var(--c-techline); border-radius:2px; }
-      .ap-cartoon .ap-prev{ background:var(--c-cream); box-shadow:inset 0 0 0 2px var(--c-ink-brown); border-radius:16px; }
-      .ap-cartoon .ap-bar{ background:var(--c-peach); border:2px solid var(--c-ink-brown); border-radius:99px; }
-      .ap-cartoon .ap-line{ background:var(--c-white); border:2px solid var(--c-ink-brown); border-radius:99px; }
-      .ap-mono .ap-prev{ background:var(--c-monobg); }
-      .ap-mono .ap-bar{ background:var(--c-ink); border-radius:2px; }
-      .ap-mono .ap-line{ background:var(--c-monoline); border-radius:2px; }
-      .ap-auto .ap-prev{ background:linear-gradient(90deg,var(--c-autolt) 50%,var(--c-autodk) 50%); }
-      .ap-auto .ap-bar{ background:linear-gradient(90deg,var(--c-white) 50%,var(--c-autobard) 50%); }
-      .ap-auto .ap-line{ background:linear-gradient(90deg,color-mix(in srgb, var(--c-autolt) 85%, var(--c-ink)) 50%,var(--c-autobard) 50%); }
-      .style-quick{ display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; max-width:100%; }
-      .style-quick .sq-cap{ font-size:13.5px; font-weight:600; color:var(--text2); margin-right:2px; }
-      .sq-btn{
-        display:inline-flex; align-items:center; gap:7px; min-height:2.25rem;
-        padding:7px 13px; border:1px solid var(--stroke); border-radius:980px;
-        background:var(--card); color:var(--text);
-        font-size:14px; font-weight:700; letter-spacing:.01em; white-space:nowrap;
+      .ap-desc{ font-size:12px; color:var(--text2); margin-top:3px; line-height:1.45; }
+      /* 微缩实景预览：主题色带＋迷你卡块＋文字行，配色只用色板变量与 color-mix 拼 */
+      .pv{ position:relative; display:flex; flex-direction:column; border-radius:12px; padding:8px; }
+      .pv-lg{ height:88px; }
+      .pv-sm{ height:40px; padding:5px; border-radius:9px; }
+      .pv-band{ display:block; height:13px; border-radius:5px; margin-bottom:7px; flex:0 0 auto; }
+      .pv-sm .pv-band{ height:8px; border-radius:4px; margin-bottom:5px; }
+      .pv-row{ display:flex; gap:6px; flex:0 0 auto; }
+      .pv-mini{ flex:1 1 0; display:block; height:32px; border-radius:6px; }
+      .pv-sm .pv-mini{ height:17px; border-radius:4px; }
+      .pv-txt{ display:block; height:7px; width:52%; border-radius:4px; margin-top:auto; }
+      .pv-check{
+        position:absolute; top:-6px; right:-6px; width:20px; height:20px; border-radius:50%;
+        background:var(--sel-bg); color:var(--sel-fg);
+        font-size:12px; font-weight:800; line-height:1;
+        display:inline-flex; align-items:center; justify-content:center;
+        box-shadow:0 3px 9px color-mix(in srgb, var(--c-ink) 30%, transparent);
       }
-      .sq-btn .sq-dot{
-        flex:0 0 10px; width:10px; height:10px; border-radius:50%;
-        box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--c-ink) 22%, transparent);
+      .pv-sm .pv-check{ width:17px; height:17px; font-size:10.5px; top:-5px; right:-5px; }
+      .pv-using{
+        position:absolute; left:5px; bottom:5px; white-space:nowrap;
+        background:var(--sel-bg); color:var(--sel-fg);
+        font-size:9.5px; font-weight:700; line-height:1.5; padding:0 6px; border-radius:980px;
       }
-      .sq-btn[data-style-val="glass"] .sq-dot{ background:var(--c-sky); }
-      .sq-btn[data-style-val="tech"] .sq-dot{ background:var(--c-neon); }
-      .sq-btn[data-style-val="cartoon"] .sq-dot{ background:var(--c-peach); }
-      .sq-btn[data-style-val="mono"] .sq-dot{ background:var(--c-ink); }
-      .sq-btn[data-style-val="autonight"] .sq-dot{ background:linear-gradient(90deg,var(--c-autolt) 50%,var(--c-autodk) 50%); }
-      .sq-btn.on{ background:var(--sel-bg); border-color:var(--sel-bg); color:var(--sel-fg); }
-      .sq-btn.on .sq-dot{ box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--c-ink) 22%, transparent), 0 0 0 1.5px color-mix(in srgb, var(--sel-fg) 55%, transparent); }
+      /* 预览配色：玻璃用固定色板拼渐变（不用随壁纸变的 --g1~--g3），其余各用本主题色板 */
+      .pv-glass{ background:linear-gradient(125deg, color-mix(in srgb, var(--c-sky) 34%, var(--c-white)), color-mix(in srgb, var(--c-peach) 46%, var(--c-white)) 55%, var(--c-cream)); }
+      .pv-glass .pv-band{ background:color-mix(in srgb, var(--c-sky) 76%, var(--c-white)); }
+      .pv-glass .pv-mini{ background:color-mix(in srgb, var(--c-white) 64%, transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--c-white) 60%, transparent); }
+      .pv-glass .pv-txt{ background:color-mix(in srgb, var(--c-white) 85%, transparent); }
+      .pv-tech{ background:var(--c-techbg); border-radius:6px; }
+      .pv-tech .pv-band{ background:var(--c-techbar); box-shadow:inset 0 0 0 1px var(--c-neon); border-radius:2px; }
+      .pv-tech .pv-mini{ background:var(--c-techbar); border-radius:2px; }
+      .pv-tech .pv-txt{ background:var(--c-techline); border-radius:2px; }
+      .pv-cartoon{ background:var(--c-cream); box-shadow:inset 0 0 0 2px var(--c-ink-brown); border-radius:16px; }
+      .pv-sm.pv-cartoon{ border-radius:11px; }
+      .pv-cartoon .pv-band{ background:var(--c-peach); border:2px solid var(--c-ink-brown); border-radius:99px; }
+      .pv-cartoon .pv-mini{ background:var(--c-white); border:2px solid var(--c-ink-brown); border-radius:99px; }
+      .pv-cartoon .pv-txt{ background:color-mix(in srgb, var(--c-peach) 55%, var(--c-white)); border:2px solid var(--c-ink-brown); border-radius:99px; height:9px; }
+      .pv-mono{ background:var(--c-monobg); border-radius:5px; }
+      .pv-mono .pv-band{ background:var(--c-ink); border-radius:2px; }
+      .pv-mono .pv-mini{ background:var(--c-white); box-shadow:inset 0 0 0 1px var(--c-monoline); border-radius:2px; }
+      .pv-mono .pv-txt{ background:var(--c-monoline); border-radius:2px; }
+      .pv-autonight{ background:linear-gradient(90deg,var(--c-autolt) 50%,var(--c-autodk) 50%); }
+      .pv-autonight .pv-band{ background:linear-gradient(90deg,var(--c-white) 50%,var(--c-autobard) 50%); }
+      .pv-autonight .pv-mini{ background:var(--c-white); }
+      .pv-autonight .pv-mini.alt{ background:var(--c-autobard); }
+      .pv-autonight .pv-txt{ background:linear-gradient(90deg,color-mix(in srgb, var(--c-autolt) 82%, var(--c-ink)) 50%,var(--c-autobard) 50%); }
+      /* 首页快速切换：5 张竖向迷你预览卡一排 */
+      .style-quick{ display:flex; align-items:stretch; gap:7px; flex-wrap:nowrap; flex:1 1 320px; max-width:520px; min-width:0; }
+      .sq-card{
+        flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:6px;
+        padding:6px; border:1.5px solid var(--stroke); border-radius:14px;
+        background:var(--card); color:var(--text); cursor:pointer; font:inherit; text-align:left;
+      }
+      .sq-card.on{
+        border-color:var(--honey);
+        box-shadow:0 0 0 3px color-mix(in srgb, var(--honey) 24%, transparent), 0 10px 22px -10px color-mix(in srgb, var(--honey) 50%, transparent);
+      }
+      .sq-name{ font-size:12px; font-weight:700; text-align:center; line-height:1.25; white-space:nowrap; }
 
       /* ---------- 主题 · 科技（深色霓虹、硬朗线条） ---------- */
       html[data-style="tech"]{
@@ -665,7 +696,8 @@
       }
       html[data-style="tech"] .btn{ border-radius:6px; box-shadow:0 0 14px color-mix(in srgb, var(--c-neon) 35%, transparent); }
       html[data-style="tech"] .btn.ghost{ box-shadow:none; }
-      html[data-style="tech"] .chip, html[data-style="tech"] .tag, html[data-style="tech"] .sq-btn{ border-radius:4px; }
+      html[data-style="tech"] .chip, html[data-style="tech"] .tag{ border-radius:4px; }
+      html[data-style="tech"] .sq-card, html[data-style="tech"] .appear-card{ border-radius:8px; }
       html[data-style="tech"] .seg{ border-radius:6px; }
       html[data-style="tech"] .seg button{ border-radius:4px; }
       html[data-style="tech"] .page-head h1{ letter-spacing:.03em; text-shadow:0 0 18px color-mix(in srgb, var(--c-neon) 35%, transparent); }
@@ -674,8 +706,7 @@
       }
       html[data-style="tech"] .nav button.active, html[data-style="tech"] .tabbar button.active,
       html[data-style="tech"] .chip.active, html[data-style="tech"] .seg button.on,
-      html[data-style="tech"] .hub-tabs button.on, html[data-style="tech"] .sq-btn.on,
-      html[data-style="tech"] .ap-on{ color:var(--c-techink); }
+      html[data-style="tech"] .hub-tabs button.on{ color:var(--c-techink); }
       html[data-style="tech"] .nav button.active svg{ stroke:var(--c-techink); }
       html[data-style="tech"] .hub-tabs button{ border-radius:8px; backdrop-filter:none; -webkit-backdrop-filter:none; }
       html[data-style="tech"] .up-hero{
@@ -727,8 +758,9 @@
         background:var(--card); backdrop-filter:none; -webkit-backdrop-filter:none;
         border:2px solid var(--c-ink-brown); box-shadow:3px 3px 0 color-mix(in srgb, var(--c-ink-brown) 15%, transparent);
       }
-      html[data-style="cartoon"] .chip, html[data-style="cartoon"] .sq-btn{ border:2px solid var(--c-ink-brown); background:var(--c-white); }
-      html[data-style="cartoon"] .chip.active, html[data-style="cartoon"] .sq-btn.on{ background:var(--sel-bg); color:var(--sel-fg); }
+      html[data-style="cartoon"] .chip, html[data-style="cartoon"] .sq-card, html[data-style="cartoon"] .appear-card{ border:2px solid var(--c-ink-brown); background:var(--c-white); }
+      html[data-style="cartoon"] .chip.active{ background:var(--sel-bg); color:var(--sel-fg); }
+      html[data-style="cartoon"] .sq-card.on, html[data-style="cartoon"] .appear-card.on{ border-color:var(--honey); }
       html[data-style="cartoon"] .hub-tabs button{ border:2px solid var(--c-ink-brown); backdrop-filter:none; -webkit-backdrop-filter:none; border-radius:16px; }
       html[data-style="cartoon"] .page-head h1{ font-weight:800; letter-spacing:.01em; }
       html[data-style="cartoon"] .card h2{ font-weight:800; }
@@ -778,7 +810,8 @@
       html[data-style="mono"] .card{ padding:28px; }
       html[data-style="mono"] .stack{ gap:24px; }
       html[data-style="mono"] .tag.blue{ background:var(--icon-bg); color:var(--c-ink); }
-      html[data-style="mono"] .hub-tabs button, html[data-style="mono"] .sq-btn{ backdrop-filter:none; -webkit-backdrop-filter:none; border-radius:6px; }
+      html[data-style="mono"] .hub-tabs button, html[data-style="mono"] .sq-card, html[data-style="mono"] .appear-card{ backdrop-filter:none; -webkit-backdrop-filter:none; border-radius:6px; }
+      html[data-style="mono"] .sq-card.on, html[data-style="mono"] .appear-card.on{ box-shadow:none; }
       html[data-style="mono"] .vcover img{ filter:grayscale(1); }
       html[data-style="mono"] .up-hero{ background:var(--hero1); border-radius:6px; box-shadow:none; }
       html[data-style="mono"] .vcover{ background:var(--cover1); }
@@ -1480,12 +1513,23 @@
         applyStyle(); save(); render();
         toast("已切换为「" + styleName(s) + "」主题");
       }
+      /* 主题微缩实景预览：色带＋迷你卡块（大版再加第二块和文字行）；选中时带勾选徽章，首页小版再叠「使用中」微胶囊 */
+      function themePrevHTML(cls, on, big){
+        return '<span class="pv ' + cls + (big ? " pv-lg" : " pv-sm") + '" aria-hidden="true">' +
+          '<span class="pv-band"></span>' +
+          (big
+            ? '<span class="pv-row"><span class="pv-mini"></span><span class="pv-mini alt"></span></span><span class="pv-txt"></span>'
+            : '<span class="pv-row"><span class="pv-mini"></span></span>') +
+          (on ? '<span class="pv-check">✓</span>' : "") +
+          (on && !big ? '<span class="pv-using">使用中</span>' : "") +
+          "</span>";
+      }
       function styleQuickHTML(){
         var cur = styleSetting();
-        return '<span class="style-quick" role="group" aria-label="切换外观主题"><span class="sq-cap">主题</span>' +
+        return '<span class="style-quick" role="group" aria-label="切换外观主题">' +
           STYLE_LIST.map(function(t){
             var on = cur === t[0];
-            return '<button type="button" class="sq-btn' + (on ? " on" : "") + '" data-action="style-set" data-style-val="' + t[0] + '" aria-pressed="' + on + '"><span class="sq-dot" aria-hidden="true"></span>' + t[1] + "</button>";
+            return '<button type="button" class="sq-card' + (on ? " on" : "") + '" data-action="style-set" data-style-val="' + t[0] + '" aria-pressed="' + on + '">' + themePrevHTML("pv-" + t[0], on, false) + '<span class="sq-name">' + t[1] + "</span></button>";
           }).join("") + "</span>";
       }
       function modeToggleBtnHTML(){
@@ -2420,8 +2464,9 @@
         var styleCur = styleSetting();
         var styleCard = '<section class="glass card"><h2>外观主题</h2><p class="hint">5 版风格随便换，点一下立即生效；选择只存在当前设备的浏览器里，关掉重开还是这一版。和上面的深夜模式互不影响，都能用。</p>' +
           '<div class="appear-grid">' +
-          [["glass","玻璃","苹果毛玻璃 · 半透明磨砂","ap-glass"],["tech","科技","深色霓虹 · 硬朗线条","ap-tech"],["cartoon","卡通","暖色圆润 · 活泼可爱","ap-cartoon"],["mono","简约黑白","纯黑白灰 · 扁平极简","ap-mono"],["autonight","日夜","跟随系统 · 自动切换","ap-auto"]].map(function(t){
-            return '<button type="button" class="appear-card ' + t[3] + (styleCur === t[0] ? " on" : "") + '" data-action="style-set" data-style-val="' + t[0] + '" aria-pressed="' + (styleCur === t[0]) + '"><span class="ap-prev"><span class="ap-bar"></span><span class="ap-line"></span><span class="ap-line" style="width:62%"></span></span><span class="ap-name">' + t[1] + (styleCur === t[0] ? ' ✓ <span class="ap-on">使用中</span>' : "") + '</span><span class="ap-desc">' + t[2] + "</span></button>";
+          [["glass","玻璃","苹果毛玻璃 · 半透明磨砂"],["tech","科技","深色霓虹 · 硬朗线条"],["cartoon","卡通","暖色圆润 · 活泼可爱"],["mono","简约黑白","纯黑白灰 · 扁平极简"],["autonight","日夜","跟随系统 · 自动切换"]].map(function(t){
+            var on = styleCur === t[0];
+            return '<button type="button" class="appear-card ap-' + t[0] + (on ? " on" : "") + '" data-action="style-set" data-style-val="' + t[0] + '" aria-pressed="' + on + '">' + themePrevHTML("pv-" + t[0], on, true) + '<span class="ap-name">' + t[1] + (on ? '<span class="ap-on">使用中</span>' : "") + '</span><span class="ap-desc">' + t[2] + "</span></button>";
           }).join("") + "</div></section>";
         var reduceOn = !!(DB.settings && DB.settings.reduceMotion);
         var reduceCard = '<section class="glass card"><h2>减动效 / 省电</h2><p class="hint">打开后全部卡片退化为纯色底＋1px 描边、所有动效关闭，老手机更流畅、更省电。系统开了「减动效」时也会自动同样处理。</p>' +
@@ -3153,7 +3198,7 @@
       /* ================= 按压涟漪 ================= */
       document.addEventListener("pointerdown", function(e){
         if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        var el = e.target.closest(".btn, .sum-card, .quick-btn, .attn-row, .chip, .sq-btn, .nav button, .tabbar button, .hub-tabs button");
+        var el = e.target.closest(".btn, .sum-card, .quick-btn, .attn-row, .chip, .sq-card, .nav button, .tabbar button, .hub-tabs button");
         if(!el || el.disabled) return;
         var rect = el.getBoundingClientRect();
         if(!rect.width) return;
