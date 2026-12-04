@@ -212,10 +212,35 @@
       .meal-slot .ic{ flex:0 0 40px; width:40px; height:40px; border-radius:12px; background:var(--hover); display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:700; color:var(--accent-ink); }
       .date-nav{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
       .date-nav input[type="date"]{ padding:8px 12px; border-radius:12px; border:1px solid var(--stroke); background:var(--input); }
-      .game-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; align-items:start; }
+      .game-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; align-items:start; }
       @media (max-width:1080px){ .game-grid{ grid-template-columns:1fr; } }
-      .game-card{ padding:16px; margin-bottom:12px; }
+      .game-card{ position:relative; padding:16px; margin-bottom:12px; }
       .game-card .gname{ font-size:16.5px; font-weight:650; }
+      .game-top{ display:flex; align-items:center; gap:12px; padding-right:28px; }
+      .game-top .gmeta{ font-size:13.5px; color:var(--text2); margin-top:3px; }
+      .game-del-x{ position:absolute; top:8px; right:8px; }
+      .game-ops{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:12px; }
+      .gic{ flex:0 0 44px; width:44px; height:44px; border-radius:14px; display:inline-flex; align-items:center; justify-content:center; color:var(--c-white); font-weight:800; font-size:20px; line-height:1; }
+      .gic-sm{ flex-basis:28px; width:28px; height:28px; border-radius:9px; font-size:14px; }
+      .top3-left{ display:flex; align-items:center; gap:8px; min-width:0; }
+      .game-sec-head{ display:flex; align-items:center; gap:9px; width:100%; text-align:left; border:0; background:transparent; padding:4px 2px 10px; font:inherit; color:inherit; cursor:pointer; min-height:2.25rem; }
+      .game-sec-head .gsh-title{ font-size:15px; font-weight:700; }
+      .game-sec-head .fold-arrow{ margin-left:auto; }
+      /* 游戏图标点选（弹窗内）：预设网格＋自定义色板，选中态与主题预览卡同款（蜂蜜描边＋勾选徽章） */
+      .gi-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+      @media (max-width:560px){ .gi-grid{ grid-template-columns:repeat(3,1fr); } }
+      .gi-tile{ position:relative; display:flex; flex-direction:column; align-items:center; gap:6px; padding:10px 4px 8px; border:2px solid var(--stroke); border-radius:14px; background:var(--card); font:inherit; color:var(--text); cursor:pointer; transition:transform .15s cubic-bezier(.22,1,.36,1), border-color .18s ease, box-shadow .18s ease; }
+      .gi-tile:active{ transform:scale(.96); }
+      .gi-tile.on{ border-color:var(--honey); box-shadow:0 0 0 3px color-mix(in srgb, var(--honey) 24%, transparent); }
+      .gi-box{ width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; color:var(--c-white); font-weight:800; font-size:19px; line-height:1; }
+      .gi-name{ font-size:11.5px; font-weight:600; line-height:1.3; text-align:center; }
+      .gi-check{ position:absolute; top:-6px; right:-6px; width:20px; height:20px; border-radius:50%; background:var(--sel-bg); color:var(--sel-fg); font-size:12px; font-weight:800; line-height:1; display:none; align-items:center; justify-content:center; box-shadow:0 3px 9px color-mix(in srgb, var(--c-ink) 30%, transparent); }
+      .gi-tile.on .gi-check{ display:inline-flex; }
+      .gi-colors{ margin-top:12px; }
+      .gi-colors-lab{ font-size:12.5px; font-weight:600; color:var(--text2); margin-bottom:7px; }
+      .gi-swatches{ display:flex; gap:8px; flex-wrap:wrap; }
+      .gi-swatch{ width:32px; height:32px; min-height:32px; border-radius:50%; border:2px solid transparent; padding:0; cursor:pointer; }
+      .gi-swatch.on{ border-color:var(--honey); box-shadow:0 0 0 3px color-mix(in srgb, var(--honey) 28%, transparent); }
       .theme-row{ display:flex; gap:12px; flex-wrap:wrap; }
       .theme-dot{ width:64px; height:44px; border-radius:14px; border:2px solid transparent; cursor:pointer; padding:0; }
       .theme-dot.on{ border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
@@ -1433,11 +1458,112 @@
       overlay.addEventListener("click", function(e){ if(e.target === overlay) closeModal(); });
       document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeModal(); });
 
+      /* 游戏图标预设：国内外各 6 个热门游戏（均有国服/国内可玩）；配色只收在这里，CSS 不散落色值 */
+      var GAME_ICON_PRESETS = [
+        { key:"wzry", name:"王者荣耀", initial:"王", bg:"#b8860b" },
+        { key:"hpjy", name:"和平精英", initial:"和", bg:"#3f7d3a" },
+        { key:"yuanshen", name:"原神", initial:"原", bg:"#3a7bd5" },
+        { key:"danzai", name:"蛋仔派对", initial:"蛋", bg:"#d64f7e" },
+        { key:"lolm", name:"英雄联盟手游", initial:"英", bg:"#1e5aa8" },
+        { key:"dwrg", name:"第五人格", initial:"第", bg:"#5b4a8a" },
+        { key:"mc", name:"我的世界", initial:"我", bg:"#5d8f3e" },
+        { key:"codm", name:"使命召唤手游", initial:"使", bg:"#374151" },
+        { key:"valorant", name:"无畏契约", initial:"无", bg:"#d93a42" },
+        { key:"fcmobile", name:"FC足球世界", initial:"F", bg:"#1a7f4b" },
+        { key:"ow", name:"守望先锋", initial:"守", bg:"#d96f16" },
+        { key:"cr", name:"皇室战争", initial:"皇", bg:"#2f6fd0" }
+      ];
+      var GAME_ICON_ALIASES = { "王者":"wzry", "吃鸡":"hpjy", "英雄联盟":"lolm", "LOL手游":"lolm", "Minecraft":"mc", "使命召唤":"codm", "瓦罗兰特":"valorant", "守望":"ow", "OW":"ow" };
+      var GAME_CUSTOM_COLORS = ["#7c3aed","#2563eb","#0891b2","#16a34a","#d96f16","#db2777","#dc2626","#64748b"];
+      function gamePresetByKey(key){
+        for(var i = 0; i < GAME_ICON_PRESETS.length; i++){ if(GAME_ICON_PRESETS[i].key === key) return GAME_ICON_PRESETS[i]; }
+        return null;
+      }
+      function gamePresetByName(name){
+        if(!name) return null;
+        for(var i = 0; i < GAME_ICON_PRESETS.length; i++){ if(GAME_ICON_PRESETS[i].name === name) return GAME_ICON_PRESETS[i]; }
+        var k = GAME_ICON_ALIASES[name];
+        return k ? gamePresetByKey(k) : null;
+      }
+      /* 解析一个游戏记录该用的图标：{initial, bg}。旧记录无 iconKey 时按名字自动对应，对不上用游戏模块色兜底 */
+      function gameIcon(g){
+        var name = (g && g.name) || "";
+        if(g && g.iconKey){
+          if(g.iconKey === "custom") return { initial: (name.slice(0,1) || "游"), bg: g.iconBg || "#7c3aed" };
+          var p = gamePresetByKey(g.iconKey);
+          if(p) return { initial: p.initial, bg: p.bg };
+        }
+        var m = gamePresetByName(name);
+        if(m) return { initial: m.initial, bg: m.bg };
+        return { initial: (name.slice(0,1) || "游"), bg: "#7c3aed" };
+      }
+      function gameIconHTML(g, small){
+        var ic = gameIcon(g);
+        return '<span class="gic' + (small ? " gic-sm" : "") + '" style="background:' + ic.bg + '" aria-hidden="true">' + esc(ic.initial) + "</span>";
+      }
+      /* 运动图标预设：12 个常用运动，配色与游戏预设收在同一处；兜底色为健身模块色 #ea580c */
+      var WORKOUT_ICON_PRESETS = [
+        { key:"run", name:"跑步", initial:"跑", bg:"#dc4c3e" },
+        { key:"rope", name:"跳绳", initial:"跳", bg:"#0891b2" },
+        { key:"swim", name:"游泳", initial:"游", bg:"#2563eb" },
+        { key:"pushup", name:"俯卧撑", initial:"俯", bg:"#7c3aed" },
+        { key:"squat", name:"深蹲", initial:"深", bg:"#b45309" },
+        { key:"situp", name:"仰卧起坐", initial:"仰", bg:"#db2777" },
+        { key:"yoga", name:"瑜伽", initial:"瑜", bg:"#0f766e" },
+        { key:"cycle", name:"骑行", initial:"骑", bg:"#16a34a" },
+        { key:"badminton", name:"羽毛球", initial:"羽", bg:"#65a30d" },
+        { key:"basketball", name:"篮球", initial:"篮", bg:"#ea580c" },
+        { key:"plank", name:"平板支撑", initial:"平", bg:"#475569" },
+        { key:"jumpingjack", name:"开合跳", initial:"开", bg:"#c026d3" }
+      ];
+      var WORKOUT_ICON_ALIASES = { "跑":"run", "骑车":"cycle", "羽毛":"badminton", "平板":"plank", "俯卧":"pushup" };
+      function workoutPresetByKey(key){
+        for(var i = 0; i < WORKOUT_ICON_PRESETS.length; i++){ if(WORKOUT_ICON_PRESETS[i].key === key) return WORKOUT_ICON_PRESETS[i]; }
+        return null;
+      }
+      function workoutPresetByName(name){
+        if(!name) return null;
+        for(var i = 0; i < WORKOUT_ICON_PRESETS.length; i++){ if(WORKOUT_ICON_PRESETS[i].name === name) return WORKOUT_ICON_PRESETS[i]; }
+        var k = WORKOUT_ICON_ALIASES[name];
+        return k ? workoutPresetByKey(k) : null;
+      }
+      /* 运动记录/模板的图标解析：记录用 type、模板用 name；旧数据无 iconKey 时按名字自动对应 */
+      function workoutIcon(w){
+        var name = (w && (w.type || w.name)) || "";
+        if(w && w.iconKey){
+          if(w.iconKey === "custom") return { initial: (name.slice(0,1) || "动"), bg: w.iconBg || "#ea580c" };
+          var p = workoutPresetByKey(w.iconKey);
+          if(p) return { initial: p.initial, bg: p.bg };
+        }
+        var m = workoutPresetByName(name);
+        if(m) return { initial: m.initial, bg: m.bg };
+        return { initial: (name.slice(0,1) || "动"), bg: "#ea580c" };
+      }
+      function workoutIconHTML(w, small){
+        var ic = workoutIcon(w);
+        return '<span class="gic' + (small ? " gic-sm" : "") + '" style="background:' + ic.bg + '" aria-hidden="true">' + esc(ic.initial) + "</span>";
+      }
       function fieldHTML(f){
         var v = f.value == null ? "" : f.value;
         var req = f.required ? " required" : "";
+        if(f.type === "hidden"){
+          return '<input type="hidden" id="mf-' + f.name + '" name="' + f.name + '" value="' + esc(v) + '" />';
+        }
         var h = '<div class="field" data-field="' + f.name + '"><label for="mf-' + f.name + '">' + esc(f.label) + (f.required ? '<span class="req">必填</span>' : "") + "</label>";
-        if(f.type === "select"){
+        if(f.type === "gameicon" || f.type === "workouticon"){
+          h += '<input type="hidden" id="mf-' + f.name + '" name="' + f.name + '" value="' + esc(v) + '" />' +
+            '<div class="gi-grid" role="group" aria-label="选择图标">' +
+            (f.type === "workouticon" ? WORKOUT_ICON_PRESETS : GAME_ICON_PRESETS).map(function(p){
+              return '<button type="button" class="gi-tile' + (v === p.key ? " on" : "") + '" data-gi-key="' + p.key + '" data-gi-name="' + esc(p.name) + '" aria-pressed="' + (v === p.key) + '"><span class="gi-box" style="background:' + p.bg + '">' + esc(p.initial) + '</span><span class="gi-name">' + esc(p.name) + '</span><span class="gi-check">✓</span></button>';
+            }).join("") +
+            '<button type="button" class="gi-tile' + (v === "custom" ? " on" : "") + '" data-gi-key="custom" aria-pressed="' + (v === "custom") + '"><span class="gi-box" id="giCustomBox" style="background:' + (f.type === "workouticon" ? "#ea580c" : "#7c3aed") + '">＋</span><span class="gi-name">' + (f.type === "workouticon" ? "自己加运动" : "自己加游戏") + '</span><span class="gi-check">✓</span></button>' +
+            "</div>" +
+            '<div class="gi-colors" id="giColors"' + (v === "custom" ? "" : " hidden") + '><div class="gi-colors-lab">选图标颜色（图标用名字第一个字）</div><div class="gi-swatches">' +
+            GAME_CUSTOM_COLORS.map(function(c, i){
+              return '<button type="button" class="gi-swatch' + (i === 0 ? " on" : "") + '" data-gi-color="' + c + '" style="background:' + c + '" aria-label="选择颜色"></button>';
+            }).join("") + "</div></div>" +
+            '<input type="hidden" id="mf-iconBg" value="' + GAME_CUSTOM_COLORS[0] + '" />';
+        } else if(f.type === "select"){
           h += '<select id="mf-' + f.name + '" name="' + f.name + '"' + req + ">";
           f.options.forEach(function(o){
             h += '<option value="' + esc(o) + '"' + (o === v ? " selected" : "") + ">" + esc(o) + "</option>";
@@ -1463,7 +1589,8 @@
         overlay.classList.add("open"); document.documentElement.classList.add("modal-open");
         document.getElementById("mcancel").addEventListener("click", closeModal);
         document.getElementById("mclose").addEventListener("click", closeModal);
-        var first = modalBox.querySelector("input,select,textarea");
+        bindGameIconPicker();
+        var first = modalBox.querySelector('input:not([type="hidden"]),select,textarea');
         if(first) first.focus();
         document.getElementById("mform").addEventListener("submit", function(e){
           e.preventDefault();
@@ -1480,6 +1607,48 @@
           onSubmit(data);
           closeModal();
         });
+      }
+      /* 游戏图标点选交互：点预设填游戏名；点「自己加游戏」展开色板，自定义图标跟随名字首字与所选颜色 */
+      function bindGameIconPicker(){
+        var hidden = document.getElementById("mf-iconKey");
+        if(!hidden) return;
+        var tiles = modalBox.querySelectorAll(".gi-tile");
+        var colorsBox = document.getElementById("giColors");
+        var bgInput = document.getElementById("mf-iconBg");
+        var nameInput = document.getElementById("mf-name") || document.getElementById("mf-type");
+        var customBox = document.getElementById("giCustomBox");
+        function syncCustomBox(){
+          if(!customBox) return;
+          var nm = nameInput ? nameInput.value.trim() : "";
+          customBox.textContent = nm ? nm.slice(0,1) : "＋";
+          if(bgInput) customBox.style.background = bgInput.value;
+        }
+        tiles.forEach(function(t){
+          t.addEventListener("click", function(){
+            tiles.forEach(function(x){ x.classList.remove("on"); x.setAttribute("aria-pressed", "false"); });
+            t.classList.add("on"); t.setAttribute("aria-pressed", "true");
+            var key = t.getAttribute("data-gi-key");
+            hidden.value = key;
+            if(key === "custom"){
+              if(colorsBox) colorsBox.hidden = false;
+              syncCustomBox();
+              if(nameInput) nameInput.focus();
+            } else {
+              if(colorsBox) colorsBox.hidden = true;
+              if(nameInput && t.getAttribute("data-gi-name")) nameInput.value = t.getAttribute("data-gi-name");
+            }
+          });
+        });
+        modalBox.querySelectorAll(".gi-swatch").forEach(function(s){
+          s.addEventListener("click", function(){
+            modalBox.querySelectorAll(".gi-swatch").forEach(function(x){ x.classList.remove("on"); });
+            s.classList.add("on");
+            if(bgInput) bgInput.value = s.getAttribute("data-gi-color");
+            syncCustomBox();
+          });
+        });
+        if(nameInput) nameInput.addEventListener("input", syncCustomBox);
+        syncCustomBox();
       }
       function confirmModal(title, text, okText, danger, onOk){
         modalBox.innerHTML = '<div class="mhead"><h3>' + esc(title) + '</h3><button type="button" class="modal-x" id="mclose" aria-label="关闭">×</button></div><p>' + esc(text) + '</p>' +
@@ -1577,7 +1746,7 @@
         { id:"settings", name:"数据与设置",   icon:"gear" }
       ];
       var current = "home";
-      var ui = { mealDate: todayStr(), noteCat: "全部", noteQ: "", infoCat: "全部", infoQ: "", resCat: "全部", resQ: "", resOpen: {}, fitMonth: null, fitSel: null, hubTab: "notes", mineTab: "food", infoOpen: {}, infoPages: {}, folds: {}, planSel: todayStr(), planMonth: null, expanded: {}, fitAll: false, infoChecking: false, updateMsg: "" };
+      var ui = { mealDate: todayStr(), noteCat: "全部", noteQ: "", infoCat: "全部", infoQ: "", resCat: "全部", resQ: "", resOpen: {}, fitMonth: null, fitSel: null, hubTab: "notes", mineTab: "food", infoOpen: {}, infoPages: {}, folds: {}, gameFolds: {}, planSel: todayStr(), planMonth: null, expanded: {}, fitAll: false, infoChecking: false, updateMsg: "" };
 
       var navEl = document.getElementById("nav");
       navEl.innerHTML = PAGES.map(function(p){
@@ -2032,8 +2201,9 @@
       }
       function gameAnaHTML(){
         var days = weekDates(0), lastDays = weekDates(-1);
-        var perDay = [0,0,0,0,0,0,0], lastTotal = 0, byGame = {};
+        var perDay = [0,0,0,0,0,0,0], lastTotal = 0, byGame = {}, gameByName = {};
         liveList("games").forEach(function(g){
+          if(!gameByName[g.name]) gameByName[g.name] = g;
           (g.sessions || []).forEach(function(s){
             var di = days.indexOf(s.date);
             if(di >= 0){ perDay[di] += (+s.minutes || 0); byGame[g.name] = (byGame[g.name] || 0) + (+s.minutes || 0); }
@@ -2051,7 +2221,7 @@
           '<div class="ana-num">' + esc(fmtDur(total)) + '</div><div class="ana-sub">本周游戏总时长 · ' + esc(sub) + "</div>" +
           stackBarHTML(perDay) + stackLabHTML() +
           '<div style="margin-top:10px;font-size:13px;font-weight:700">最常玩 Top 3</div>' +
-          (top.length ? top.map(function(x){ return '<div class="top3-row"><span>' + esc(x[0]) + '</span><span style="color:var(--text2)">' + esc(fmtDur(x[1])) + "</span></div>"; }).join("") : '<div class="empty" style="padding:12px">本周还没有游戏时长记录。</div>') +
+          (top.length ? top.map(function(x){ return '<div class="top3-row"><span class="top3-left">' + gameIconHTML(gameByName[x[0]] || { name: x[0] }, true) + "<span>" + esc(x[0]) + '</span></span><span style="color:var(--text2)">' + esc(fmtDur(x[1])) + "</span></div>"; }).join("") : '<div class="empty" style="padding:12px">本周还没有游戏时长记录。</div>') +
           '<div class="ana-advice">' + esc(advice) + "</div></section>";
       }
 
@@ -2103,7 +2273,7 @@
         var tplInner = '<p class="hint">常练的运动存成模板，点「开始训练」就按上次的组数、次数和重量直接生成今天的记录。</p>' +
           '<div style="margin-bottom:8px"><button type="button" class="btn ghost sm" data-action="template-add">＋ 新建模板</button></div>';
         tplInner += tpls.length ? tpls.map(function(tp){
-          return '<div class="row-item"><div class="main"><div class="title">' + esc(tp.name) + '</div><div class="meta">默认时长 ' + (+tp.duration || 0) + ' 分钟</div></div>' +
+          return '<div class="row-item">' + workoutIconHTML(tp, true) + '<div class="main"><div class="title">' + esc(tp.name) + '</div><div class="meta">默认时长 ' + (+tp.duration || 0) + ' 分钟</div></div>' +
             '<button type="button" class="btn sm" data-action="template-start" data-id="' + tp.id + '">开始训练</button>' +
             '<button type="button" class="icon-btn" data-action="template-del" data-id="' + tp.id + '" aria-label="删除模板">×</button></div>';
         }).join("") : emptyActionHTML("还没有模板，常练的运动存一个，下次一键开始。", "＋ 新建模板", "template-add");
@@ -2111,7 +2281,7 @@
         h += '<section class="glass card" style="margin-top:18px"><h2>运动记录' + (ui.fitSel ? " · " + esc(fmtDate(ui.fitSel)) : "") + "</h2>";
         if(ui.fitSel) h += '<div style="margin-bottom:8px"><button type="button" class="chip active" data-action="fit-cal-all">只看 ' + esc(fmtDate(ui.fitSel)) + " ×</button></div>";
         h += list.length ? list.map(function(w){
-          return '<div class="row-item" data-swipe="workout-del" data-sid="' + w.id + '"><div class="main"><div class="title">' + esc(w.type) + '</div><div class="meta">' +
+          return '<div class="row-item" data-swipe="workout-del" data-sid="' + w.id + '">' + workoutIconHTML(w, true) + '<div class="main"><div class="title">' + esc(w.type) + '</div><div class="meta">' +
             esc(fmtDate(w.date)) + "（" + esc(w.date) + "）· " + (+w.duration || 0) + " 分钟" + esc(workoutSetsText(w)) + (w.note ? " · " + esc(w.note) : "") + "</div></div>" +
             '<button type="button" class="btn ghost sm" data-action="workout-edit" data-id="' + w.id + '">编辑</button>' +
             '<button type="button" class="icon-btn" data-action="workout-del" data-id="' + w.id + '" aria-label="删除记录">×</button></div>';
@@ -2169,13 +2339,15 @@
 
       /* ================= 游戏娱乐 ================= */
       function gameCardHTML(g){
-        return '<div class="glass game-card" data-swipe="game-del" data-sid="' + g.id + '"><div class="gname">' + esc(g.name) + '</div>' +
-          '<div class="meta" style="font-size:13.5px;color:var(--text2);margin:4px 0 12px">累计 ' + esc(fmtDur(g.totalMinutes)) + " · 共 " + (g.sessions || []).length + " 次</div>" +
-          '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
+        return '<div class="glass game-card" data-swipe="game-del" data-sid="' + g.id + '">' +
+          '<button type="button" class="icon-btn game-del-x" data-action="game-del" data-id="' + g.id + '" aria-label="删除游戏">×</button>' +
+          '<div class="game-top">' + gameIconHTML(g, false) +
+          '<div style="flex:1 1 auto;min-width:0"><div class="gname">' + esc(g.name) + '</div>' +
+          '<div class="gmeta">累计 ' + esc(fmtDur(g.totalMinutes)) + " · 共 " + (g.sessions || []).length + " 次</div></div></div>" +
+          '<div class="game-ops">' +
           '<button type="button" class="btn sm" data-action="game-log" data-id="' + g.id + '">记一次时长</button>' +
           '<select data-change="game-status" data-id="' + g.id + '" aria-label="游戏状态" style="padding:7px 10px;border-radius:980px;border:1px solid var(--stroke);background:var(--input)">' +
-          ["想玩","在玩","已玩"].map(function(s){ return '<option value="' + s + '"' + (g.status === s ? " selected" : "") + ">" + s + "</option>"; }).join("") + "</select>" +
-          '<button type="button" class="icon-btn" data-action="game-del" data-id="' + g.id + '" aria-label="删除游戏">×</button></div></div>';
+          ["想玩","在玩","已玩"].map(function(s){ return '<option value="' + s + '"' + (g.status === s ? " selected" : "") + ">" + s + "</option>"; }).join("") + "</select></div></div>";
       }
       function renderGame(){
         var wr = weekRange(), weekMin = 0;
@@ -2186,8 +2358,9 @@
         h += '<div class="game-grid">';
         ["想玩","在玩","已玩"].forEach(function(st){
           var list = DB.games.filter(function(g){ return g.status === st && !g.deleted_at; });
-          h += '<section><div class="period-label" style="margin:2px 0 10px;font-size:15px;color:var(--text)">' + st + "（" + list.length + "）</div>" +
-            (list.length ? list.map(gameCardHTML).join("") : '<div class="glass card" style="padding:16px">' + emptyActionHTML("暂无游戏", "＋ 添加游戏", "game-add") + "</div>") + "</section>";
+          var open = ui.gameFolds[st] !== false;
+          h += '<section><button type="button" class="game-sec-head" data-action="game-fold" data-st="' + st + '" aria-expanded="' + open + '"><span class="gsh-title">' + st + '</span><span class="tag">' + list.length + ' 个</span><span class="fold-arrow">' + (open ? "▾" : "▸") + "</span></button>" +
+            (open ? (list.length ? list.map(gameCardHTML).join("") : '<div class="glass card" style="padding:16px">' + emptyActionHTML("暂无游戏", "＋ 添加游戏", "game-add") + "</div>") : "") + "</section>";
         });
         return h + "</div>";
       }
@@ -2741,6 +2914,7 @@
         modalBox.innerHTML = '<div class="mhead"><h3>' + (w.id ? "编辑运动记录" : "添加运动记录") + '</h3><button type="button" class="modal-x" id="mclose" aria-label="关闭">×</button></div>' +
           '<form id="mform" novalidate>' +
           fieldHTML({ name:"date", label:"日期", type:"date", value: w.date || todayStr(), required:true }) +
+          fieldHTML({ name:"iconKey", label:"选个图标（点一下就行）", type:"workouticon", value: w.iconKey || "" }) +
           fieldHTML({ name:"type", label:"运动项目", value: w.type || "", required:true, placeholder:"比如：跑步", list:["跑步","快走","游泳","力量训练","瑜伽","骑行","篮球","羽毛球","跳绳"] }) +
           fieldHTML({ name:"duration", label:"时长（分钟）", type:"number", min:0, value: (w.duration != null && w.duration !== "") ? w.duration : "", placeholder:"30" }) +
           '<div class="field"><label>每组次数 / 重量（力量训练用，可不填）</label><div id="setsBox"></div>' +
@@ -2748,6 +2922,13 @@
           fieldHTML({ name:"note", label:"备注（可选）", value: w.note || "", placeholder:"比如：5 公里" }) +
           '<div class="mfoot"><button type="button" class="btn ghost" id="mcancel">取消</button><button type="submit" class="btn">保存</button></div></form>';
         overlay.classList.add("open"); document.documentElement.classList.add("modal-open");
+        bindGameIconPicker();
+        if(w.iconBg){
+          var wbg = document.getElementById("mf-iconBg");
+          if(wbg) wbg.value = w.iconBg;
+          var wcb = document.getElementById("giCustomBox");
+          if(wcb) wcb.style.background = w.iconBg;
+        }
         var setsBox = document.getElementById("setsBox");
         function drawSets(){
           setsBox.innerHTML = sets.map(function(s, i){ return setRowHTML(s, i, sets.length); }).join("");
@@ -2787,12 +2968,17 @@
           if(typeWrap) typeWrap.classList.toggle("invalid", !type);
           if(!type){ typeEl.focus(); setSaveStatus("error"); toast("没存上：必填项还没填，点一下重试"); return; }
           var keptSets = sets.filter(function(s){ return s.reps > 0 || s.weight > 0; });
+          var ikEl = document.getElementById("mf-iconKey");
+          var ibEl = document.getElementById("mf-iconBg");
+          var ikVal = ikEl ? ikEl.value : "";
           onSave({
             date: document.getElementById("mf-date").value || todayStr(),
             type: type,
             duration: +document.getElementById("mf-duration").value || 0,
             note: document.getElementById("mf-note").value.trim(),
-            sets: keptSets
+            sets: keptSets,
+            iconKey: ikVal,
+            iconBg: ikVal === "custom" ? (ibEl ? ibEl.value : "") : ""
           });
           closeModal();
         });
@@ -2966,7 +3152,7 @@
 
         if(action === "workout-add"){
           openWorkoutForm({}, function(d){
-            DB.workouts.push({ id: uid(), date: d.date, type: d.type, duration: d.duration, note: d.note, sets: d.sets, createdAt: Date.now() });
+            DB.workouts.push({ id: uid(), date: d.date, type: d.type, duration: d.duration, note: d.note, sets: d.sets, iconKey: d.iconKey || "", iconBg: d.iconBg || "", createdAt: Date.now() });
             save(); render(); toast("已记录");
           });
           return;
@@ -2975,7 +3161,7 @@
           var w0 = findItem("workouts", id);
           if(!w0) return;
           openWorkoutForm(w0, function(d){
-            w0.date = d.date; w0.type = d.type; w0.duration = d.duration; w0.note = d.note; w0.sets = d.sets;
+            w0.date = d.date; w0.type = d.type; w0.duration = d.duration; w0.note = d.note; w0.sets = d.sets; w0.iconKey = d.iconKey || ""; w0.iconBg = d.iconBg || "";
             save(); render(); toast("已保存");
           });
           return;
@@ -2983,12 +3169,14 @@
         if(action === "workout-del"){ doSoftDelete("workout-del", id); return; }
         if(action === "template-add"){
           formModal("新建运动模板", [
+            { name:"iconKey", label:"选个图标（点一下就行）", type:"workouticon" },
             { name:"name", label:"模板名（运动项目）", required:true, placeholder:"比如：跑步 / 胸肌训练", list:["跑步","快走","游泳","力量训练","瑜伽","骑行"] },
             { name:"duration", label:"默认时长（分钟）", type:"number", min:0, placeholder:"30" }
           ], "保存模板", function(d){
             if(!d.name) return;
+            var tbg = document.getElementById("mf-iconBg");
             DB.templates = DB.templates || [];
-            DB.templates.push({ id: uid(), name: d.name, duration: +d.duration || 0, createdAt: Date.now() });
+            DB.templates.push({ id: uid(), name: d.name, duration: +d.duration || 0, iconKey: d.iconKey || "", iconBg: d.iconKey === "custom" ? (tbg ? tbg.value : "") : "", createdAt: Date.now() });
             save(); render(); toast("模板已保存");
           });
           return;
@@ -3001,7 +3189,7 @@
           var tsets = past && past.sets && past.sets.length
             ? past.sets.map(function(s){ return { reps: +s.reps || 0, weight: +s.weight || 0 }; })
             : [{ reps: 10, weight: 0 }, { reps: 10, weight: 0 }, { reps: 10, weight: 0 }];
-          DB.workouts.push({ id: uid(), date: todayStr(), type: tp.name, duration: past ? (+past.duration || 0) : (+tp.duration || 0), note: "", sets: tsets, createdAt: Date.now() });
+          DB.workouts.push({ id: uid(), date: todayStr(), type: tp.name, duration: past ? (+past.duration || 0) : (+tp.duration || 0), note: "", sets: tsets, iconKey: tp.iconKey || "", iconBg: tp.iconBg || "", createdAt: Date.now() });
           save(); render(); toast("已按「" + tp.name + "」生成今天的记录，点编辑可改次数和重量");
           return;
         }
@@ -3052,13 +3240,20 @@
           return;
         }
 
+        if(action === "game-fold"){
+          var gst = el.getAttribute("data-st");
+          ui.gameFolds[gst] = ui.gameFolds[gst] === false ? true : false;
+          render(); return;
+        }
         if(action === "game-add"){
           formModal("添加游戏", [
+            { name:"iconKey", label:"选个图标（点一下就行）", type:"gameicon" },
             { name:"name", label:"游戏名", required:true, placeholder:"比如：塞尔达传说" },
             { name:"status", label:"状态", type:"select", options:["想玩","在玩","已玩"], value:"想玩" }
           ], "添加", function(d){
             if(!d.name) return;
-            DB.games.push({ id: uid(), name: d.name, status: d.status, totalMinutes: 0, sessions: [], createdAt: Date.now() });
+            var bgEl = document.getElementById("mf-iconBg");
+            DB.games.push({ id: uid(), name: d.name, status: d.status, iconKey: d.iconKey || "", iconBg: d.iconKey === "custom" ? (bgEl ? bgEl.value : "") : "", totalMinutes: 0, sessions: [], createdAt: Date.now() });
             save(); render(); toast("已添加");
           });
           return;
