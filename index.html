@@ -111,7 +111,7 @@
       .card h2{ margin:0 0 4px; font-size:17px; font-weight:650; }
       .card .hint{ font-size:13px; color:var(--text2); margin:0 0 12px; }
       .stack{ display:flex; flex-direction:column; gap:18px; }
-      .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+      .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
       .grid3{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
       @media (max-width:1080px){ .grid3{ grid-template-columns:1fr 1fr; } .grid2{ grid-template-columns:1fr; } }
 
@@ -500,7 +500,7 @@
       }
 
       /* ---------- 胶囊数据卡（首页，Work Buddy 式） ---------- */
-      .caps{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:18px; }
+      .caps{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:8px; }
       @media (min-width:861px){ .caps{ grid-template-columns:repeat(4,1fr); } }
       .cap{
         display:flex; align-items:center; gap:10px; min-height:58px; padding:12px 18px;
@@ -515,6 +515,27 @@
       .cap .num{ font-size:22px; font-weight:750; letter-spacing:-.01em; color:var(--mc, var(--accent-ink)); white-space:nowrap; }
       .cap .num small{ font-size:13px; font-weight:650; }
       .cap .lab{ margin-left:auto; font-size:13.5px; font-weight:600; color:var(--text2); white-space:nowrap; }
+
+      /* ---------- 第二阶段（2026-12-05）：问答小助手 / 今日快讯 / 今日总结 ---------- */
+      .qa-card .qa-search{ display:flex; gap:8px; margin:10px 0 4px; }
+      .qa-card .qa-search input{ flex:1 1 auto; min-width:0; height:40px; padding:8px 12px; border-radius:12px; border:1px solid var(--stroke); background:var(--input); font:inherit; font-size:14.5px; }
+      .qa-card .qa-answer{ margin:8px 0 4px; padding:10px 12px; border-radius:12px; background:var(--note-bg); font-size:14px; line-height:1.6; }
+      .qa-q{ display:block; width:100%; text-align:left; padding:9px 2px; border:0; border-bottom:1px solid var(--stroke); background:none; font:inherit; font-size:14.5px; font-weight:600; color:var(--text); cursor:pointer; }
+      .qa-a{ padding:2px 2px 10px; font-size:14px; line-height:1.65; color:var(--text2); }
+      .qa-foot{ margin-top:10px; font-size:12px; color:var(--text3); }
+      .news-card{ padding:10px 16px; margin-bottom:10px; }
+      .news-head{ display:flex; align-items:center; gap:8px; }
+      .news-head h2{ font-size:16px; margin:0; line-height:1.25; }
+      .news-head .text-btn{ margin-left:auto; min-height:0; padding:2px 0; }
+      .news-row{ display:flex; gap:8px; align-items:baseline; width:100%; text-align:left; padding:4px 0; border:0; border-bottom:1px solid var(--stroke); background:none; font:inherit; font-size:13.5px; line-height:1.45; cursor:pointer; min-height:0; }
+      .news-row:last-child{ border-bottom:0; }
+      .news-row .nc{ flex:0 0 auto; font-size:12px; font-weight:700; color:var(--accent-ink); }
+      .news-row .nt{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13.5px; }
+      .news-row .nd{ flex:0 0 auto; font-size:12px; color:var(--text3); }
+      .sum-strip{ padding:8px 16px; margin-bottom:10px; display:flex; flex-wrap:wrap; gap:4px 14px; align-items:baseline; font-size:13.5px; }
+      .sum-strip .ss-lab{ font-weight:700; font-size:14px; }
+      .sum-strip b{ font-size:15px; }
+      .sum-strip .ss-empty{ color:var(--text2); }
 
       /* ---------- 需要关注：左侧 4px 竖线 ---------- */
       .attn-bar{ flex:0 0 4px; width:4px; align-self:stretch; border-radius:99px; background:var(--honey); }
@@ -1764,17 +1785,17 @@
       }
       var PAGES = [
         { id:"home",     name:"首页总览",     icon:"home" },
+        { id:"info",     name:"信息搜集平台", icon:"radar" },
         { id:"plan",     name:"今日计划",     icon:"plan" },
         { id:"fitness",  name:"健身计划",     icon:"fit" },
         { id:"food",     name:"饮食计划",     icon:"food" },
         { id:"game",     name:"游戏娱乐",     icon:"game" },
         { id:"notes",    name:"学习资料汇总", icon:"book" },
-        { id:"info",     name:"信息搜集平台", icon:"radar" },
         { id:"resource", name:"学习资料平台", icon:"cap" },
         { id:"settings", name:"数据与设置",   icon:"gear" }
       ];
       var current = "home";
-      var ui = { mealDate: todayStr(), noteCat: "全部", noteQ: "", infoCat: "全部", infoQ: "", resCat: "全部", resQ: "", resOpen: {}, fitMonth: null, fitSel: null, hubTab: "notes", mineTab: "food", infoOpen: {}, infoPages: {}, folds: {}, gameFolds: {}, planSel: todayStr(), planMonth: null, expanded: {}, fitAll: false, infoChecking: false, updateMsg: "" };
+      var ui = { mealDate: todayStr(), noteCat: "全部", noteQ: "", infoCat: "全部", infoQ: "", resCat: "全部", resQ: "", resOpen: {}, fitMonth: null, fitSel: null, hubTab: "notes", mineTab: "food", infoOpen: {}, infoPages: {}, folds: {}, gameFolds: {}, planSel: todayStr(), planMonth: null, expanded: {}, fitAll: false, infoChecking: false, updateMsg: "", qaOpen: {}, qaQ: {}, qaAns: {}, newsOpen: false };
 
       var navEl = document.getElementById("nav");
       navEl.innerHTML = PAGES.map(function(p){
@@ -2000,7 +2021,7 @@
           var ds = dateStr(d);
           dots += '<span class="wdot' + (moods[ds] ? " hit" : "") + (ds === today ? " today" : "") + '">' + "一二三四五六日"[i] + "</span>";
         }
-        return '<section class="glass card" style="margin-bottom:18px"><div class="mood-row"><span class="mood-lab">今天的状态：</span>' +
+        return '<section class="glass card" style="margin-bottom:8px"><div class="mood-row"><span class="mood-lab">今天的状态：</span>' +
           MOODS.map(function(m){
             return '<button type="button" class="mood-btn' + (cur === m[0] ? " on" : "") + '" data-action="mood-set" data-mood="' + m[0] + '" aria-label="今天状态：' + m[2] + '"><span class="mood-face" aria-hidden="true">' + m[1] + '</span><span class="mood-txt">' + m[2] + "</span></button>";
           }).join("") + "</div>" +
@@ -2065,7 +2086,7 @@
         var guideHTML = "";
         if(!(DB.settings && DB.settings.hideGuide)){
           var guideOpen = !!ui.folds["home-guide"];
-          guideHTML = '<section class="glass offline-guide' + (guideOpen ? "" : " guide-folded") + '" aria-label="离线使用说明">' +
+          guideHTML = '<section class="glass offline-guide' + (guideOpen ? "" : " guide-folded") + '" style="margin-bottom:8px" aria-label="离线使用说明">' +
             '<button type="button" class="fold-head" data-action="fold-toggle" data-fold="home-guide" aria-expanded="' + guideOpen + '"><span class="fh-title">离线使用说明</span>' +
             '<span class="fold-arrow">' + (guideOpen ? "▾" : "▸") + '</span></button>' +
             (guideOpen ? '<div class="fold-body">' +
@@ -2077,10 +2098,12 @@
             '</section>';
         }
         /* E20 首页第一行就是问候语；E10 首屏只留胶囊＋心情卡＋今日计划，其余摘要收进「更多」 */
-        return '<div style="margin:6px 2px 16px"><div class="greet">世界很大，先照顾好自己。</div>' +
+        return '<div style="margin:0 2px 6px"><div class="greet">世界很大，先照顾好自己。</div>' +
           '<div class="greet-en">The world is big; take care of yourself first.</div>' +
           '<div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span style="font-size:12px;color:var(--text2)">' + esc(dateLine) + (overdue ? " · 有 " + overdue + " 条待办已过期" : "") + "</span>" + styleQuickHTML() + modeToggleBtnHTML() + "</div></div>" +
           capsulesHTML() +
+          newsHTML() +
+          todaySummaryHTML() +
           moodCardHTML() +
           '<div class="grid2">' +
             '<section class="glass card"><h2>今日计划</h2><p class="hint">点方框就能打勾，和「今日计划」页是同一份数据。</p><div id="homeTodos">' + homeTodayHTML() + "</div>" +
@@ -2092,14 +2115,14 @@
           "</div>" +
           foldSectionHTML("home-more", "更多", "6 个模块摘要",
             '<div class="grid3">' +
+              sumCard("info", "radar", "最近的竞赛 / 考研信息", infoInner) +
               sumCard("fitness", "fit", "今日运动", fitInner) +
               sumCard("food", "food", "饮食打卡", foodInner) +
-              sumCard("notes", "book", "最近收藏的资料", noteInner) +
               sumCard("game", "game", "本周游戏时间", gameInner) +
-              sumCard("info", "radar", "最近的竞赛 / 考研信息", infoInner) +
+              sumCard("notes", "book", "最近收藏的资料", noteInner) +
               sumCard("resource", "cap", "最新学习资料", resInner) +
-            "</div>", "margin-top:18px") +
-          '<div style="margin-top:18px">' + attentionHTML() + "</div>" + guideHTML;
+            "</div>", "margin-top:6px") +
+          '<div style="margin-top:6px">' + attentionHTML() + "</div>" + guideHTML;
       }
 
       /* ================= 今日计划（Phase 2） ================= */
@@ -2253,6 +2276,170 @@
           '<div class="ana-advice">' + esc(advice) + "</div></section>";
       }
 
+
+      /* ================= 第二阶段：问答小助手（健身 / 饮食，本地问答库，不联网） =================
+         范围卡死：只回答健身和饮食两方面的问题；别的问法匹配不到任何关键词时，
+         统一回固定句 QA_REFUSE。内容只写通用知识，不给诊断、不开药方、不写医疗建议。 */
+      var QA_REFUSE = "我只回答健身和饮食方面的问题。";
+      var FIT_QA = [
+        { q:"运动前热身要做多久？", k:["热身"], a:"一般 5–10 分钟就够了，先把全身活动开：慢跑或原地踏步 3–5 分钟，再做几个动态拉伸，比如开合跳、手臂绕环、弓步走。热身不是越久越好，身体微微发热、出一点汗就可以了。" },
+        { q:"跑步时怎么呼吸？", k:["跑步","呼吸"], a:"用鼻子吸气、嘴巴呼气，节奏跟着脚步走，比如跑三步吸气、跑两步呼气。刚开始跑觉得喘是正常的，把速度放慢到还能完整说一句话的程度，再慢慢提速。" },
+        { q:"每周运动几次合适？", k:["每周","几次","频率"], a:"对大学生来说，每周 3–5 次、每次 30 分钟左右是比较常见的安排。关键是规律：每周固定几天动起来，比某一天猛练两小时再躺一周要好。" },
+        { q:"练完第二天肌肉酸痛正常吗？", k:["酸痛","肌肉酸"], a:"刚开始练或者换了新动作，第二天有点酸痛比较常见，一般 2–3 天会自己缓解。这几天可以做点轻活动，比如散步、慢走，帮助恢复。如果疼痛很尖锐、或者一周还没好，就先停下来休息。" },
+        { q:"深蹲怎么做才标准？", k:["深蹲"], a:"双脚与肩同宽站稳，脚尖微微向外；下蹲时膝盖顺着脚尖方向走，别往里扣；蹲到大腿接近和地面平行就可以，腰背保持挺直。刚开始不加重量，先把动作做稳，再慢慢加。" },
+        { q:"俯卧撑做不起来怎么办？", k:["俯卧撑"], a:"先从简单的开始：跪姿俯卧撑，或者双手撑在桌子、台阶上做上斜俯卧撑。能标准地做 10 个之后，再试标准俯卧撑。动作比个数重要，塌腰、撅屁股都算没做到位。" },
+        { q:"休息日完全不动吗？", k:["休息","休息日"], a:"休息日不用完全躺着，散步、拉伸、慢走这种轻活动都可以，还能帮肌肉恢复。真正的意思是别在休息日上大强度，让身体有时间缓过来。" },
+        { q:"空腹运动可以吗？", k:["空腹"], a:"轻量运动比如散步、慢跑，空腹一般没问题；但要做力量训练或者跑比较久，最好提前 1–2 小时吃点东西，比如香蕉、面包。运动时头晕、心慌就停下来，别硬撑。" },
+        { q:"运动后多久可以吃饭？", k:["运动后","练后","多久吃饭"], a:"运动后 30 分钟到 1 小时吃正餐比较常见，练完先喝点水、缓一缓再吃。练后这顿可以多吃点主食和蛋白质，比如米饭加鸡蛋、鸡肉。" },
+        { q:"力量训练和跑步哪个先做？", k:["力量","先做","顺序"], a:"看目标：想长力气、练肌肉就先做力量，再跑步；想提高跑步成绩就先跑，再练力量。同一天两个都做，总时长别拉太长，留点体力。" },
+        { q:"新手从什么运动开始？", k:["新手","开始","入门"], a:"从走路、慢跑、跳绳、俯卧撑、深蹲这些不用器械的开始，每次 20–30 分钟，一周 3 次。先养成习惯，再慢慢加量、加花样。" },
+        { q:"跑步膝盖疼怎么办？", k:["膝盖","膝盖疼"], a:"先停下来休息几天，别带伤继续跑；检查一下跑鞋合不合脚、跑量是不是加得太快。疼痛持续不退、或者走路也疼，就去校医院看看，别自己硬扛。" },
+        { q:"运动多久才能看到效果？", k:["多久","效果","见效"], a:"体能和精神状态一般 2–4 周会有感觉，体型变化通常要 6–8 周以上，而且跟饮食、睡眠一起才明显。别只盯着体重秤，精力变好、睡得香也是效果。" },
+        { q:"运动前要拉伸吗？", k:["拉伸"], a:"运动前做动态拉伸（活动关节、摆腿、转体），运动后做静态拉伸（每个动作保持 15–30 秒）。运动前别长时间抻着不动，那样反而容易没劲。" },
+        { q:"每天运动多长时间好？", k:["多长时间","时长","每天"], a:"一般每次 30–60 分钟比较合适，包括热身和拉伸。时间不够的话，哪怕 15–20 分钟也比不动强；时间太多、练到特别累，反而第二天不想动了。" },
+        { q:"器械和自重训练怎么选？", k:["器械","自重","哑铃"], a:"宿舍、操场没器械就做自重：俯卧撑、深蹲、平板支撑；学校健身房有器械，可以用哑铃、杠铃慢慢加重量。两种都能练，选自己方便坚持的。" },
+        { q:"运动时要喝水吗？", k:["喝水","补水","运动喝水"], a:"要喝，少量多次，别等渴了才猛灌。运动前喝一小杯，运动中每 15–20 分钟喝几口，运动后慢慢补。一次运动不到 1 小时，白开水就够了。" },
+        { q:"遇到平台期怎么办？", k:["平台期","没进步"], a:"先看看是不是练得太单一了：换个动作、加一点重量、或者把跑步换成骑行、游泳。也可以先减量休息一周再回来，身体缓过来反而容易突破。" }
+      ];
+      var FOOD_QA = [
+        { q:"每天需要多少蛋白质？", k:["蛋白质"], a:"一般大学生每天每公斤体重吃 1–1.2 克左右就够了，比如 60 公斤就是 60–70 克。鸡蛋、牛奶、鸡肉、鱼、豆腐都是常见的蛋白质来源，三餐里每顿都有一点，比一顿猛吃一堆要好。" },
+        { q:"减肥要少吃多少热量？", k:["热量","减肥","减重"], a:"减肥靠的是每天吃的比消耗的少一点，一般每天少吃 300–500 大卡比较温和，比如少喝一杯奶茶、主食少盛小半碗。别一下子砍太多，饿得受不了反而坚持不下去。" },
+        { q:"运动前吃什么好？", k:["练前","运动前吃","前吃","吃什么"], a:"运动前 1–2 小时吃点好消化的主食，比如面包、香蕉、燕麦，垫垫肚子就行。别吃太油、太饱，跑起来容易胃不舒服；时间不够就吃根香蕉。" },
+        { q:"运动后吃什么好？", k:["练后","运动后吃","后吃","吃什么"], a:"运动后 1 小时内吃点主食加蛋白质，比如米饭配鸡蛋、鸡肉，或者牛奶加面包。练完光喝水不吃饭，肌肉恢复会慢一些。" },
+        { q:"每天要喝多少水？", k:["喝水","多少水","补水","每天喝"], a:"一般每天 1500–2000 毫升，大概 3–4 瓶矿泉水；运动多、出汗多就再多喝点。别等渴了才喝，宿舍桌上放个水杯，想到就喝两口。" },
+        { q:"想增重应该怎么吃？", k:["增重","太瘦"], a:"增重也要慢慢来：每顿主食多加小半碗，正餐之间加一顿加餐，比如牛奶加鸡蛋、面包加花生酱。光吃零食、喝饮料增重，长的大多是脂肪，不如正餐吃扎实。" },
+        { q:"减重主食吃什么好？", k:["主食","减重主食"], a:"可以把一半白米饭换成糙米、燕麦、玉米、红薯这些粗粮，饱腹感更强，同样一碗更耐饿。主食不是敌人，不吃主食反而容易饿了乱吃零食。" },
+        { q:"晚上饿了能吃夜宵吗？", k:["夜宵","晚上饿"], a:"真饿了可以吃，但选清淡好消化的：牛奶、鸡蛋、一点水果，别吃烧烤、泡面、炸鸡。吃完别马上躺下，隔半小时再睡。" },
+        { q:"外卖怎么选健康一点？", k:["外卖"], a:"点菜优先选清蒸、白灼、炖煮的，少选油炸、红烧；米饭让商家少盛点，汤和饮料少喝。麻辣烫可以多点蔬菜、豆腐、鸡蛋，少点丸子和油炸的。" },
+        { q:"早餐吃什么好？", k:["早餐"], a:"早餐有个主食加个蛋白质就不错了，比如包子加鸡蛋、面包加牛奶，再加个水果更好。早上实在没时间，食堂买个鸡蛋、一杯豆浆带走也行，别空腹去上课。" },
+        { q:"零食怎么吃不发胖？", k:["零食"], a:"零食选水果、酸奶、坚果、无糖饮料这类，小包装、一次吃一份，别抱着一大包边追剧边吃。饿的时候先喝杯水，等十分钟还饿再吃。" },
+        { q:"水果每天吃多少？", k:["水果","维生素"], a:"每天 200–350 克，大概一个苹果加一根香蕉的量。饭后吃或者当加餐都行，果汁代替不了水果，榨汁会丢掉很多膳食纤维。" },
+        { q:"奶茶能喝吗？", k:["奶茶","饮料"], a:"偶尔喝没问题，别天天当水喝。一杯全糖奶茶差不多等于一顿饭的热量，还不顶饿；想喝就选三分糖、少加珍珠和奶盖，喝完那顿主食少吃点。" },
+        { q:"吃素怎么补蛋白质？", k:["吃素","素食"], a:"吃素也能补够蛋白质：豆腐、豆浆、鸡蛋、牛奶、各种豆子都是来源。每天保证有豆制品和蛋奶，种类吃杂一点，蛋白质基本够用。" },
+        { q:"运动饮料要喝吗？", k:["运动饮料"], a:"平时运动不到 1 小时不用喝，白开水就够了；运动超过 1 小时、出汗特别多，才需要运动饮料补点盐分和糖。别把运动饮料当日常饮料喝。" },
+        { q:"体重每天波动正常吗？", k:["体重","体重秤"], a:"正常，一天里体重上下浮动 1–2 公斤都很常见，跟吃饭、喝水、上厕所都有关系。看体重最好固定早上起床、上厕所后称，看一周的趋势，别盯着某一天的数字。" },
+        { q:"食堂怎么搭配一顿饭？", k:["食堂","搭配"], a:"食堂打饭可以按“一荤一素一半主食”来：一个肉菜、一个青菜、主食吃到七分饱。再加个鸡蛋或者一杯豆浆，蛋白质就差不多了。" },
+        { q:"咖啡能天天喝吗？", k:["咖啡"], a:"每天 1–2 杯黑咖啡或拿铁一般没问题，别加太多糖和奶油。下午 3 点之后最好别喝，容易影响晚上睡觉；空腹喝胃不舒服就改成饭后喝。" }
+      ];
+      function qaAnswer(scope, query){
+        var q = String(query || "").trim();
+        if(!q) return "先输入问题，再点「问一下」。";
+        var banks = scope === "fitness" ? [FIT_QA, FOOD_QA] : [FOOD_QA, FIT_QA];
+        var best = null, bestScore = 0;
+        banks.forEach(function(bank){
+          bank.forEach(function(it){
+            var score = 0;
+            it.k.forEach(function(kw){ if(q.indexOf(kw) >= 0) score += 2; });
+            if(it.q.indexOf(q) >= 0 || q.indexOf(it.q) >= 0) score += 3;
+            if(score > bestScore){ bestScore = score; best = it; }
+          });
+        });
+        return bestScore > 0 ? best.a : QA_REFUSE;
+      }
+      function askQa(scope, value){
+        ui.qaQ[scope] = String(value || "").trim();
+        ui.qaAns[scope] = qaAnswer(scope, ui.qaQ[scope]);
+        render();
+      }
+      function bindQaInput(scope){
+        var inp = document.getElementById("qa-" + scope + "-input");
+        if(!inp) return;
+        inp.addEventListener("keydown", function(e){
+          if(e.key === "Enter"){ e.preventDefault(); askQa(scope, inp.value); }
+        });
+        inp.addEventListener("input", function(){ ui.qaQ[scope] = inp.value; });
+      }
+      function qaHTML(scope){
+        var bank = scope === "fitness" ? FIT_QA : FOOD_QA;
+        var label = scope === "fitness" ? "健身" : "饮食";
+        var test = scope === "fitness" ? "qa-fit" : "qa-food";
+        var h = '<section class="glass card qa-card" style="margin-top:18px" data-test="' + test + '"><h2>问答小助手 · ' + label + '</h2>' +
+          '<p class="hint">只回答健身和饮食方面的问题；点下面的常见问题，或直接输入问一句。</p>' +
+          '<div class="qa-search"><input id="qa-' + scope + '-input" type="text" placeholder="比如：跑步前要热身多久？" value="' + esc(ui.qaQ[scope] || "") + '" maxlength="100" /><button type="button" class="btn" data-action="qa-ask" data-scope="' + scope + '">问一下</button></div>';
+        if(ui.qaAns[scope]) h += '<div class="qa-answer">' + esc(ui.qaAns[scope]) + '</div>';
+        h += '<div>' + bank.map(function(it, i){
+          var open = !!ui.qaOpen[scope + ":" + i];
+          return '<button type="button" class="qa-q" data-action="qa-show" data-scope="' + scope + '" data-i="' + i + '">' + (open ? "▾ " : "▸ ") + esc(it.q) + '</button>' +
+            (open ? '<div class="qa-a">' + esc(it.a) + '</div>' : '');
+        }).join("") + '</div>' +
+          '<p class="qa-foot">仅供参考，不是医疗建议。</p></section>';
+        return h;
+      }
+
+      /* ================= 第二阶段：今日快讯 / 今日总结（首页顶部） =================
+         快讯：取信息平台最新内容——竞赛/考研/保研各取更新日期最新 1 条，视频取发布日期最新 2 条，
+         共 5 条；默认只显示 3 条，点“展开全部”看 5 条。今天有更新的排前面。
+         数据只读 DB.infos（内置种子 + data.json 每日更新合并进来的内容），不直调外部接口。
+         总结：只读当天 localStorage 记录（今日计划 / 运动 / 饮食 / 游戏），没数据就显示空状态，不编数字。 */
+      function newsDateOf(it){ return it.bvid ? (it.pubdate || it.updated || "") : (it.updated || ""); }
+      function latestNews(){
+        var today = todayStr();
+        var texts = liveList("infos").filter(function(i){ return !i.bvid; });
+        var videos = liveList("infos").filter(function(i){ return !!i.bvid; });
+        function latestByCat(cat){
+          var arr = texts.filter(function(i){ return i.category === cat; });
+          arr.sort(function(a,b){ var da = a.updated || "", db = b.updated || ""; if(da !== db) return da < db ? 1 : -1; return b.createdAt - a.createdAt; });
+          return arr[0] || null;
+        }
+        var picks = [];
+        ["竞赛","考研","保研"].forEach(function(c){ var it = latestByCat(c); if(it) picks.push(it); });
+        videos.sort(function(a,b){ var da = a.pubdate || "", db = b.pubdate || ""; if(da !== db) return da < db ? 1 : -1; return b.createdAt - a.createdAt; });
+        picks = picks.concat(videos.slice(0, 2));
+        picks.sort(function(a,b){
+          var ta = newsDateOf(a) === today ? 0 : 1, tb = newsDateOf(b) === today ? 0 : 1;
+          if(ta !== tb) return ta - tb;
+          var da = newsDateOf(a), db = newsDateOf(b);
+          return da < db ? 1 : (da > db ? -1 : 0);
+        });
+        return picks.slice(0, 5);
+      }
+      function newsHTML(){
+        var items = latestNews();
+        var open = !!ui.newsOpen;
+        var shown = open ? items : items.slice(0, 3);
+        var h = '<section class="glass card news-card" data-test="news"><div class="news-head"><h2>今日快讯</h2><span class="tag">最新 ' + items.length + ' 条</span>' +
+          (items.length > 3 ? '<button type="button" class="text-btn" data-action="news-toggle">' + (open ? "收起 ▴" : "展开全部 ▾") + '</button>' : "") + '</div>';
+        if(!items.length){ h += '<div class="empty" style="padding:10px">暂无资讯。</div>'; }
+        else h += shown.map(function(it){
+          return '<button type="button" class="news-row" data-action="news-open" data-id="' + it.id + '" data-test="news-item"><span class="nc">' + esc(it.bvid ? "视频" : it.category) + '</span><span class="nt">' + esc(it.title) + '</span><span class="nd">' + esc(newsDateOf(it) || "") + '</span></button>';
+        }).join("");
+        return h + '</section>';
+      }
+      function openNewsItem(id){
+        var it = findItem("infos", id);
+        if(!it) return;
+        if(it.bvid){ openInfoVideo(id); return; }
+        modalBox.innerHTML = '<div class="mhead"><h3 style="line-height:1.4">' + esc(it.title) + '</h3><button type="button" class="modal-x" id="mclose" aria-label="关闭">×</button></div>' +
+          '<div class="ic-meta"><span class="tag blue">' + esc(it.category) + '</span> <span style="font-size:13px;color:var(--text2)">来源：' + esc(it.source || "") + ' · 更新 ' + esc(it.updated || DATA_VERSION) + '</span></div>' +
+          (it.note ? '<div class="ic-note" style="margin-top:10px">' + esc(it.note) + '</div>' : "") +
+          '<div class="mfoot" style="margin-top:14px">' + (it.link ? '<a class="btn" href="' + esc(hrefOf(it.link)) + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none">去看看</a>' : "") +
+          '<button type="button" class="btn ghost" id="mgoinfo">去信息平台</button><button type="button" class="btn ghost" id="mcancel">关闭</button></div>';
+        overlay.classList.add("open"); document.documentElement.classList.add("modal-open");
+        document.getElementById("mcancel").addEventListener("click", closeModal);
+        document.getElementById("mclose").addEventListener("click", closeModal);
+        document.getElementById("mgoinfo").addEventListener("click", function(){ closeModal(); go("info"); });
+      }
+      function todaySummaryHTML(){
+        var today = todayStr();
+        var tList = todosFor(today);
+        var done = tList.filter(function(t){ return t.done; }).length;
+        var tw = liveList("workouts").filter(function(w){ return w.date === today; });
+        var twMin = tw.reduce(function(s,w){ return s + (+w.duration || 0); }, 0);
+        var tm = liveList("meals").filter(function(m){ return m.date === today; });
+        var gameMin = 0, gameCnt = 0;
+        liveList("games").forEach(function(g){ (g.sessions || []).forEach(function(s){ if(s.date === today){ gameMin += (+s.minutes || 0); gameCnt++; } }); });
+        var hasAny = tList.length || tw.length || tm.length || gameCnt;
+        var h = '<section class="glass card sum-strip" data-test="summary"><span class="ss-lab">今日总结</span>';
+        if(!hasAny){ h += '<span class="ss-empty">今天还没有记录</span>'; }
+        else {
+          h += '<span>计划 <b>' + (tList.length ? done + "/" + tList.length : "—") + '</b></span>' +
+            '<span>运动 <b>' + (tw.length ? esc(fmtDur(twMin)) + " · " + tw.length + " 次" : "—") + '</b></span>' +
+            '<span>饮食 <b>' + (tm.length ? tm.length + " 条" : "—") + '</b></span>' +
+            '<span>游戏 <b>' + (gameCnt ? esc(fmtDur(gameMin)) : "—") + '</b></span>';
+        }
+        return h + '</section>';
+      }
+
       /* ================= 健身计划 ================= */
       function workoutSetsText(w){
         if(!w.sets || !w.sets.length) return "";
@@ -2296,6 +2483,7 @@
         var h = headHTML("健身计划", "记下每一次运动，一周练了几次一眼看清。",
           '<button type="button" class="btn" data-action="workout-add">＋ 添加运动记录</button>');
         h += fitnessAnaHTML(all);
+        h += qaHTML("fitness");
         h += '<section class="glass card" style="margin-top:18px"><h2>打卡日历</h2><p class="hint">每天有没有运动，一眼看清；点某天只看当天的记录。</p>' + fitnessCalHTML() + "</section>";
         var tpls = DB.templates || [];
         var tplInner = '<p class="hint">常练的运动存成模板，点「开始训练」就按上次的组数、次数和重量直接生成今天的记录。</p>' +
@@ -2348,6 +2536,7 @@
         var h = headHTML("饮食计划", "一天三餐记下来，也可以提前把后面几天的餐排好。",
           '<button type="button" class="btn" data-action="meal-add">＋ 记录一餐</button>');
         h += foodAnaHTML();
+        h += qaHTML("food");
         h += '<section class="glass card"><div class="date-nav" style="margin-bottom:8px">' +
           '<button type="button" class="btn ghost sm" data-action="meal-prev">← 前一天</button>' +
           '<input type="date" id="mealDateInput" value="' + esc(ui.mealDate) + '" />' +
@@ -2903,11 +3092,15 @@
             document.getElementById("resList").innerHTML = resListHTML();
           });
         },
+        fitness: function(){
+          bindQaInput("fitness");
+        },
         food: function(){
           var d = document.getElementById("mealDateInput");
           if(d) d.addEventListener("change", function(){
             if(d.value){ ui.mealDate = d.value; render(); }
           });
+          bindQaInput("food");
         },
         home: function(){
           var m = document.getElementById("memoInput");
@@ -3383,6 +3576,25 @@
           render(); return;
         }
         if(action === "fit-cal-all"){ ui.fitSel = null; render(); return; }
+        if(action === "qa-show"){
+          var qk = el.getAttribute("data-scope") + ":" + el.getAttribute("data-i");
+          ui.qaOpen[qk] = !ui.qaOpen[qk];
+          var qi = parseInt(el.getAttribute("data-i"), 10);
+          var qb = el.getAttribute("data-scope") === "fitness" ? FIT_QA : FOOD_QA;
+          if(ui.qaOpen[qk] && qb[qi]) ui.qaAns[el.getAttribute("data-scope")] = qb[qi].a;
+          render(); return;
+        }
+        if(action === "qa-ask"){
+          var qs = el.getAttribute("data-scope");
+          var qinp = document.getElementById("qa-" + qs + "-input");
+          askQa(qs, qinp ? qinp.value : ui.qaQ[qs]); return;
+        }
+        if(action === "news-toggle"){
+          ui.newsOpen = !ui.newsOpen; render(); return;
+        }
+        if(action === "news-open"){
+          openNewsItem(el.getAttribute("data-id")); return;
+        }
         if(action === "fold-toggle"){
           var fid = el.getAttribute("data-fold");
           ui.folds[fid] = !ui.folds[fid];
