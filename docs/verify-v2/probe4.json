@@ -1,0 +1,47 @@
+{
+ "db_at_load": {
+  "infos": 167,
+  "videos": 151,
+  "keys": [
+   "todos",
+   "memos",
+   "workouts",
+   "templates",
+   "meals",
+   "games",
+   "notes",
+   "infos",
+   "resources",
+   "settings"
+  ]
+ },
+ "after_clear_overlay": "overlay",
+ "db_after_clear": {
+  "infos": 167,
+  "videos": 151,
+  "keys": [
+   "todos",
+   "memos",
+   "workouts",
+   "templates",
+   "meals",
+   "games",
+   "notes",
+   "infos",
+   "resources",
+   "settings"
+  ]
+ },
+ "info_after_clear_has_innovation": true,
+ "info_after_clear_has_video": false,
+ "info_after_clear_restore_btn": 0,
+ "info_after_clear_text_head": "信息搜集平台\n竞赛、考研、保研信息，再加上「取景框看世界」的 151 条视频，都按分类折叠收好了：点分类标题展开，每组每页 10 条、翻页慢慢看；视频点开就能在线看，播不了也能一键去 B 站。\n＋ 添加信息\n每日更新\n最后更新：2026-12-03\n检查更新\n竞赛\n12 条\n▾\n中国国际大学生创新大赛（2026）\n竞赛 来源：助手搜集 · 全国大学生创业服务网 更新 2026-12-03\n全国规模最大、覆盖面最广的大学生创新创业赛事，设高教主赛道、青年红色筑梦之旅赛道、职教赛道、产业赛道；分校级初赛、省级复赛、全国总决赛三级赛制。主办方：教育部、中央统战部、中央网信办、国家发展改革委、工业和信息化部、人力资源社会保障部、农业农村部、中国科学院、中国工程院、国家知识产权局、共青团中央、江苏省人民政府联合主办。参赛对象：全国高校在校生及毕业 5 年内毕业生，不限年级、不限专业，大一可参加（以学籍报名）。一般举办时间：每年 7—9 月报名，11 月总决赛（2026 年：报名系统 8 月 10 日开放，9 月 25 日 12 时截止）。截止时间：以官网通知为准（2026 年为 9 月 25 日 12 时）。\n去看看\n未看\n已看\n已报名\n转为今日事项\n×\n“挑战杯”全国大学生课外学术科技作品竞赛\n竞赛 来源：助手搜集 · 挑战杯官网 更新 2026-12-03\n被誉为中国大学生科技创新创业的",
+ "after_reload_has_innovation": true,
+ "after_reload_has_video": false,
+ "after_reload_restore_btn": 0,
+ "db_after_reload": {
+  "infos": 167,
+  "videos": 151
+ },
+ "errors": []
+}

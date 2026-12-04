@@ -1,0 +1,134 @@
+{
+  "app": "worklife",
+  "version": 1,
+  "exportedAt": "2026-12-03T10:29:34.600Z",
+  "data": {
+    "todos": [
+      {
+        "id": "mx7ex4jjrgvx4",
+        "title": "测试待办上午",
+        "period": "上午",
+        "date": "2026-12-03",
+        "done": true,
+        "createdAt": 1796293750591
+      },
+      {
+        "id": "mx7ex54tyn9jh",
+        "title": "测试待办下午",
+        "period": "下午",
+        "date": "2026-12-03",
+        "done": false,
+        "createdAt": 1796293751357
+      },
+      {
+        "id": "mx7ex5ui42ebx",
+        "title": "测试待办晚上",
+        "period": "晚上",
+        "date": "2026-12-03",
+        "done": false,
+        "createdAt": 1796293752282
+      }
+    ],
+    "memos": [
+      {
+        "id": "mx7ex80a8r6ta",
+        "text": "测试备忘：下午去打印资料",
+        "createdAt": 1796293755082
+      }
+    ],
+    "workouts": [
+      {
+        "id": "mx7ex9p4eko7k",
+        "date": "2026-12-03",
+        "type": "跑步",
+        "duration": 30,
+        "note": "5 公里",
+        "createdAt": 1796293757272
+      }
+    ],
+    "meals": [
+      {
+        "id": "mx7exb8n86z9w",
+        "date": "2026-12-03",
+        "meal": "午餐",
+        "content": "食堂二楼牛肉面",
+        "eaten": false,
+        "createdAt": 1796293759271
+      }
+    ],
+    "games": [
+      {
+        "id": "mx7excogoingl",
+        "name": "王者荣耀",
+        "status": "在玩",
+        "totalMinutes": 45,
+        "sessions": [
+          {
+            "date": "2026-12-03",
+            "minutes": 45
+          }
+        ],
+        "createdAt": 1796293761136
+      }
+    ],
+    "notes": [
+      {
+        "id": "mx7exepk0xntu",
+        "title": "高数期末复习提纲",
+        "link": "https://example.com/gaoshu",
+        "category": "高等数学",
+        "tags": "期末, 重点",
+        "note": "第三章最重要",
+        "createdAt": 1796293763768
+      }
+    ],
+    "infos": [
+      {
+        "id": "mx7exguparodu",
+        "title": "全国大学生数学建模竞赛报名",
+        "category": "竞赛",
+        "deadline": "2026-12-20",
+        "source": "竞赛官网",
+        "link": "https://example.com/mcm",
+        "note": "需组队 3 人",
+        "status": "未看",
+        "createdAt": 1796293766545
+      },
+      {
+        "id": "mx7exhhwiaj78",
+        "title": "XX大学考研复试安排",
+        "category": "考研复试",
+        "deadline": "2026-12-25",
+        "source": "研招网",
+        "link": "https://example.com/fushi",
+        "note": "带身份证和成绩单",
+        "status": "未看",
+        "createdAt": 1796293767380
+      }
+    ],
+    "resources": [
+      {
+        "id": "mx7exjr4i6pkx",
+        "title": "考研英语真题 2010–2025",
+        "category": "考研",
+        "source": "研招网",
+        "link": "https://example.com/kaoyan",
+        "note": "含解析",
+        "createdAt": 1796293770304
+      },
+      {
+        "id": "mx7exkcwq16aq",
+        "title": "六级听力真题合集",
+        "category": "四六级",
+        "source": "学长分享",
+        "link": "https://example.com/cet6",
+        "note": "带音频",
+        "createdAt": 1796293771088
+      }
+    ],
+    "settings": {
+      "theme": "sky",
+      "hideGuide": false
+    }
+  }
+}

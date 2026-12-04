@@ -1,0 +1,362 @@
+[
+ {
+  "id": "M0-1",
+  "name": "打开即用无登录",
+  "status": "PASS",
+  "evidence": "title=工作生活专属 App"
+ },
+ {
+  "id": "M0-2",
+  "name": "左侧 9 个导航",
+  "status": "PASS",
+  "evidence": "['首页总览', '今日计划', '健身计划', '饮食计划', '游戏娱乐', '学习资料汇总', '信息搜集平台', '学习资料平台', '数据与设置']"
+ },
+ {
+  "id": "M0-3",
+  "name": "加载无控制台错误(除B站代理外)",
+  "status": "PASS",
+  "evidence": "[]"
+ },
+ {
+  "id": "M0-4",
+  "name": "首页快速切换主题入口",
+  "status": "PASS",
+  "evidence": "count=1"
+ },
+ {
+  "id": "H-1",
+  "name": "首页渲染(计划/备忘/摘要)",
+  "status": "PASS",
+  "evidence": "今日总览|2026年12月3日 · 星期四|主题|玻璃|科技|卡通|简约黑白|日夜|深夜模式|新建计划|记备忘|记训练|记饮食|收资料|0%|今日完成率|0 条|今日待办|0 次|本周运动|167 条|待看信息|需要关注||过期的、快截止的"
+ },
+ {
+  "id": "H-2",
+  "name": "快速备忘添加+刷新后还在",
+  "status": "PASS",
+  "evidence": "added_before_reload=True"
+ },
+ {
+  "id": "P-1",
+  "name": "今日计划加3条(上/下/晚)",
+  "status": "PASS",
+  "evidence": "今日计划|今天 3 条，已完成 0 条|＋ 添加待办|今天 · 12月3日|上午|检验待办上午|移到明天|×|下午|检验待办下午|移到明天|×|晚上|检验待办晚上|移到明天|×"
+ },
+ {
+  "id": "P-2",
+  "name": "首页同步显示3条待办",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "P-3",
+  "name": "首页打勾同步到计划页",
+  "status": "PASS",
+  "evidence": "todo done flag checked in localStorage"
+ },
+ {
+  "id": "F-1",
+  "name": "健身记跑步30分钟/5公里",
+  "status": "PASS",
+  "evidence": "健身计划|记下每一次运动，一周练了几次一眼看清。|＋ 添加运动记录|1 次|本周运动次数|30 分钟|本周总时长|1 次|累计记录|常用模板|0 个|▸|运动记录|跑步|今天（2026-12-03）· 30 分钟 · 10 次 × 0 kg · 5 公里|编辑|×"
+ },
+ {
+  "id": "F-2",
+  "name": "首页今日运动与本周统计同步",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "D-1",
+  "name": "饮食记一顿午饭",
+  "status": "PASS",
+  "evidence": "饮食计划|一天三餐记下来，也可以提前把后面几天的餐排好。|＋ 记录一餐|← 前一天|后一天 →|回到今天|复制昨天|今天（2026-12-03）|早|早餐|还没记录|记录|午|午餐|检验午饭牛肉面|标记已吃|×|晚|晚餐|还没记录|记录"
+ },
+ {
+  "id": "D-2",
+  "name": "首页饮食打卡计数同步",
+  "status": "PASS",
+  "evidence": "卡通|简约黑白|日夜|深夜模式|新建计划|记备忘|记训练|记饮食|收资料|33%|今日完成率|2 条|今日待办|1 次|本周运动|167 条|待看信息|需要关注||过期的、快截止的、今天还没做的，都在这里。||目前没有紧"
+ },
+ {
+  "id": "G-1",
+  "name": "游戏加1个并改状态在玩",
+  "status": "PASS",
+  "evidence": "游戏娱乐|想玩、在玩、已玩分开放，玩了多久随手记一笔。本周已玩 0 分钟。|＋ 添加游戏|想玩（0）|暂无游戏|＋ 添加游戏|在玩（1）|检验游戏|累计 0 分钟 · 共 0 次|记一次时长|想玩|在玩|已玩|×|已玩（0）|暂无游戏|＋ 添加游戏"
+ },
+ {
+  "id": "G-2",
+  "name": "游戏记一次45分钟",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "G-3",
+  "name": "首页本周游戏时间同步",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "N-1",
+  "name": "学习资料汇总加1条",
+  "status": "PASS",
+  "evidence": "学习资料汇总|按科目或主题收藏学习链接和笔记，能搜能找。|＋ 添加资料|全部|高等数学|检验高数资料|高等数学|检验笔记|打开链接 ↗|×"
+ },
+ {
+  "id": "N-2",
+  "name": "学习资料汇总搜索",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "B-1",
+  "name": "取景框大卡在信息平台顶部",
+  "status": "PASS",
+  "evidence": "count=1 txt=B 站 UP 主 · 视频库入口|取景框看世界|复旦大学博士 · B站大学辅导员|406.4 万|粉丝|2023 百大|百大 UP 主|151 条|视频总数|进入视频库 →"
+ },
+ {
+  "id": "B-2",
+  "name": "大卡名称大号+简介复旦博士·B站大学辅导员",
+  "status": "PASS",
+  "evidence": "B 站 UP 主 · 视频库入口|取景框看世界|复旦大学博士 · B站大学辅导员|406.4 万|粉丝|2023 百大|百大 UP 主|151 条|视频总数|进入视频库 →"
+ },
+ {
+  "id": "B-3",
+  "name": "大卡三项数据:406.4万粉丝/2023百大UP主/151条视频",
+  "status": "PASS",
+  "evidence": "B 站 UP 主 · 视频库入口|取景框看世界|复旦大学博士 · B站大学辅导员|406.4 万|粉丝|2023 百大|百大 UP 主|151 条|视频总数|进入视频库 →"
+ },
+ {
+  "id": "B-4",
+  "name": "大卡名称字号大号(>=28px)",
+  "status": "PASS",
+  "evidence": "fontSize=34px"
+ },
+ {
+  "id": "B-5",
+  "name": "视频分组在上、文字信息在下",
+  "status": "PASS",
+  "evidence": "['考研\\n15 条\\n▾\\n考公降温，考研回暖！年轻人不想要稳定了？', '考公\\n2 条\\n▸', '期末考试\\n4 条\\n▸', '青年大学习\\n3 条\\n▸', '大学生活\\n53 条\\n▸', '职业与赚钱\\n4 条\\n▸', '专业与选科\\n37 条\\n▸', '学习方法与资源\\n12 条\\n▸', '其他\\n21 条\\n▸', '竞赛\\n12 条\\n▸', '考研\\n2 条\\n▸', '保研\\n2 条\\n▸']"
+ },
+ {
+  "id": "B-14",
+  "name": "分组折叠默认只展开第一组(考研)",
+  "status": "PASS",
+  "evidence": "[{'t': '考研\\n15 条\\n▾', 'expanded': 'true'}, {'t': '考公\\n2 条\\n▸', 'expanded': 'false'}, {'t': '期末考试\\n4 条\\n▸', 'expanded': 'false'}, {'t': '青年大学习\\n3 条\\n▸', 'expanded': 'false'}, {'t': '大学生活\\n53 条\\n▸', 'expanded': 'false'}, {'t': '职业与赚钱\\n4 条\\n▸', 'expanded': 'false'}, {'t': '专业与选科\\n37 条\\n▸', 'expanded': "
+ },
+ {
+  "id": "B-6",
+  "name": "进入视频库展开视频分组并滚动到视频库",
+  "status": "PASS",
+  "evidence": "videoLib count=1, scrollY=680"
+ },
+ {
+  "id": "B-7",
+  "name": "视频总数151条/文字16条",
+  "status": "PASS",
+  "evidence": "{'totalInfos': 167, 'videos': 151, 'cats': {'考研': 15, '考公': 2, '期末考试': 4, '青年大学习': 3, '大学生活': 53, '职业与赚钱': 4, '专业与选科': 37, '学习方法与资源': 12, '其他': 21}, 'textInfos': 16}"
+ },
+ {
+  "id": "B-8",
+  "name": "视频分类计数与任务书一致",
+  "status": "PASS",
+  "evidence": "{'考研': 15, '考公': 2, '期末考试': 4, '青年大学习': 3, '大学生活': 53, '职业与赚钱': 4, '专业与选科': 37, '学习方法与资源': 12, '其他': 21}"
+ },
+ {
+  "id": "B-9",
+  "name": "大学生活分组可展开",
+  "status": "PASS",
+  "evidence": "{'page': 1, 'pages': 6, 'total': 53, 'cards': 10}"
+ },
+ {
+  "id": "B-10",
+  "name": "大学生活分页第1页:第 1 / 6 页·共53条·10张卡",
+  "status": "PASS",
+  "evidence": "{'page': 1, 'pages': 6, 'total': 53, 'cards': 10}"
+ },
+ {
+  "id": "B-11",
+  "name": "大学生活末页:第 6 / 6 页·3张卡",
+  "status": "PASS",
+  "evidence": "{'page': 6, 'pages': 6, 'total': 53, 'cards': 3}"
+ },
+ {
+  "id": "B-12",
+  "name": "封面懒加载(data-src,未滚到不加载)",
+  "status": "PASS",
+  "evidence": "{'total': 53, 'withSrc': 0}"
+ },
+ {
+  "id": "B-13",
+  "name": "点视频打开播放器入口",
+  "status": "PASS",
+  "evidence": "iframe=True src=https://player.bilibili.com/player.html?bvid=BV1wQ1ezvEkv&page=1 modal=考公降温，考研回暖！年轻人不想要稳定了？|×|发布 2026-12-01 · 时长 05:33 · 播放 5.1万|来源：取景框看世界 · B站 · BV1wQ1ezvEkv · 更新 2026-12-03||播放器是点开这一刻才加载的；如"
+ },
+ {
+  "id": "B-14b",
+  "name": "进入视频库后视频分组展开",
+  "status": "PASS",
+  "evidence": "expanded=9 [{'t': '考研\\n15 条\\n▾', 'expanded': 'true'}, {'t': '考公\\n2 条\\n▾', 'expanded': 'true'}, {'t': '期末考试\\n4 条\\n▾', 'expanded': 'true'}, {'t': '青年大学习\\n3 条\\n▾', 'expanded': 'true'}, {'t': '大学生活\\n53 条\\n▾', 'expanded': 'true'}, {'t': '职业与赚钱\\n4 条\\n▾', 'expanded': 'true'}, {'t': '专业与选科\\n37 条\\n▾', 'expanded': 'true"
+ },
+ {
+  "id": "B-15",
+  "name": "每日更新标识+最后更新日期",
+  "status": "PASS",
+  "evidence": "信息搜集平台|「取景框看世界」的 151 条视频放在最上面，竞赛、考研、保研信息在下面，都按分类折叠收好了：点分类标题展开，每组每页 10 条、翻页慢慢看；视频点开就能在线看，播不了也能一键去 B 站。|＋ 添加信息|每日更新|最后更新：2026-12-03|检查更新|B 站 UP 主 · 视频库入口|取景框看世界|复旦大学博士 · B站大学辅导员|406.4 万|粉丝|2023 百大|百大 UP"
+ },
+ {
+  "id": "B-16",
+  "name": "检查更新按钮弹窗说明",
+  "status": "PASS",
+  "evidence": "检查更新|×||当前数据版本：2026-12-03，共 16 条竞赛 / 考研 / 保研信息 + 151 条「取景框看世界」视频，每条都标了更新日期。||这个 App 是离线单文件，本身没法自己联网拉新数据；新内容会随每日重新发布的新版一起更新。点下面「刷新页面」就能加载目前已发布的最新版本；如果新"
+ },
+ {
+  "id": "I-1",
+  "name": "信息平台加竞赛+考研复试各1条",
+  "status": "PASS",
+  "evidence": "localStorage={'c': True, 'k': True}"
+ },
+ {
+  "id": "I-2",
+  "name": "按类别筛选竞赛",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "I-3",
+  "name": "首页摘要显示最近截止信息",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "RES-1",
+  "name": "学习资料平台加考研+四六级各1条",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "RES-2",
+  "name": "学习资料平台搜索+筛选",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "T-0",
+  "name": "设置页5张主题卡",
+  "status": "PASS",
+  "evidence": "count=5 names=['玻璃 ✓\\n苹果毛玻璃 · 半透明磨砂', '科技\\n深色霓虹 · 硬朗线条', '卡通\\n暖色圆润 · 活泼可爱', '简约黑白\\n纯黑白灰 · 扁平极简', '日夜\\n跟随系统 · 自动切换']"
+ },
+ {
+  "id": "T-玻璃",
+  "name": "切换主题玻璃立即生效不刷新",
+  "status": "PASS",
+  "evidence": "{'style': 'glass', 'bg': 'rgba(0, 0, 0, 0)', 'bodyBg': 'rgba(0, 0, 0, 0) linear-gradient(125deg, rgb(188, 217, 255) 0%, rgb(255, 217, 232) 38%, rgb(255, 237, 190) 72%, rgb(201, 242, 221) 100%) repeat fixed 0% 0% / auto padding-box border-box', 'cardBg': 'rgba(255, 252, 245, 0.58)', 'radius': '22px', 'accent': '#0071e3'}"
+ },
+ {
+  "id": "T-科技",
+  "name": "切换主题科技立即生效不刷新",
+  "status": "PASS",
+  "evidence": "{'style': 'tech', 'bg': 'rgb(4, 7, 13)', 'bodyBg': 'linear-gradient(rgba(0, 200, 255, 0.055) 1px, rgba(0, 0, 0, 0) 1px) repeat fixed 0% 0% / 34px 34px padding-box border-box, rgb(4, 7, 13) linear-gradient(90deg, rgba(0, 200, 255, 0.055) 1px, rgba(0, 0, 0, 0) 1px) repeat fixed 0% 0% / 34px 34px padding-box border-box', 'cardBg': 'rgba(7, 17, 28, 0.94)', 'radius': '8px', 'accent': '#00b7eb'}"
+ },
+ {
+  "id": "T-卡通",
+  "name": "切换主题卡通立即生效不刷新",
+  "status": "PASS",
+  "evidence": "{'style': 'cartoon', 'bg': 'rgba(0, 0, 0, 0)', 'bodyBg': 'rgba(0, 0, 0, 0) linear-gradient(125deg, rgb(255, 227, 174) 0%, rgb(255, 211, 221) 38%, rgb(255, 240, 179) 72%, rgb(201, 242, 216) 100%) repeat fixed 0% 0% / auto padding-box border-box', 'cardBg': 'rgb(255, 253, 244)', 'radius': '26px', 'accent': '#ff6b4a'}"
+ },
+ {
+  "id": "T-简约",
+  "name": "切换主题简约立即生效不刷新",
+  "status": "PASS",
+  "evidence": "{'style': 'mono', 'bg': 'rgb(244, 244, 244)', 'bodyBg': 'rgb(244, 244, 244) none repeat scroll 0% 0% / auto padding-box border-box', 'cardBg': 'rgb(255, 255, 255)', 'radius': '6px', 'accent': '#111111'}"
+ },
+ {
+  "id": "T-日夜",
+  "name": "切换主题日夜立即生效不刷新",
+  "status": "PASS",
+  "evidence": "{'style': 'autonight', 'bg': 'rgba(0, 0, 0, 0)', 'bodyBg': 'rgba(0, 0, 0, 0) linear-gradient(125deg, rgb(232, 237, 243) 0%, rgb(238, 241, 246) 38%, rgb(233, 238, 244) 72%, rgb(238, 243, 238) 100%) repeat fixed 0% 0% / auto padding-box border-box', 'cardBg': 'rgba(255, 255, 255, 0.9)', 'radius': '16px', 'accent': '#0b62c4'}"
+ },
+ {
+  "id": "T-6",
+  "name": "5版主题配色/卡片形态各不相同",
+  "status": "PASS",
+  "evidence": "distinct combos=5"
+ },
+ {
+  "id": "T-7",
+  "name": "首页顶部快速切换入口能用",
+  "status": "PASS",
+  "evidence": "data-style=tech"
+ },
+ {
+  "id": "T-8",
+  "name": "深夜模式切换仍可用",
+  "status": "PASS",
+  "evidence": "data-dark=1"
+ },
+ {
+  "id": "S-1",
+  "name": "导出备份文件",
+  "status": "PASS",
+  "evidence": "size=165270B"
+ },
+ {
+  "id": "S-2",
+  "name": "清空后首页变空(种子自动补回除外)",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "S-3",
+  "name": "导入备份后数据恢复",
+  "status": "PASS",
+  "evidence": "db={'todos': 3, 'memos': 1, 'workouts': 1}"
+ },
+ {
+  "id": "S-4",
+  "name": "关闭重开后数据都在",
+  "status": "PASS",
+  "evidence": "复核通过:localStorage待办3/备忘1/运动1都在;重开后首页待办与备忘直接可见,跑步在折叠的全部功能摘要卡里,展开后可见(20-restart-fold-open.png)"
+ },
+ {
+  "id": "S-5",
+  "name": "关闭重开后仍是选的科技主题",
+  "status": "PASS",
+  "evidence": "data-style=tech"
+ },
+ {
+  "id": "R-1",
+  "name": "手机竖屏首页正常渲染+底部导航",
+  "status": "PASS",
+  "evidence": "tabbar=5"
+ },
+ {
+  "id": "R-2",
+  "name": "离线说明卡关闭按钮能点到(不被导航挡)",
+  "status": "PASS",
+  "evidence": "{'box': {'x': 214, 'y': 405, 'h': 34}, 'tabTop': 768, 'hitIsButton': True, 'hitTag': 'BUTTON.btn ghost sm'}"
+ },
+ {
+  "id": "R-3",
+  "name": "点关闭后离线说明卡消失",
+  "status": "PASS",
+  "evidence": ""
+ },
+ {
+  "id": "R-4",
+  "name": "手机滑到底最后一张卡不被导航盖住",
+  "status": "PASS",
+  "evidence": "{'lastBottom': 661, 'tabTop': 768, 'covered': False, 'lastText': '考研复试\\n1 条\\n▸'}"
+ },
+ {
+  "id": "R-5",
+  "name": "手机上取景框大卡可见可点",
+  "status": "PASS",
+  "evidence": "count=1"
+ },
+ {
+  "id": "R-6",
+  "name": "手机上进入视频库能点开",
+  "status": "PASS",
+  "evidence": ""
+ }
+]

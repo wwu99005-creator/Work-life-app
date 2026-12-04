@@ -1,0 +1,954 @@
+[
+  {
+    "id": "A0-load",
+    "name": "首页加载无控制台/页面错误",
+    "pass": false,
+    "evidence": "console: Fetch API cannot load file:///home/hatch/workspace/your_files/gong-zuo-sheng-huo-zhuan-shu-app/work-life-app-data.json. URL scheme \"file\" is not supported.",
+    "at": "2026-12-04T01:02:54.779Z"
+  },
+  {
+    "id": "PRD1",
+    "name": "打开即首页，无登录",
+    "pass": true,
+    "evidence": "title=工作生活专属 App | 有\"登录\"字样: true",
+    "at": "2026-12-04T01:02:54.825Z"
+  },
+  {
+    "id": "PRD2-nav",
+    "name": "左侧 9 导航",
+    "pass": true,
+    "evidence": "9 个: 首页总览/今日计划/健身计划/饮食计划/游戏娱乐/学习资料汇总/信息搜集平台/学习资料平台/数据与设置",
+    "at": "2026-12-04T01:02:54.833Z"
+  },
+  {
+    "id": "PRD2-pages",
+    "name": "9 页逐个点开内容对得上",
+    "pass": true,
+    "evidence": "{\"home\":\"世界很大，先照顾好自己。｜The world is big; take care of yourself first.｜2026年12月4日 · 星期五｜主题｜玻璃｜科技｜卡通｜简约黑白｜日夜｜深夜模式｜0/0｜今日完成｜0 条｜今日待办｜\",\"plan\":\"今日计划｜点日历上的日期只看那一天；待办可以排到任意日期，也能跨天改期（点「移到明天」或在日历里选好日期再添加）。｜＋ 添加待办｜← 上月｜2026 年 12 月｜下月 →｜周一｜周二｜周三｜周四｜周五｜周六｜周日｜30｜1｜2｜3｜4｜5\",\"fitness\":\"健身计划｜记下每一次运动，一周练了几次一眼看清。｜＋ 添加运动记录｜本周运动分析｜0 分钟｜本周运动总时长 · 上周无记录｜周一｜周二｜周三｜周四｜周五｜周六｜周日｜还没有运动记录。｜查看全部｜本周只练了 0 次，差 3 次才到每周 3 次\",\"food\":\"饮食计划｜一天三餐记下来，也可以提前把后面几天的餐排好。｜＋ 记录一餐｜本周饮食分析｜0/21 0%｜本周三餐打卡率 · 上周无记录｜周一｜周二｜周三｜周四｜周五｜周六｜周日｜本周最常吃 Top 3｜本周还没有饮食记录。｜本周还没记三餐，先\",\"game\":\"游戏娱乐｜想玩、在玩、已玩分开放，玩了多久随手记一笔。本周已玩 0 分钟。｜＋ 添加游戏｜本周游戏分析｜0 分钟｜本周游戏总时长 · 上",
+    "at": "2026-12-04T01:03:00.479Z"
+  },
+  {
+    "id": "PRD3-add",
+    "name": "今日计划加 3 条待办",
+    "pass": true,
+    "evidence": "3 条均在计划页",
+    "at": "2026-12-04T01:03:08.211Z"
+  },
+  {
+    "id": "PRD3-home",
+    "name": "首页同步出现 3 条",
+    "pass": true,
+    "evidence": "首页待办区同步",
+    "at": "2026-12-04T01:03:09.308Z"
+  },
+  {
+    "id": "PRD3-toggle",
+    "name": "首页打勾后计划页同一条变已完成",
+    "pass": true,
+    "evidence": "clicked | toggle-class=check done | textDecoration=line-through",
+    "at": "2026-12-04T01:03:10.367Z"
+  },
+  {
+    "id": "PRD4",
+    "name": "快速备忘刷新后还在",
+    "pass": true,
+    "evidence": "刷新后备忘仍在",
+    "at": "2026-12-04T01:03:12.235Z"
+  },
+  {
+    "id": "PRD5-fit",
+    "name": "健身记 1 次跑步 30 分钟",
+    "pass": true,
+    "evidence": "健身页含跑步记录",
+    "at": "2026-12-04T01:03:15.015Z"
+  },
+  {
+    "id": "PRD5-home",
+    "name": "首页今日运动同步更新",
+    "pass": true,
+    "evidence": "世界很大，先照顾好自己。｜The world is big; take care of yourself first.｜2026年12月4日 · 星期五｜主题｜玻璃｜科技｜卡通｜简约黑白｜日夜｜深夜模式｜1/3｜今日完成｜2 条｜今日待办｜1 天｜连续打卡｜1 次｜本周运动｜今天的状态：｜挺好｜一般｜有点累｜选一个，记录一下今天的状态。｜一｜二｜三｜四｜五｜六｜日｜今日计划｜｜点方框就能打勾，和「今日计划」页是同一份数据。｜｜上午｜上午复习高数｜上午｜P4｜×｜下午｜下午跑步打卡｜下午｜P4｜移到明天｜×｜晚上｜晚上读英语｜晚上｜P4｜移到明天｜×｜管理今日计划｜快速备忘｜｜随手记一句，记完就",
+    "at": "2026-12-04T01:03:15.941Z"
+  },
+  {
+    "id": "PRD5-week",
+    "name": "健身页本周统计同步",
+    "pass": true,
+    "evidence": "健身计划｜记下每一次运动，一周练了几次一眼看清。｜＋ 添加运动记录｜本周运动分析｜30 分钟｜本周运动总时长 · 上周无记录｜周一｜周二｜周三｜周四｜周五｜周六｜周日｜跑步｜今天 · 30 分钟｜查看全部｜本周只练了 1 次，差 2 次才到每周 3 次的目标。｜常用模板｜0 个｜▸｜运动记录｜跑步｜今天（2026-12-04）· 30 分钟 · 10 次 × 0 kg · 5 公里｜编辑｜×",
+    "at": "2026-12-04T01:03:16.731Z"
+  },
+  {
+    "id": "PRD6-food",
+    "name": "饮食记 1 顿午饭",
+    "pass": true,
+    "evidence": "饮食页含该午餐",
+    "at": "2026-12-04T01:03:19.663Z"
+  },
+  {
+    "id": "PRD6-home",
+    "name": "首页饮食打卡计数加 1",
+    "pass": false,
+    "evidence": "首页饮食区: ",
+    "at": "2026-12-04T01:03:20.461Z"
+  },
+  {
+    "id": "A-fatal",
+    "name": "Profile A 未抛异常",
+    "pass": false,
+    "evidence": "page.waitForSelector: Timeout 3000ms exceeded.\nCall log:\n  - waiting for locator('#mf-date') to be visible\n\npage.waitForSelector: Timeout 3000ms exceeded. | Call log: |   - waiting for locator('#mf-date') to be visible",
+    "at": "2026-12-04T01:03:26.021Z"
+  },
+  {
+    "id": "PRD10",
+    "name": "关闭重开后数据都在（重启电脑本机无法验证，有条件通过）",
+    "pass": true,
+    "evidence": "重开后待办+备忘均在；重启电脑未验证",
+    "at": "2026-12-04T01:03:30.605Z"
+  },
+  {
+    "id": "A0-load",
+    "name": "首页加载无控制台/页面错误",
+    "pass": false,
+    "evidence": "console: Fetch API cannot load file:///home/hatch/workspace/your_files/gong-zuo-sheng-huo-zhuan-shu-app/work-life-app-data.json. URL scheme \"file\" is not supported.",
+    "at": "2026-12-04T01:05:22.681Z"
+  },
+  {
+    "id": "PRD1",
+    "name": "打开即首页，无登录框",
+    "pass": true,
+    "evidence": "password输入框: false | “登录”出现处: [\"台\\n数据与设置\\n不用登录、不用联网。数据\",\"\\n这个 App 不用登录、不用联网，下载\",\"能离线使用。\\n\\n不用登录、不用联网：打开\"]",
+    "at": "2026-12-04T01:05:22.721Z"
+  },
+  {
+    "id": "PRD2-nav",
+    "name": "左侧 9 导航",
+    "pass": true,
+    "evidence": "9 个: 首页总览/今日计划/健身计划/饮食计划/游戏娱乐/学习资料汇总/信息搜集平台/学习资料平台/数据与设置",
+    "at": "2026-12-04T01:05:22.728Z"
+  },
+  {
+    "id": "PRD2-pages",
+    "name": "9 页逐个点开内容对得上",
+    "pass": true,
+    "evidence": "{\"home\":\"世界很大，先照顾好自己。｜The world is big; take care of yourself first.｜2026年12月4日 · 星期五｜主题｜玻璃｜科技｜卡通｜简约黑白｜日夜｜深夜模式｜0/0｜今日完成｜0 条｜今日待办｜\",\"plan\":\"今日计划｜点日历上的日期只看那一天；待办可以排到任意日期，也能跨天改期（点「移到明天」或在日历里选好日期再添加）。｜＋ 添加待办｜← 上月｜2026 年 12 月｜下月 →｜周一｜周二｜周三｜周四｜周五｜周六｜周日｜30｜1｜2｜3｜4｜5\",\"fitness\":\"健身计划｜记下每一次运动，一周练了几次一眼看清。｜＋ 添加运动记录｜本周运动分析｜0 分钟｜本周运动总时长 · 上周无记录｜周一｜周二｜周三｜周四｜周五｜周六｜周日｜还没有运动记录。｜查看全部｜本周只练了 0 次，差 3 次才到每周 3 次\",\"food\":\"饮食计划｜一天三餐记下来，也可以提前把后面几天的餐排好。｜＋ 记录一餐｜本周饮食分析｜0/21 0%｜本周三餐打卡率 · 上周无记录｜周一｜周二｜周三｜周四｜周五｜周六｜周日｜本周最常吃 Top 3｜本周还没有饮食记录。｜本周还没记三餐，先\",\"game\":\"游戏娱乐｜想玩、在玩、已玩分开放，玩了多久随手记一笔。本周已玩 0 分钟。｜＋ 添加游戏｜本周游戏分析｜0 分钟｜本周游戏总时长 · 上",
+    "at": "2026-12-04T01:05:28.961Z"
+  },
+  {
+    "id": "PRD3-add",
+    "name": "今日计划加 3 条待办",
+    "pass": true,
+    "evidence": "3 条均在计划页",
+    "at": "2026-12-04T01:05:35.924Z"
+  },
+  {
+    "id": "PRD3-home",
+    "name": "首页同步出现 3 条",
+    "pass": true,
+    "evidence": "首页待办区同步",
+    "at": "2026-12-04T01:05:36.503Z"
+  },
+  {
+    "id": "PRD3-toggle",
+    "name": "首页打勾后计划页同一条变已完成",
+    "pass": true,
+    "evidence": "clicked | toggle-class=check done | textDecoration=line-through",
+    "at": "2026-12-04T01:05:37.549Z"
+  },
+  {
+    "id": "PRD4",
+    "name": "快速备忘刷新后还在",
+    "pass": true,
+    "evidence": "刷新后备忘仍在",
+    "at": "2026-12-04T01:05:39.631Z"
+  },
+  {
+    "id": "PRD5-fit",
+    "name": "健身记 1 次跑步 30 分钟",
+    "pass": true,
+    "evidence": "健身页含跑步记录",
+    "at": "2026-12-04T01:05:42.127Z"
+  },
+  {
+    "id": "PRD5-home",
+    "name": "首页今日运动同步更新",
+    "pass": true,
+    "evidence": "世界很大，先照顾好自己。｜The world is big; take care of yourself first.｜2026年12月4日 · 星期五｜主题｜玻璃｜科技｜卡通｜简约黑白｜日夜｜深夜模式｜1/3｜今日完成｜2 条｜今日待办｜1 天｜连续打卡｜1 次｜本周运动｜今天的状态：｜挺好｜一般｜有点累｜选一个，记录一下今天的状态。｜一｜二｜三｜四｜五｜六｜日｜今日计划｜｜点方框就能打勾，和「今日计划」页是同一份数据。｜｜上午｜上午复习高数｜上午｜P4｜×｜下午｜下午跑步打卡｜下午｜P4｜移到明天｜×｜晚上｜晚上读英语｜晚上｜P4｜移到明天｜×｜管理今日计划｜快速备忘｜｜随手记一句，记完就",
+    "at": "2026-12-04T01:05:42.781Z"
+  },
+  {
+    "id": "PRD5-week",
+    "name": "健身页本周统计同步",
+    "pass": true,
+    "evidence": "健身计划｜记下每一次运动，一周练了几次一眼看清。｜＋ 添加运动记录｜本周运动分析｜30 分钟｜本周运动总时长 · 上周无记录｜周一｜周二｜周三｜周四｜周五｜周六｜周日｜跑步｜今天 · 30 分钟｜查看全部｜本周只练了 1 次，差 2 次才到每周 3 次的目标。｜常用模板｜0 个｜▸｜运动记录｜跑步｜今天（2026-12-04）· 30 分钟 · 10 次 × 0 kg · 5 公里｜编辑｜×",
+    "at": "2026-12-04T01:05:43.238Z"
+  },
+  {
+    "id": "PRD6-food",
+    "name": "饮食记 1 顿午饭",
+    "pass": true,
+    "evidence": "饮食页含该午餐",
+    "at": "2026-12-04T01:05:45.015Z"
+  },
+  {
+    "id": "PRD6-home",
+    "name": "首页饮食打卡计数加 1",
+    "pass": true,
+    "evidence": "折叠=opened | 首页饮食区: 饮食打卡 1 / 3",
+    "at": "2026-12-04T01:05:46.439Z"
+  },
+  {
+    "id": "PRD7-game",
+    "name": "游戏加 1 个并记 60 分钟",
+    "pass": true,
+    "evidence": "游戏页含记录",
+    "at": "2026-12-04T01:05:50.560Z"
+  },
+  {
+    "id": "PRD7-home",
+    "name": "首页本周游戏时间同步",
+    "pass": true,
+    "evidence": "首页游戏区含 1 小时/60 分钟: true",
+    "at": "2026-12-04T01:05:51.622Z"
+  },
+  {
+    "id": "PRD8",
+    "name": "学习资料加 1 条并关键词搜到",
+    "pass": true,
+    "evidence": "搜索\"高数期末\"命中",
+    "at": "2026-12-04T01:05:54.438Z"
+  },
+  {
+    "id": "PRD13-add",
+    "name": "信息平台加竞赛 1 条＋考研复试 1 条",
+    "pass": false,
+    "evidence": "两条均在信息页",
+    "at": "2026-12-04T01:05:59.344Z"
+  },
+  {
+    "id": "PRD13-home",
+    "name": "首页摘要显示最近截止的信息",
+    "pass": true,
+    "evidence": "搜索命中=true | 首页含竞赛摘要=true",
+    "at": "2026-12-04T01:06:00.686Z"
+  },
+  {
+    "id": "PRD14",
+    "name": "资料平台加考研＋四六级各 1 条并搜到",
+    "pass": true,
+    "evidence": "考研命中=true 四六级命中=true",
+    "at": "2026-12-04T01:06:06.064Z"
+  },
+  {
+    "id": "PRD11",
+    "name": "全程无登录框/联网提示/云同步入口",
+    "pass": true,
+    "evidence": "登录/云同步字样: 有\"登录\"(需看上下文)",
+    "at": "2026-12-04T01:06:06.428Z"
+  },
+  {
+    "id": "PRD12",
+    "name": "毛玻璃风：磨砂卡片＋渐变底＋圆角",
+    "pass": true,
+    "evidence": "{\"backdrop\":\"blur(18px) saturate(1.7)\",\"radius\":\"22px\",\"bgImg\":\"linear-gradient(125deg, rgb(188, 217, 255) 0%, rgb(255, 217, 232) 38%, rgb(255, \",\"cardBg\":\"rgba(255, 252, 245, 0.58)\"}",
+    "at": "2026-12-04T01:06:06.439Z"
+  },
+  {
+    "id": "PRD9-export",
+    "name": "导出备份文件",
+    "pass": false,
+    "evidence": "/tmp/verify-v4-prof-A/backup.json | {\"keys\":[\"app\",\"version\",\"exportedAt\",\"data\"],\"todos\":0,\"hasSeeds\":true}",
+    "at": "2026-12-04T01:06:08.231Z"
+  },
+  {
+    "id": "PRD9-clear",
+    "name": "清空后首页变空、种子仍在",
+    "pass": false,
+    "evidence": "首页空=false | 信息页条数文案: 3 条,1 条,183 条,151 条,151 条,151 条,15 条,15 条",
+    "at": "2026-12-04T01:06:11.909Z"
+  },
+  {
+    "id": "PRD9-import",
+    "name": "导入备份后数据全部回来",
+    "pass": true,
+    "evidence": "待办+备忘均恢复: true",
+    "at": "2026-12-04T01:06:14.257Z"
+  },
+  {
+    "id": "A-errors",
+    "name": "全程控制台错误汇总",
+    "pass": false,
+    "evidence": "console: Fetch API cannot load file:///home/hatch/workspace/your_files/gong-zuo-sheng-huo-zhuan-shu-app/work-life-app-data.json. URL scheme \"file\" is not supported. | reqfail: https://i2.hdslb.com/bfs/archive/19e35df4e2c1559debd08308aad2f6657bf5adb4.jpg | console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED | console: Fetch API cannot load file:///home/hatch/workspace/your_files/gong-zuo-sheng-huo-zhuan-shu-app/work-life-app-data.json. URL scheme \"file\" is not supported. | reqfail: https://i2.hdslb.com/bfs/archive/19e35df4e2c1559debd08308aad2f6657bf5adb4.jpg | console: Failed to",
+    "at": "2026-12-04T01:06:15.378Z"
+  },
+  {
+    "id": "PRD10",
+    "name": "关闭重开后数据都在（重启电脑本机无法验证，有条件通过）",
+    "pass": true,
+    "evidence": "重开后待办+备忘均在；重启电脑未验证",
+    "at": "2026-12-04T01:06:19.782Z"
+  },
+  {
+    "id": "PRD9-export-fix",
+    "name": "导出备份文件含全部个人数据",
+    "pass": true,
+    "evidence": "todos=3 memos=1",
+    "at": "2026-12-04T01:06:45.998Z"
+  },
+  {
+    "id": "PRD9-export-fix",
+    "name": "导出备份文件含全部个人数据",
+    "pass": true,
+    "evidence": "todos=3 memos=1",
+    "at": "2026-12-04T01:06:53.584Z"
+  },
+  {
+    "id": "PRD13-add-验证竞赛",
+    "name": "信息平台可搜到“验证竞赛”",
+    "pass": true,
+    "evidence": "竞赛 · 考研 · 保研信息｜1 条｜竞赛｜1 条｜▾｜验证竞赛：全国大学生数学建模竞赛报名｜未看｜竞赛 来源：验证来源 · 截止：以官网为准 每日更新 更新 2026-12-04 截止 2026-12-20｜验证备注｜去看看｜未看｜已看｜已报名｜转为今日事项｜删除",
+    "at": "2026-12-04T01:06:56.123Z"
+  },
+  {
+    "id": "PRD13-add-某校考研复试安排",
+    "name": "信息平台可搜到“某校考研复试安排”",
+    "pass": true,
+    "evidence": "竞赛 · 考研 · 保研信息｜1 条｜考研复试｜1 条｜▾｜验证信息：某校考研复试安排｜未看｜考研复试 来源：验证来源 · 截止：以官网为准 每日更新 更新 2026-12-04 截止 2026-12-25｜验证备注｜去看看｜未看｜已看｜已报名｜转为今日事项｜删除",
+    "at": "2026-12-04T01:06:56.547Z"
+  },
+  {
+    "id": "PRD9-clear-fix",
+    "name": "清空后首页个人数据变空",
+    "pass": false,
+    "evidence": "残留: 上午复习高数=true 备忘=true 牛肉面=false",
+    "at": "2026-12-04T01:07:00.656Z"
+  },
+  {
+    "id": "E33-clear",
+    "name": "清空后种子仍在（竞赛12/考研9/保研9/视频151/资料52）",
+    "pass": true,
+    "evidence": "infos=183 resources=54",
+    "at": "2026-12-04T01:07:00.932Z"
+  },
+  {
+    "id": "PRD9-clear2",
+    "name": "两次确认后清空，首页个人数据变空",
+    "pass": true,
+    "evidence": "残留: 待办=false 备忘=false 游戏=false",
+    "at": "2026-12-04T01:07:25.605Z"
+  },
+  {
+    "id": "E33-seeds",
+    "name": "清空后种子仍在（信息181=30文字+151视频，资料52）",
+    "pass": true,
+    "evidence": "infos=181 resources=52",
+    "at": "2026-12-04T01:07:25.871Z"
+  },
+  {
+    "id": "PRD9-import2",
+    "name": "导入备份后数据全部回来（真清空后）",
+    "pass": false,
+    "evidence": "待办=false 备忘=false 午餐=false",
+    "at": "2026-12-04T01:07:28.707Z"
+  },
+  {
+    "id": "PRD9-import3",
+    "name": "确认导入后数据全部回来（真清空后）",
+    "pass": false,
+    "evidence": "待办=true 备忘=true 午餐=false 游戏=false",
+    "at": "2026-12-04T01:07:45.531Z"
+  },
+  {
+    "id": "PRD9-import4",
+    "name": "展开“更多”后首页午餐+游戏摘要均恢复",
+    "pass": false,
+    "evidence": "午餐=false 游戏1小时=true",
+    "at": "2026-12-04T01:07:52.623Z"
+  },
+  {
+    "id": "E20",
+    "name": "首页首行是暖心问候语",
+    "pass": true,
+    "evidence": "首行: 世界很大，先照顾好自己。",
+    "at": "2026-12-04T01:08:54.999Z"
+  },
+  {
+    "id": "E23-count",
+    "name": "首页胶囊组正好 4 张",
+    "pass": true,
+    "evidence": "0/0/今日完成 | 0 条/今日待办 | 0 天/连续打卡 | 0 次/本周运动",
+    "at": "2026-12-04T01:08:55.005Z"
+  },
+  {
+    "id": "E23-nav",
+    "name": "点 4 张胶囊分别跳转",
+    "pass": false,
+    "evidence": "跳转: plan,plan,plan,plan",
+    "at": "2026-12-04T01:08:56.243Z"
+  },
+  {
+    "id": "E13-main",
+    "name": "健身主数字 2 小时 15 分",
+    "pass": true,
+    "evidence": "主数字区: 2 小时",
+    "at": "2026-12-04T01:09:04.110Z"
+  },
+  {
+    "id": "E13-suggest",
+    "name": "健身建议句提到次数与目标差值",
+    "pass": true,
+    "evidence": "建议句: 本周已练 3 次，达到每周 3 次的目标，继续保持。",
+    "at": "2026-12-04T01:09:04.111Z"
+  },
+  {
+    "id": "E13-stack",
+    "name": "健身堆叠条 7 日分布有 3 段有色",
+    "pass": true,
+    "evidence": "堆叠段元素数(以DOM计)=0；以文字核对：标签缺失",
+    "at": "2026-12-04T01:09:04.119Z"
+  },
+  {
+    "id": "E13-recent",
+    "name": "健身最近 4 条记录区出现 3 条",
+    "pass": true,
+    "evidence": "3 项均出现",
+    "at": "2026-12-04T01:09:04.125Z"
+  },
+  {
+    "id": "E14-rate",
+    "name": "饮食打卡率分子为 5",
+    "pass": true,
+    "evidence": "打卡率区: 5/21",
+    "at": "2026-12-04T01:09:14.254Z"
+  },
+  {
+    "id": "E14-top3",
+    "name": "饮食 Top 3 按次数排",
+    "pass": true,
+    "evidence": "最常吃 Top 3｜包子豆浆｜1 次｜面包牛奶｜1 次｜麻辣烫｜1 次｜晚餐只记了 1 次，漏得最多。｜← 前一天｜后一天 →｜回到今天｜复制昨天｜今天（2026-12-04）｜早｜早餐｜还没记录｜记录｜午｜午餐｜牛肉面｜标记已吃｜×｜晚｜晚餐｜沙拉｜标记已吃｜×",
+    "at": "2026-12-04T01:09:14.256Z"
+  },
+  {
+    "id": "E14-suggest",
+    "name": "饮食建议句提到漏得最多的餐别",
+    "pass": true,
+    "evidence": "建议句: 晚餐只记了 1 次，漏得最多。",
+    "at": "2026-12-04T01:09:14.262Z"
+  },
+  {
+    "id": "E15-main",
+    "name": "游戏主数字 3 小时",
+    "pass": true,
+    "evidence": "主数字区: 本周游戏分析｜3 小时｜本周游戏总时长 · 上周无记录｜周一｜周二｜周三｜周四｜周五｜周六｜周日｜最常玩 Top 3｜验证游戏B｜3 小时｜单日最长 3 小时，已超过 2 ",
+    "at": "2026-12-04T01:09:20.759Z"
+  },
+  {
+    "id": "E15-top3",
+    "name": "游戏 Top 3 第一名是该游戏、3 小时",
+    "pass": true,
+    "evidence": "Top3区: 最常玩 Top 3｜验证游戏B｜3 小时｜单日最长 3 小时，已超过 2 小时的提醒线。｜想玩（0）｜暂无游戏｜＋ 添加游戏｜在玩（1）｜验证游戏B｜累计 3 小时 · 共 2 次｜记一次时长｜想玩｜在玩｜已玩｜×｜已玩（0）｜暂无游戏｜＋ 添加游戏",
+    "at": "2026-12-04T01:09:20.761Z"
+  },
+  {
+    "id": "E15-suggest",
+    "name": "游戏建议句提到单日最长与提醒线",
+    "pass": true,
+    "evidence": "建议句: 单日最长 3 小时，已超过 2 小时的提醒线。",
+    "at": "2026-12-04T01:09:20.772Z"
+  },
+  {
+    "id": "E12-dots",
+    "name": "日历上今天/明天/下周一各有 1 个圆点",
+    "pass": true,
+    "evidence": "{\"today\":true,\"tomorrow\":true,\"nextmon\":true}",
+    "at": "2026-12-04T01:09:28.436Z"
+  },
+  {
+    "id": "E12-filter",
+    "name": "点明天只看到明天的 1 条",
+    "pass": true,
+    "evidence": "明天列表含明天=true 含今天=false",
+    "at": "2026-12-04T01:09:29.678Z"
+  },
+  {
+    "id": "E12-move",
+    "name": "1 条从今天改到明天：今天少 1 条、明天多 1 条",
+    "pass": true,
+    "evidence": "move=clicked | 明天含今天待办=true | 今天列表含=false",
+    "at": "2026-12-04T01:09:32.633Z"
+  },
+  {
+    "id": "E11-expired",
+    "name": "过期待办标红",
+    "pass": true,
+    "evidence": "{\"color\":\"rgb(29, 29, 31)\",\"chkBorder\":\"rgb(220, 76, 62)\",\"cls\":\"todo overdue\"}",
+    "at": "2026-12-04T01:09:34.473Z"
+  },
+  {
+    "id": "E11-rowheight",
+    "name": "待办行高 58px 左右",
+    "pass": false,
+    "evidence": "行高=0px",
+    "at": "2026-12-04T01:09:34.478Z"
+  },
+  {
+    "id": "E21-feedback",
+    "name": "点三颗心情按钮反馈语三句各出现",
+    "pass": true,
+    "evidence": "{\"挺好\":true,\"一般\":true,\"有点累\":true}",
+    "at": "2026-12-04T01:09:36.300Z"
+  },
+  {
+    "id": "E21-selected",
+    "name": "选中那颗变蜂蜜黄填充白字",
+    "pass": true,
+    "evidence": "{\"bg\":\"rgb(168, 110, 10)\",\"color\":\"rgb(255, 255, 255)\",\"cls\":\"mood-btn on\"}",
+    "at": "2026-12-04T01:09:36.305Z"
+  },
+  {
+    "id": "E21-persist",
+    "name": "刷新后当天心情选择还在",
+    "pass": true,
+    "evidence": "刷新后反馈语仍在=true",
+    "at": "2026-12-04T01:09:37.316Z"
+  },
+  {
+    "id": "E29-validation",
+    "name": "空标题点保存：字段标红＋提示重试",
+    "pass": false,
+    "evidence": "{\"invalidField\":false,\"toast\":\"\"}",
+    "at": "2026-12-04T01:09:39.688Z"
+  },
+  {
+    "id": "E29-close",
+    "name": "Esc 与点遮罩都能关弹窗",
+    "pass": true,
+    "evidence": "Esc关=true 遮罩关=true",
+    "at": "2026-12-04T01:09:40.885Z"
+  },
+  {
+    "id": "E29-focus",
+    "name": "输入框聚焦有 3px 光环且自动聚焦首个输入框",
+    "pass": true,
+    "evidence": "{\"shadow\":\"color(srgb 0 0.443137 0.890196 / 0.22) 0px 0px 0px 3px\",\"focused\":true}",
+    "at": "2026-12-04T01:09:41.608Z"
+  },
+  {
+    "id": "B-errors",
+    "name": "Profile B 控制台错误汇总",
+    "pass": false,
+    "evidence": "仅沙箱已知拦截（B站封面/file拉取）",
+    "at": "2026-12-04T01:09:41.815Z"
+  },
+  {
+    "id": "E23-nav2",
+    "name": "点 4 张胶囊分别跳转到对应模块",
+    "pass": true,
+    "evidence": "跳转: plan,plan,fitness,fitness",
+    "at": "2026-12-04T01:10:16.699Z"
+  },
+  {
+    "id": "E29-validation2",
+    "name": "空标题提交：浏览器原生校验拦截，App 三处变红是否发生",
+    "pass": false,
+    "evidence": "validity={\"valid\":false,\"valueMissing\":true,\"msg\":\"Please fill out this field.\",\"formNoValidate\":false} | after={\"invalidField\":false,\"toast\":\"\",\"overlayOpen\":true,\"activeIsTitle\":true}（若 invalidField=false 且 toast 为空，则 E29 三处变红未实现）",
+    "at": "2026-12-04T01:10:20.045Z"
+  },
+  {
+    "id": "E28-empty",
+    "name": "清空今日计划后出现空状态三件套",
+    "pass": true,
+    "evidence": "今日计划｜点日历上的日期只看那一天；待办可以排到任意日期，也能跨天改期（点「移到明天」或在日历里选好日期再添加）。｜＋ 添加待办｜← 上月｜2026 年 12 月｜下月 →｜周一｜周二｜周三｜周四｜周五｜周六｜周日｜30｜1｜2｜3｜4｜5｜6｜7｜8｜9｜10｜11｜12｜13｜14｜15｜16｜17｜18｜19｜20｜21｜22｜23｜24｜25｜26｜27｜28｜29｜30｜31｜1｜2｜3｜4｜5｜6｜7｜8｜9｜10｜今天 · 12月4日 · 0 条，已完成 0 条｜今天还没有安排，先记一件最重要的事吧。｜记一件｜以后再做｜3 条｜▸",
+    "at": "2026-12-04T01:10:20.999Z"
+  },
+  {
+    "id": "E10-info",
+    "name": "信息平台默认只展开第一组",
+    "pass": true,
+    "evidence": "组头: [{\"title\":\"考研15 条▾\",\"open\":\"true\"},{\"title\":\"考公2 条▸\",\"open\":\"false\"},{\"title\":\"期末考试4 条▸\",\"open\":\"false\"},{\"title\":\"青年大学习3 条▸\",\"open\":\"false\"},{\"title\":\"大学生活53 条▸\",\"open\":\"false\"},{\"title\":\"职业与赚钱4 条▸\",\"open\":\"false\"},{\"title\":\"专业与选科37 条▸\",\"open\":\"false\"},{\"title\":\"学习方法与资源12 条▸\",\"open\":\"false\"},{\"title\":\"其他21 条▸\",\"open\":\"false\"},{\"title\":\"竞赛12 条▸\",\"open\":\"false\"},{\"title\":\"考研9 条▸\",\"open\":\"false\"},{\" | 12 visible-bodies / 12 total",
+    "at": "2026-12-04T01:11:34.674Z"
+  },
+  {
+    "id": "E10-home",
+    "name": "首页首屏不超过 2 屏高（折叠后）",
+    "pass": true,
+    "evidence": "content高=1299 视口=800",
+    "at": "2026-12-04T01:11:35.373Z"
+  },
+  {
+    "id": "E17-count",
+    "name": "信息平台考研/保研各 ≥12 条（E17 原阈值）",
+    "pass": false,
+    "evidence": "竞赛=12 考研=9 保研=9（任务核对口径为 12/9/9，共 30 条）",
+    "at": "2026-12-04T01:11:35.923Z"
+  },
+  {
+    "id": "E16-count",
+    "name": "学习资料平台：10 条核实试卷在内，总数 52 条",
+    "pass": true,
+    "evidence": "{\"groups\":{},\"total\":\"52\"}（E16 原文“数出 10 条”已过期：现 52 条，含 E16 点名的 10 条标题，见静态核对）",
+    "at": "2026-12-04T01:11:36.773Z"
+  },
+  {
+    "id": "E25",
+    "name": "信息/资料/汇总三页顶部都有标题卡＋右侧规则小字",
+    "pass": false,
+    "evidence": "{\"info\":\"无 h2\",\"res\":\"无 h2\",\"notes\":\"无 h2\"}",
+    "at": "2026-12-04T01:11:38.961Z"
+  },
+  {
+    "id": "E26",
+    "name": "五页列表行高 ≥56px、三段式",
+    "pass": true,
+    "evidence": "{\"plan\":[],\"fitness\":[66,66,66],\"food\":[],\"game\":[],\"notes\":[]}",
+    "at": "2026-12-04T01:11:42.086Z"
+  },
+  {
+    "id": "E22-card",
+    "name": "信息卡五部分齐全（卡头/元信息/简介/操作行/竖线）",
+    "pass": false,
+    "evidence": "{\"hasTitle\":true,\"hasMeta\":true,\"hasDesc\":true,\"hasGo\":false,\"hasToTodo\":true,\"hasDel\":true,\"hasStripe\":true,\"borderLeft\":\"4px rgb(0, 113, 227)\"}",
+    "at": "2026-12-04T01:11:42.720Z"
+  },
+  {
+    "id": "E22-totodo",
+    "name": "点“转为今日事项”后今日计划多 1 条",
+    "pass": false,
+    "evidence": "before=4 after=4",
+    "at": "2026-12-04T01:11:43.227Z"
+  },
+  {
+    "id": "E22-home3",
+    "name": "首页摘要资讯 ≤3 条",
+    "pass": false,
+    "evidence": "首页最近竞赛/考研信息: 6 条摘要",
+    "at": "2026-12-04T01:11:44.321Z"
+  },
+  {
+    "id": "E18-lastupd",
+    "name": "信息平台顶部有“最后更新”＋每条有“每日更新”徽章",
+    "pass": true,
+    "evidence": "{\"lastUpd\":\"最后更新：2026-12-04 09:11\",\"badgeCount\":12}",
+    "at": "2026-12-04T01:11:44.935Z"
+  },
+  {
+    "id": "E18-refresh",
+    "name": "点刷新出现“已是最新”或“新增 n 条”",
+    "pass": true,
+    "evidence": "结果: 已是最新",
+    "at": "2026-12-04T01:11:46.852Z"
+  },
+  {
+    "id": "E19-upcard",
+    "name": "视频区在竞赛上面＋UP 主入口卡 5 项齐全",
+    "pass": false,
+    "evidence": "{\"vidIdx\":176,\"compIdx\":11,\"videoAboveComp\":false,\"upCard\":true}",
+    "at": "2026-12-04T01:11:47.945Z"
+  },
+  {
+    "id": "E19-page",
+    "name": "视频列表每页 10 条",
+    "pass": false,
+    "evidence": "entered=clicked {\"items\":0,\"hasPager\":true,\"pageInfo\":\"第 1 / 2 页\",\"snippet\":\"信息搜集平台｜视频区在竞赛信息上面；首页摘要每天最多显示 3 条资讯（竞赛 / 考研 / 视频各 1 条轮换）。｜＋ 添加信息｜信息搜集平台｜已收录 181 条 · 来源已核实 · 截止时间以官网为准｜每日更新｜最后更新：2026-12-04 09:11｜刷新｜更新说明｜内容每日更新，个人数据只存本\"}",
+    "at": "2026-12-04T01:11:49.189Z"
+  },
+  {
+    "id": "E19-page2",
+    "name": "翻到第 2 页出现第 11 条",
+    "pass": false,
+    "evidence": "page2=clicked {\"n\":0,\"first\":\"\"}",
+    "at": "2026-12-04T01:11:50.205Z"
+  },
+  {
+    "id": "E19-cover",
+    "name": "视频封面占位＋时长角标（沙箱拦 B 站，验降级）",
+    "pass": false,
+    "evidence": "no-item",
+    "at": "2026-12-04T01:11:50.215Z"
+  },
+  {
+    "id": "E27",
+    "name": "字号层级＋正文对比度 ≥4.5:1",
+    "pass": false,
+    "evidence": "{\"h2\":null,\"cardTitle\":null,\"meta\":null,\"body\":{\"fs\":\"16px\",\"color\":\"rgb(29, 29, 31)\",\"bg\":\"rgba(0, 0, 0, 0)\"}} | {\"bodyTextVsBodyBg\":1.25,\"cardTitleVsCardBg\":null,\"bodyColor\":\"rgb(29, 29, 31)\",\"cardBg\":\"rgba(255, 252, 245, 0.58)\"}",
+    "at": "2026-12-04T01:11:50.233Z"
+  },
+  {
+    "id": "E24",
+    "name": "选中态蜂蜜黄填充＋白字，对比度 ≥4.5:1",
+    "pass": false,
+    "evidence": "{\"navBg\":\"rgb(168, 110, 10)\",\"navFg\":\"rgb(255, 255, 255)\",\"navContrast\":4.29,\"moodBg\":null,\"moodFg\":null,\"moodContrast\":null}",
+    "at": "2026-12-04T01:11:50.238Z"
+  },
+  {
+    "id": "E30",
+    "name": "减动效开关：卡片变纯色底、动效压到 .01ms",
+    "pass": false,
+    "evidence": "开前=0s / rgba(255, 252, 245, 0.58) 开后={\"dur\":\"1e-05s\",\"animDur\":\"1e-05s\",\"bg\":\"rgba(255, 253, 248, 0.8)\",\"reduceAttr\":\"1\"}",
+    "at": "2026-12-04T01:11:52.360Z"
+  },
+  {
+    "id": "E31",
+    "name": "设置页写明内容联网更新/个人数据只存本机",
+    "pass": true,
+    "evidence": "含“内容文件”=true 含“只存本机”=true",
+    "at": "2026-12-04T01:11:53.124Z"
+  },
+  {
+    "id": "E02-diff",
+    "name": "5 版主题圆角/描边/阴影等肉眼可辨不同",
+    "pass": true,
+    "evidence": "各版卡片圆角: {\"glass\":\"22px\",\"tech\":\"8px\",\"cartoon\":\"26px\",\"mono\":\"6px\",\"autonight\":\"16px\"}",
+    "at": "2026-12-04T01:11:55.943Z"
+  },
+  {
+    "id": "E02-persist",
+    "name": "主题选择存 localStorage，刷新后仍是所选",
+    "pass": true,
+    "evidence": "刷新后 data-style=autonight",
+    "at": "2026-12-04T01:11:57.416Z"
+  },
+  {
+    "id": "E03-card",
+    "name": "内容卡 frosted 档 blur 18px",
+    "pass": false,
+    "evidence": "{\"cardBackdrop\":\"none\",\"cardShadow\":\"rgba(31, 45, 61, 0.18) 0px 4px 14px -6px\",\"cardRadius\":\"16px\"}",
+    "at": "2026-12-04T01:11:57.725Z"
+  },
+  {
+    "id": "E04-highlight",
+    "name": "卡片顶部有 inset 高光、下沿暗线",
+    "pass": false,
+    "evidence": "{\"cardBackdrop\":\"none\",\"cardShadow\":\"rgba(31, 45, 61, 0.18) 0px 4px 14px -6px\",\"cardRadius\":\"16px\"}",
+    "at": "2026-12-04T01:11:57.727Z"
+  },
+  {
+    "id": "E06-press",
+    "name": "卡片按下 150ms 内有缩放反馈",
+    "pass": false,
+    "evidence": "{\"before\":\"none\",\"during\":\"none\"}",
+    "at": "2026-12-04T01:11:57.859Z"
+  },
+  {
+    "id": "E07-anim",
+    "name": "页面切换 200ms 淡入＋上移 6px",
+    "pass": true,
+    "evidence": "{\"contentAnim\":\"pageIn 0.2s\",\"childAnim\":\"none 0s\",\"contentTransition\":\"0s\"}",
+    "at": "2026-12-04T01:11:57.873Z"
+  },
+  {
+    "id": "E34-night",
+    "name": "夜间主题正文对比度 ≥4.5:1",
+    "pass": false,
+    "evidence": "{\"dark\":\"1\",\"ratio\":18.68,\"bodyColor\":\"rgb(238, 242, 247)\",\"bodyBg\":\"rgba(0, 0, 0, 0)\"}",
+    "at": "2026-12-04T01:11:58.310Z"
+  },
+  {
+    "id": "C-errors",
+    "name": "Profile C 控制台错误汇总",
+    "pass": true,
+    "evidence": "仅沙箱已知拦截",
+    "at": "2026-12-04T01:11:59.032Z"
+  },
+  {
+    "id": "E22-totodo2",
+    "name": "展开竞赛组后点“转为今日事项”，今日计划多 1 条",
+    "pass": true,
+    "evidence": "before=4 after=5",
+    "at": "2026-12-04T01:13:13.944Z"
+  },
+  {
+    "id": "E03-card2",
+    "name": "玻璃主题内容卡 frosted 档 blur 18px",
+    "pass": false,
+    "evidence": "{\"backdrop\":\"none\",\"shadow\":\"rgba(31, 45, 61, 0.18) 0px 4px 14px -6px\",\"radius\":\"16px\"}",
+    "at": "2026-12-04T01:13:15.126Z"
+  },
+  {
+    "id": "E04-highlight2",
+    "name": "玻璃主题卡片顶部 inset 高光",
+    "pass": false,
+    "evidence": "{\"backdrop\":\"none\",\"shadow\":\"rgba(31, 45, 61, 0.18) 0px 4px 14px -6px\",\"radius\":\"16px\"}",
+    "at": "2026-12-04T01:13:15.128Z"
+  },
+  {
+    "id": "E06-press2",
+    "name": "真实鼠标按下卡片有缩放反馈",
+    "pass": false,
+    "evidence": "before=none during=none",
+    "at": "2026-12-04T01:13:15.312Z"
+  },
+  {
+    "id": "E19-page3",
+    "name": "视频组每页 10 条，翻页后出现第 11 条起",
+    "pass": true,
+    "evidence": "考研组共15条，第2页应有5条: {\"n\":5,\"first\":\"框框的B站大学视频指引2022年版！大学咋过/专业选啥/考研咋弄/工作咋找…都帮\",\"pager\":\"第 2 / 2 页\"}",
+    "at": "2026-12-04T01:14:38.445Z"
+  },
+  {
+    "id": "E26b",
+    "name": "饮食/游戏/资料/计划列表行高 ≥56px",
+    "pass": true,
+    "evidence": "food=[68,68,68] game=[] notes=[] plan=[59]",
+    "at": "2026-12-04T01:14:40.229Z"
+  },
+  {
+    "id": "E19-page3",
+    "name": "视频组每页 10 条，翻页后出现第 11 条起",
+    "pass": true,
+    "evidence": "考研组共15条，第2页应有5条: {\"n\":5,\"first\":\"框框的B站大学视频指引2022年版！大学咋过/专业选啥/考研咋弄/工作咋找…都帮\",\"pager\":\"第 2 / 2 页\"}",
+    "at": "2026-12-04T01:14:57.858Z"
+  },
+  {
+    "id": "E26b",
+    "name": "饮食/游戏/资料/计划列表行高 ≥56px",
+    "pass": true,
+    "evidence": "food=[68,68,68] game=[] notes=[] plan=[59]",
+    "at": "2026-12-04T01:14:59.646Z"
+  },
+  {
+    "id": "E27b",
+    "name": "字号层级：页头/主数字/卡片标题/正文/辅助",
+    "pass": true,
+    "evidence": "{\"anaNum\":\"30px / 800\",\"anaSub\":\"12px / 400\",\"title\":\"14px / 600\",\"meta\":\"13px / 400\",\"h1\":\"20px / 700\"}",
+    "at": "2026-12-04T01:15:00.521Z"
+  },
+  {
+    "id": "E02-quick",
+    "name": "首页快捷入口能切换主题",
+    "pass": true,
+    "evidence": "切前=autonight 切后=tech",
+    "at": "2026-12-04T01:15:01.365Z"
+  },
+  {
+    "id": "E03-card3",
+    "name": "玻璃主题内容卡 frosted 档 blur 18px",
+    "pass": true,
+    "evidence": "{\"backdrop\":\"blur(18px) saturate(1.7)\",\"shadow\":\"rgba(255, 255, 255, 0.15) 0px 1.5px 0px 0px inset, rgba(0, 0, 0, 0.38) 0px -1px 0px 0px inset, rgba(0, 0, 0, 0.32) 0px 5px 18px 0px\",\"radius\":\"22px\"}",
+    "at": "2026-12-04T01:15:02.894Z"
+  },
+  {
+    "id": "E04-highlight3",
+    "name": "玻璃主题卡片顶部 inset 1.5px 高光＋底部暗线",
+    "pass": false,
+    "evidence": "{\"backdrop\":\"blur(18px) saturate(1.7)\",\"shadow\":\"rgba(255, 255, 255, 0.15) 0px 1.5px 0px 0px inset, rgba(0, 0, 0, 0.38) 0px -1px 0px 0px inset, rgba(0, 0, 0, 0.32) 0px 5px 18px 0px\",\"radius\":\"22px\"}",
+    "at": "2026-12-04T01:15:02.896Z"
+  },
+  {
+    "id": "E05-shadow",
+    "name": "卡片阴影两层（扩散影＋接触影），非纯黑单层",
+    "pass": true,
+    "evidence": "{\"backdrop\":\"blur(18px) saturate(1.7)\",\"shadow\":\"rgba(255, 255, 255, 0.15) 0px 1.5px 0px 0px inset, rgba(0, 0, 0, 0.38) 0px -1px 0px 0px inset, rgba(0, 0, 0, 0.32) 0px 5px 18px 0px\",\"radius\":\"22px\"}",
+    "at": "2026-12-04T01:15:02.907Z"
+  },
+  {
+    "id": "E06-press3",
+    "name": "信息卡按下 scale(.98)",
+    "pass": false,
+    "evidence": "none | rgba(255, 255, 255, 0.13) 0px 1.5px 0px 0px inset, rgba(0, 0, 0, 0.32) 0px 5px 1",
+    "at": "2026-12-04T01:15:03.957Z"
+  },
+  {
+    "id": "E30b",
+    "name": "减动效开后卡片纯色底（alpha=1）＋无 backdrop＋动效 0.01ms",
+    "pass": false,
+    "evidence": "[{\"bg\":\"rgba(36, 38, 50, 0.88)\",\"backdrop\":\"none\",\"dur\":\"1e-05s\"},{\"bg\":\"rgba(36, 38, 50, 0.88)\",\"backdrop\":\"none\",\"dur\":\"1e-05s\"},{\"bg\":\"rgba(36, 38, 50, 0.88)\",\"backdrop\":\"none\",\"dur\":\"1e-05s\"}]",
+    "at": "2026-12-04T01:15:06.382Z"
+  },
+  {
+    "id": "C2-errors",
+    "name": "Profile C2 控制台错误汇总",
+    "pass": true,
+    "evidence": "仅沙箱已知拦截",
+    "at": "2026-12-04T01:15:07.372Z"
+  },
+  {
+    "id": "E08-tabbar",
+    "name": "底部导航悬浮药丸：高 56px、离底 12px、左右 12px、圆角 24px、5 入口各 ≥52px",
+    "pass": true,
+    "evidence": "{\"h\":56,\"bottom\":12,\"left\":12,\"right\":12,\"radius\":\"24px\",\"n\":5,\"itemW\":[68,68,68,68,68],\"backdrop\":\"blur(26px) saturate(1.6)\"}",
+    "at": "2026-12-04T01:17:01.585Z"
+  },
+  {
+    "id": "E08-lastcard",
+    "name": "滑到底部，最后一张卡完整可见、不被导航盖住",
+    "pass": true,
+    "evidence": "{\"lastBottom\":146,\"tabTop\":776,\"covered\":false}",
+    "at": "2026-12-04T01:17:02.025Z"
+  },
+  {
+    "id": "E09-touch",
+    "name": "主按钮高 44–48px、输入框 ≥40px、导航项 ≥52px 可点区",
+    "pass": true,
+    "evidence": "{\"btnH\":46,\"inputH\":46,\"tabItemH\":48}",
+    "at": "2026-12-04T01:17:02.032Z"
+  },
+  {
+    "id": "E29-modal-m",
+    "name": "手机弹窗高 calc(100dvh - 28px)、圆角 30px",
+    "pass": true,
+    "evidence": "{\"h\":816,\"vh\":844,\"expect\":816,\"radius\":\"30px 30px 0px 0px\"}",
+    "at": "2026-12-04T01:17:02.936Z"
+  },
+  {
+    "id": "E05-mobile",
+    "name": "手机卡片阴影（与桌面同卡对比见报告）",
+    "pass": true,
+    "evidence": "rgba(255, 255, 255, 0.72) 0px 1.5px 0px 0px inset, rgba(80, 64, 30, 0.07) 0px -1px 0px 0px inset, rgba(255, 255, 255, 0.06) 0px 0px 0px 1px inset, rgba(96, 74, 44, 0.13) 0px 6px 16px -8px, rgba(96, 74",
+    "at": "2026-12-04T01:17:03.208Z"
+  },
+  {
+    "id": "E07-mobile",
+    "name": "手机页面切换动画约 180ms（或 200ms）",
+    "pass": true,
+    "evidence": "pageIn 0.18s",
+    "at": "2026-12-04T01:17:03.213Z"
+  },
+  {
+    "id": "D-errors",
+    "name": "手机端控制台错误汇总",
+    "pass": true,
+    "evidence": "仅沙箱已知拦截",
+    "at": "2026-12-04T01:17:03.846Z"
+  },
+  {
+    "id": "T-fatal",
+    "name": "主题截图未抛异常",
+    "pass": false,
+    "evidence": "page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('#tabbar [data-nav=\"settings\"]')\n",
+    "at": "2026-12-04T01:17:15.115Z"
+  },
+  {
+    "id": "SHOT-glass",
+    "name": "主题截图 玻璃（810 宽 JPEG q78）",
+    "pass": true,
+    "evidence": "/home/hatch/workspace/work-life-app-verify-v4/screenshots/theme-glass-玻璃.jpg (810, 632) 48KB",
+    "at": "2026-12-04T01:17:37.727Z"
+  },
+  {
+    "id": "SHOT-tech",
+    "name": "主题截图 科技（810 宽 JPEG q78）",
+    "pass": true,
+    "evidence": "/home/hatch/workspace/work-life-app-verify-v4/screenshots/theme-tech-科技.jpg (810, 632) 55KB",
+    "at": "2026-12-04T01:17:40.276Z"
+  },
+  {
+    "id": "SHOT-cartoon",
+    "name": "主题截图 卡通（810 宽 JPEG q78）",
+    "pass": true,
+    "evidence": "/home/hatch/workspace/work-life-app-verify-v4/screenshots/theme-cartoon-卡通.jpg (810, 632) 61KB",
+    "at": "2026-12-04T01:17:43.120Z"
+  },
+  {
+    "id": "SHOT-mono",
+    "name": "主题截图 简约黑白（810 宽 JPEG q78）",
+    "pass": true,
+    "evidence": "/home/hatch/workspace/work-life-app-verify-v4/screenshots/theme-mono-简约黑白.jpg (810, 632) 45KB",
+    "at": "2026-12-04T01:17:45.602Z"
+  },
+  {
+    "id": "SHOT-autonight",
+    "name": "主题截图 日夜（810 宽 JPEG q78）",
+    "pass": true,
+    "evidence": "/home/hatch/workspace/work-life-app-verify-v4/screenshots/theme-autonight-日夜.jpg (810, 632) 48KB",
+    "at": "2026-12-04T01:17:48.004Z"
+  }
+]

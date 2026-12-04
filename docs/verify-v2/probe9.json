@@ -1,0 +1,9 @@
+{
+ "before_close_memo": true,
+ "after_relaunch_memo_wait": true,
+ "after_relaunch": {
+  "memo": true,
+  "todo": true,
+  "workout": false
+ }
+}

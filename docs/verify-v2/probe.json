@@ -1,0 +1,592 @@
+{
+ "console_on_load": [],
+ "title": "工作生活专属 App",
+ "nav_buttons": [
+  "首页总览",
+  "今日计划",
+  "健身计划",
+  "饮食计划",
+  "游戏娱乐",
+  "学习资料汇总",
+  "信息搜集平台",
+  "学习资料平台",
+  "数据与设置"
+ ],
+ "tabbar_buttons": [
+  "首页",
+  "今日计划",
+  "运动",
+  "资料",
+  "我的"
+ ],
+ "home_headings": [
+  "今日总览",
+  "需要关注",
+  "离线使用说明",
+  "今日计划",
+  "快速备忘"
+ ],
+ "module:今日计划": {
+  "headings": [
+   "今日计划",
+   "今天 · 12月3日"
+  ],
+  "buttons": [
+   "＋ 添加待办",
+   "＋ 添加待办"
+  ],
+  "text_snippet": "今日计划\n今天 0 条，已完成 0 条\n＋ 添加待办\n今天 · 12月3日\n今天还没有待办，加一条吧。\n＋ 添加待办"
+ },
+ "modal:今日计划:添加": "添加待办\n×\n要做什么\n时间段\n上午\n下午\n晚上\n优先级\n普通\n重要\n紧急\n日期\n取消\n添加",
+ "modalfields:今日计划:添加": [
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "title",
+   "ph": "比如：复习高数第三章",
+   "opts": null
+  },
+  {
+   "tag": "SELECT",
+   "type": "select-one",
+   "name": "period",
+   "ph": "",
+   "opts": [
+    "上午",
+    "下午",
+    "晚上"
+   ]
+  },
+  {
+   "tag": "SELECT",
+   "type": "select-one",
+   "name": "priority",
+   "ph": "",
+   "opts": [
+    "普通",
+    "重要",
+    "紧急"
+   ]
+  },
+  {
+   "tag": "INPUT",
+   "type": "date",
+   "name": "date",
+   "ph": "",
+   "opts": null
+  }
+ ],
+ "module:健身计划": {
+  "headings": [
+   "健身计划",
+   "运动记录"
+  ],
+  "buttons": [
+   "＋ 添加运动记录",
+   "常用模板\n0 个\n▸",
+   "＋ 添加运动记录"
+  ],
+  "text_snippet": "健身计划\n记下每一次运动，一周练了几次一眼看清。\n＋ 添加运动记录\n0 次\n本周运动次数\n0 分钟\n本周总时长\n0 次\n累计记录\n常用模板\n0 个\n▸\n运动记录\n还没有运动记录，添加第一次运动吧。\n＋ 添加运动记录"
+ },
+ "modal:健身计划:添加": "添加运动记录\n×\n日期\n运动项目\n时长（分钟）\n每组次数 / 重量（力量训练用，可不填）\n第 1 组\n−\n次\n＋\n−\nkg\n＋\n＋ 加一组\n备注（可选）\n取消\n保存",
+ "modalfields:健身计划:添加": [
+  {
+   "tag": "INPUT",
+   "type": "date",
+   "name": "date",
+   "ph": "",
+   "opts": null
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "type",
+   "ph": "比如：跑步",
+   "opts": null
+  },
+  {
+   "tag": "INPUT",
+   "type": "number",
+   "name": "duration",
+   "ph": "30",
+   "opts": null
+  },
+  {
+   "tag": "INPUT",
+   "type": "number",
+   "name": "",
+   "ph": "",
+   "opts": null
+  },
+  {
+   "tag": "INPUT",
+   "type": "number",
+   "name": "",
+   "ph": "",
+   "opts": null
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "note",
+   "ph": "比如：5 公里",
+   "opts": null
+  }
+ ],
+ "module:饮食计划": {
+  "headings": [
+   "饮食计划"
+  ],
+  "buttons": [
+   "＋ 记录一餐",
+   "← 前一天",
+   "后一天 →",
+   "回到今天",
+   "复制昨天",
+   "记录",
+   "记录",
+   "记录"
+  ],
+  "text_snippet": "饮食计划\n一天三餐记下来，也可以提前把后面几天的餐排好。\n＋ 记录一餐\n← 前一天\n后一天 →\n回到今天\n复制昨天\n今天（2026-12-03）\n早\n早餐\n还没记录\n记录\n午\n午餐\n还没记录\n记录\n晚\n晚餐\n还没记录\n记录"
+ },
+ "modal:饮食计划:＋": "记录一餐\n×\n日期\n餐别\n早餐\n午餐\n晚餐\n加餐\n吃了什么 / 打算吃什么\n取消\n保存",
+ "modalfields:饮食计划:＋": [
+  {
+   "tag": "INPUT",
+   "type": "date",
+   "name": "date",
+   "ph": "",
+   "opts": null
+  },
+  {
+   "tag": "SELECT",
+   "type": "select-one",
+   "name": "meal",
+   "ph": "",
+   "opts": [
+    "早餐",
+    "午餐",
+    "晚餐",
+    "加餐"
+   ]
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "content",
+   "ph": "比如：食堂二楼牛肉面",
+   "opts": null
+  }
+ ],
+ "module:游戏娱乐": {
+  "headings": [
+   "游戏娱乐"
+  ],
+  "buttons": [
+   "＋ 添加游戏",
+   "＋ 添加游戏",
+   "＋ 添加游戏",
+   "＋ 添加游戏"
+  ],
+  "text_snippet": "游戏娱乐\n想玩、在玩、已玩分开放，玩了多久随手记一笔。本周已玩 0 分钟。\n＋ 添加游戏\n想玩（0）\n暂无游戏\n＋ 添加游戏\n在玩（0）\n暂无游戏\n＋ 添加游戏\n已玩（0）\n暂无游戏\n＋ 添加游戏"
+ },
+ "modal:游戏娱乐:添加": "添加游戏\n×\n游戏名\n状态\n想玩\n在玩\n已玩\n取消\n添加",
+ "modalfields:游戏娱乐:添加": [
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "name",
+   "ph": "比如：塞尔达传说",
+   "opts": null
+  },
+  {
+   "tag": "SELECT",
+   "type": "select-one",
+   "name": "status",
+   "ph": "",
+   "opts": [
+    "想玩",
+    "在玩",
+    "已玩"
+   ]
+  }
+ ],
+ "module:学习资料汇总": {
+  "headings": [
+   "学习资料汇总"
+  ],
+  "buttons": [
+   "＋ 添加资料",
+   "全部",
+   "＋ 添加资料"
+  ],
+  "text_snippet": "学习资料汇总\n按科目或主题收藏学习链接和笔记，能搜能找。\n＋ 添加资料\n全部\n还没有资料，添加第一条吧。\n＋ 添加资料"
+ },
+ "modal:学习资料汇总:添加": "添加学习资料\n×\n标题\n链接（可选）\n分类（科目或主题）\n标签（可选，逗号分开）\n笔记（可选）\n取消\n添加",
+ "modalfields:学习资料汇总:添加": [
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "title",
+   "ph": "比如：高数期末复习提纲",
+   "opts": null
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "link",
+   "ph": "https://…",
+   "opts": null
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "category",
+   "ph": "比如：高等数学",
+   "opts": null
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "tags",
+   "ph": "期末, 重点",
+   "opts": null
+  },
+  {
+   "tag": "TEXTAREA",
+   "type": "textarea",
+   "name": "note",
+   "ph": "这份资料讲什么、哪部分最有用",
+   "opts": null
+  }
+ ],
+ "module:信息搜集平台": {
+  "headings": [
+   "信息搜集平台"
+  ],
+  "buttons": [
+   "＋ 添加信息",
+   "检查更新",
+   "竞赛\n12 条\n▾",
+   "未看",
+   "已看",
+   "已报名",
+   "转为今日事项",
+   "×",
+   "未看",
+   "已看",
+   "已报名",
+   "转为今日事项",
+   "×",
+   "未看",
+   "已看",
+   "已报名",
+   "转为今日事项",
+   "×",
+   "未看",
+   "已看",
+   "已报名",
+   "转为今日事项",
+   "×",
+   "未看",
+   "已看",
+   "已报名",
+   "转为今日事项",
+   "×",
+   "未看",
+   "已看"
+  ],
+  "text_snippet": "信息搜集平台\n竞赛、考研、保研信息，再加上「取景框看世界」的 151 条视频，都按分类折叠收好了：点分类标题展开，每组每页 10 条、翻页慢慢看；视频点开就能在线看，播不了也能一键去 B 站。\n＋ 添加信息\n每日更新\n最后更新：2026-12-03\n检查更新\n竞赛\n12 条\n▾\n中国国际大学生创新大赛（2026）\n竞赛 来源：助手搜集 · 全国大学生创业服务网 更新 2026-12-03\n全国规模最大、覆盖面最广的大学生创新创业赛事，设高教主赛道、青年红色筑梦之旅赛道、职教赛道、产业赛道；分校级初赛、省级复赛、全国总决赛三级赛制。主办方：教育部、中央统战部、中央网信办、国家发展改革委、工业和信息化部、人力资源社会保障部、农业农村部、中国科学院、中国工程院、国家知识产权局、共青团中央、江苏省人民政府联合主办。参赛对象：全国高校在校生及毕业 5 年内毕业生，不限年级、不限专业，大一可参加（以学籍报名）。一般举办时间：每年 7—9 月报名，11 月总决赛（2026 年：报名系统 8 月 10 日开放，9 月 25 日 12 时截止）。截止时间：以官网通知为准（2026 年为 9 月 25 日 12 时）。\n去看看\n未看\n已看\n已报名\n转为今日事项\n×\n“挑战杯”全国大学生课外学术科技作品竞赛\n竞赛 来源：助手搜集 · 挑战杯官网 更新 2026-12-03\n被誉为中国大学生科技创新创业的"
+ },
+ "modal:信息搜集平台:添加": "添加信息\n×\n标题\n类别\n竞赛\n考研\n保研\n考公\n期末考试\n青年大学习\n大学生活\n职业与赚钱\n专业与选科\n学习方法与资源\n考研复试\n面试\n其他\n截止日期（可选）\n来源网站（可选）\n链接（可选）\n备注（可选）\n取消\n添加",
+ "modalfields:信息搜集平台:添加": [
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "title",
+   "ph": "比如：全国大学生数学建模竞赛报名",
+   "opts": null
+  },
+  {
+   "tag": "SELECT",
+   "type": "select-one",
+   "name": "category",
+   "ph": "",
+   "opts": [
+    "竞赛",
+    "考研",
+    "保研",
+    "考公",
+    "期末考试",
+    "青年大学习",
+    "大学生活",
+    "职业与赚钱",
+    "专业与选科",
+    "学习方法与资源",
+    "考研复试",
+    "面试",
+    "其他"
+   ]
+  },
+  {
+   "tag": "INPUT",
+   "type": "date",
+   "name": "deadline",
+   "ph": "",
+   "opts": null
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "source",
+   "ph": "比如：竞赛官网",
+   "opts": null
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "link",
+   "ph": "https://…",
+   "opts": null
+  },
+  {
+   "tag": "TEXTAREA",
+   "type": "textarea",
+   "name": "note",
+   "ph": "报名要求、要准备的材料等",
+   "opts": null
+  }
+ ],
+ "module:学习资料平台": {
+  "headings": [
+   "学习资料平台"
+  ],
+  "buttons": [
+   "＋ 添加资料",
+   "全部",
+   "考研",
+   "四六级",
+   "专业资料",
+   "其他",
+   "＋ 添加资料"
+  ],
+  "text_snippet": "学习资料平台\n考研、四六级和各专业资料，按类别收好，随用随找。\n＋ 添加资料\n全部\n考研\n四六级\n专业资料\n其他\n还没有资料，添加第一条考研或四六级资料吧。\n＋ 添加资料"
+ },
+ "modal:学习资料平台:添加": "添加学习资料\n×\n标题\n类别\n考研\n四六级\n专业资料\n其他\n来源（可选）\n链接（可选）\n备注（可选）\n取消\n添加",
+ "modalfields:学习资料平台:添加": [
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "title",
+   "ph": "比如：考研英语真题 2010–2025",
+   "opts": null
+  },
+  {
+   "tag": "SELECT",
+   "type": "select-one",
+   "name": "category",
+   "ph": "",
+   "opts": [
+    "考研",
+    "四六级",
+    "专业资料",
+    "其他"
+   ]
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "source",
+   "ph": "比如：研招网 / 学长分享",
+   "opts": null
+  },
+  {
+   "tag": "INPUT",
+   "type": "text",
+   "name": "link",
+   "ph": "https://…",
+   "opts": null
+  },
+  {
+   "tag": "TEXTAREA",
+   "type": "textarea",
+   "name": "note",
+   "ph": "包含哪些内容、怎么用",
+   "opts": null
+  }
+ ],
+ "module:数据与设置": {
+  "headings": [
+   "数据与设置",
+   "深夜模式",
+   "备份与恢复",
+   "背景色调",
+   "清空全部数据"
+  ],
+  "buttons": [
+   "导出备份",
+   "导入备份恢复",
+   "自动备份快照\n1 份\n▸",
+   "回收站\n0 条\n▸",
+   "离线使用说明\n▸",
+   "数据概览\n▸",
+   "清空全部数据"
+  ],
+  "text_snippet": "数据与设置\n备份、恢复、回收站、清空和外观设置都在这里。\n深夜模式\n\n晚上看不刺眼；只换外观，不动任何数据。选择只存在当前设备的浏览器里。\n\n当前是日间模式\n正在跟随系统：系统现在是浅色，系统变了这里会自动跟着变。点开关可以手动固定。\n跟随系统中\n备份与恢复\n\n导出会把全部数据打成一个 JSON 文件下载下来；换设备或清了数据，用导入把备份文件选回来就能恢复。导入前会先校验文件，坏文件会被拒绝、不会覆盖现有数据。\n\n导出备份\n导入备份恢复\n最近一次备份\n12月3日 14:30\n自动备份快照\n1 份\n▸\n回收站\n0 条\n▸\n离线使用说明\n▸\n数据概览\n▸\n背景色调\n\n换个底色，毛玻璃卡片会跟着透出不同的颜色。\n\n晨雾蓝\n蜜桃粉\n薄荷绿\n清空全部数据\n\n会把 9 个模块的数据一次清光，清之前先导出一份备份更稳妥。备份快照会保留，清完后还能从上面的快照恢复。\n\n清空全部数据"
+ },
+ "info_groups": [
+  {
+   "tag": "SECTION",
+   "text": "竞赛\n12 条\n▾\n中国国际大学生创新大赛（2026）\n竞赛 来源：助手搜集 · 全国大学生创业服务网 更新 2026-12-03\n全国规模最大、覆盖面最广的大",
+   "cls": "glass info-group"
+  },
+  {
+   "tag": "BUTTON",
+   "text": "竞赛\n12 条\n▾",
+   "cls": "fold-head"
+  },
+  {
+   "tag": "SECTION",
+   "text": "考研\n17 条\n▸",
+   "cls": "glass info-group"
+  },
+  {
+   "tag": "BUTTON",
+   "text": "考研\n17 条\n▸",
+   "cls": "fold-head"
+  },
+  {
+   "tag": "SECTION",
+   "text": "保研\n2 条\n▸",
+   "cls": "glass info-group"
+  },
+  {
+   "tag": "BUTTON",
+   "text": "保研\n2 条\n▸",
+   "cls": "fold-head"
+  },
+  {
+   "tag": "SECTION",
+   "text": "考公\n2 条\n▸",
+   "cls": "glass info-group"
+  },
+  {
+   "tag": "BUTTON",
+   "text": "考公\n2 条\n▸",
+   "cls": "fold-head"
+  },
+  {
+   "tag": "SECTION",
+   "text": "期末考试\n4 条\n▸",
+   "cls": "glass info-group"
+  },
+  {
+   "tag": "BUTTON",
+   "text": "期末考试\n4 条\n▸",
+   "cls": "fold-head"
+  },
+  {
+   "tag": "SECTION",
+   "text": "青年大学习\n3 条\n▸",
+   "cls": "glass info-group"
+  },
+  {
+   "tag": "BUTTON",
+   "text": "青年大学习\n3 条\n▸",
+   "cls": "fold-head"
+  },
+  {
+   "tag": "SECTION",
+   "text": "大学生活\n53 条\n▸",
+   "cls": "glass info-group"
+  },
+  {
+   "tag": "BUTTON",
+   "text": "大学生活\n53 条\n▸",
+   "cls": "fold-head"
+  },
+  {
+   "tag": "SECTION",
+   "text": "职业与赚钱\n4 条\n▸",
+   "cls": "glass info-group"
+  },
+  {
+   "tag": "BUTTON",
+   "text": "职业与赚钱\n4 条\n▸",
+   "cls": "fold-head"
+  },
+  {
+   "tag": "SECTION",
+   "text": "专业与选科\n37 条\n▸",
+   "cls": "glass info-group"
+  },
+  {
+   "tag": "BUTTON",
+   "text": "专业与选科\n37 条\n▸",
+   "cls": "fold-head"
+  },
+  {
+   "tag": "SECTION",
+   "text": "学习方法与资源\n12 条\n▸",
+   "cls": "glass info-group"
+  },
+  {
+   "tag": "BUTTON",
+   "text": "学习方法与资源\n12 条\n▸",
+   "cls": "fold-head"
+  },
+  {
+   "tag": "SECTION",
+   "text": "其他\n21 条\n▸",
+   "cls": "glass info-group"
+  },
+  {
+   "tag": "BUTTON",
+   "text": "其他\n21 条\n▸",
+   "cls": "fold-head"
+  }
+ ],
+ "info_html_snippet": "<section class=\"glass info-group\" id=\"infogroup-竞赛\"><button type=\"button\" class=\"fold-head\" data-action=\"info-group-toggle\" data-cat=\"竞赛\" aria-expanded=\"true\"><span class=\"fh-title\">竞赛</span><span class=\"tag\">12 条</span><span class=\"fold-arrow\">▾</span></button><div class=\"fold-body\"><div class=\"info-card\" data-swipe=\"info-del\" data-sid=\"seed-info-1\"><div class=\"ic-head\"><div class=\"ic-title\">中国国际大学生创新大赛（2026）</div></div><div class=\"ic-meta\"><span class=\"tag blue\">竞赛</span> 来源：助手搜集 · 全国大学生创业服务网 <span class=\"tag\">更新 2026-12-03</span></div><div class=\"ic-note\">全国规模最大、覆盖面最广的大学生创新创业赛事，设高教主赛道、青年红色筑梦之旅赛道、职教赛道、产业赛道；分校级初赛、省级复赛、全国总决赛三级赛制。主办方：教育部、中央统战部、中央网信办、国家发展改革委、工业和信息化部、人力资源社会保障部、农业农村部、中国科学院、中国工程院、国家知识产权局、共青团中央、江苏省人民政府联合主办。参赛对象：全国高校在校生及毕业 5 年内毕业生，不限年级、不限专业，大一可参加（以学籍报名）。一般举办时间：每年 7—9 月报名，11 月总决赛（2026 年：报名系统 8 月 10 日开放，9 月 25 日 12 时截止）。截止时间：以官网通知为准（2026 年为 9 月 25 日 12 时）。</div><div class=\"ic-actions\"><a class=\"btn sm\" href=\"https://cy.ncss.cn\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"text-decoration:none\">去看看</a><span class=\"spacer\"></span><span class=\"seg\"><button type=\"button\" class=\"on\" data-action=\"info-status\" data-id=\"seed-info-1\" data-status=\"未看\">未看</button><button type=\"button\" class=\"\" data-action=\"info-status\" data-id=\"seed-info-1\" data-status=\"已看\">已看</button><button type=\"button\" class=\"\" data-action=\"info-status\" data-id=\"seed-info-1\" data-status=\"已报名\">已报名</button></span><button type=\"button\" class=\"text-btn\" data-action=\"info-to-todo\" data-id=\"seed-info-1\">转为今日事项</button><button type=\"button\" class=\"icon-btn\" data-action=\"info-del\" data-id=\"seed-info-1\" aria-label=\"删除信息\">×</button></div></div><div class=\"info-card\" data-swipe=\"info-del\" data-sid=\"seed-info-2\"><div class=\"ic-head\"><div class=\"ic-title\">“挑战杯”全国大学生课外学术科技作品竞赛</div></div><div class=\"ic-meta\"><span class=\"tag blue\">竞赛</span> 来源：助手搜集 · 挑战杯官网 <span class=\"tag\">更新 2026-12-03</span></div><div class=\"ic-note\">被誉为中国大学生科技创新创业的“奥林匹克”，国内最具代表性、权威性的大学生课外学术科技竞赛；分自然科学类学术论文、哲学社会科学类调查报告、科技发明制作三类作品。主办方：共青团中央、中国科协、教育部、全国学联、举办地人民政府共同主办。参赛对象：正式注册的国内全日制非成人教育在校生，不限年级、不限专业，大一可参加（需有学术科技作品）。一般举办时间：与“挑战杯”中国大学生创业计划竞赛每两年交叉轮流举办，各两年一届；2025 年为第十九届课外学术科技作品竞赛（主体赛）。截止时间：以官网通知为准（下一届报名时间未公布）。</div><div class=\"ic-actions\"><a class=\"btn sm\" href=\"https://www.tiaozhanbei.net\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"text-decoration:none\">去看看</a><span class=\"spacer\"></span><span class=\"seg\"><button type=\"button\" class=\"on\" data-action=\"info-status\" data-id=\"seed-info-2\" data-status=\"未看\">未看</button><button type=\"button\" class=\"\" data-action=\"info-status\" data-id=\"seed-info-2\" data-status=\"已看\">已看</button><button type=\"button\" class=\"\" data-action=\"info-status\" data-id=\"seed-info-2\" data-status=\"已报名\">已报名</button></span><button type=\"button\" class=\"text-btn\" data-action=\"info-to-todo\" data-id=\"seed-info-2\">转为今日事项</button><button type=\"button\" class=\"icon-btn\" data-action=\"info-del\" data-id=\"seed-info-2\" aria-label=\"删除信息\">×</button></div></div><div class=\"info-card\" data-swipe=\"info-del\" data-sid=\"seed-info-",
+ "info_buttons": [
+  "＋ 添加信息",
+  "检查更新",
+  "竞赛\n12 条\n▾",
+  "未看",
+  "已看",
+  "已报名",
+  "转为今日事项",
+  "×",
+  "未看",
+  "已看",
+  "已报名",
+  "转为今日事项",
+  "×",
+  "未看",
+  "已看",
+  "已报名",
+  "转为今日事项",
+  "×",
+  "未看",
+  "已看",
+  "已报名",
+  "转为今日事项",
+  "×",
+  "未看",
+  "已看",
+  "已报名",
+  "转为今日事项",
+  "×",
+  "未看",
+  "已看",
+  "已报名",
+  "转为今日事项",
+  "×",
+  "未看",
+  "已看",
+  "已报名",
+  "转为今日事项",
+  "×",
+  "未看",
+  "已看"
+ ]
+}
