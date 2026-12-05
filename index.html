@@ -549,7 +549,7 @@
       .chat-pick{ display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 2px; }
       .chat-pick button{ width:46px; height:46px; border-radius:50%; border:2px solid var(--stroke); background:var(--card); font-size:25px; cursor:pointer; padding:0; }
       .chat-pick button.on{ border-color:var(--honey); box-shadow:0 0 0 2px color-mix(in srgb, var(--honey) 35%, transparent); }
-      .chat-log{ display:flex; flex-direction:column; gap:10px; margin:14px 0 4px; max-height:380px; overflow-y:auto; padding-right:2px; }
+      .chat-log{ display:flex; flex-direction:column; gap:10px; margin:8px 0 4px; max-height:240px; overflow-y:auto; padding-right:2px; }
       .chat-row{ display:flex; gap:8px; align-items:flex-start; }
       .chat-row.me{ justify-content:flex-end; }
       .chat-bubble{ max-width:78%; padding:10px 13px; border-radius:16px; font-size:14.5px; line-height:1.65; background:var(--card-strong); border:1px solid var(--stroke); white-space:pre-wrap; word-break:break-word; }
@@ -560,6 +560,14 @@
       .chat-input{ display:flex; gap:8px; margin-top:10px; }
       .chat-input input{ flex:1 1 auto; min-width:0; height:42px; padding:8px 12px; border-radius:12px; border:1px solid var(--stroke); background:var(--input); font:inherit; font-size:14.5px; }
       .chat-foot{ font-size:12px; color:var(--text3); }
+      /* ---------- 小助手更好上手（2026-12-05 v16） ---------- */
+      .chat-intro{ font-size:13.5px; line-height:1.6; color:var(--text2); margin:8px 0 0; }
+      .chat-chips-top{ margin:8px 0 0; }
+      .chat-chips-label{ font-size:13px; font-weight:700; color:var(--text2); margin-bottom:8px; }
+      .chat-chips .chip{ font-size:12.5px; padding:7px 10px; }
+      .chat-avatar-btn{ border-color:var(--honey) !important; background:color-mix(in srgb, var(--honey) 16%, transparent); font-weight:700; }
+      .chat-input input{ height:48px; padding:10px 14px; font-size:16px; }
+      .chat-input .btn{ min-height:48px; padding:0 20px; font-weight:700; }
       /* ---------- 快捷记一笔 / 更多选项（2026-12-05 简化轮） ---------- */
       .quick-strip{ padding:14px 16px; }
       .qs-label{ font-size:13px; font-weight:700; color:var(--text2); margin-bottom:8px; }
@@ -2247,7 +2255,6 @@
         }
         /* E20 首页第一行就是问候语；E10 首屏只留胶囊＋心情卡＋今日计划，其余摘要收进「更多」 */
         return '<div style="margin:0 2px 10px"><div class="greet">世界很大，先照顾好自己。</div>' +
-          '<div class="greet-en">The world is big; take care of yourself first.</div>' +
           '<div style="margin-top:8px;font-size:13px;color:var(--text2)">' + esc(dateLine) + (overdue ? " · 有 " + overdue + " 条待办已过期" : "") + "</div></div>" +
           '<section class="glass card style-hero" data-test="style-hero"><h2>外观主题</h2><p class="hint">点一张卡片换一套风格，马上生效。</p><div class="style-row">' + styleQuickHTML() + modeToggleBtnHTML() + "</div></section>" +
           capsulesHTML() +
@@ -2255,9 +2262,9 @@
           todaySummaryHTML() +
           quickGridHTML() +
           '<div class="grid2">' +
-            '<section class="glass card"><h2>今日计划</h2><p class="hint">点方框就能打勾，和「今日计划」页是同一份数据。</p><div id="homeTodos">' + homeTodayHTML() + "</div>" +
+            '<section class="glass card"><h2>今日计划</h2><p class="hint">点方框就能打勾。</p><div id="homeTodos">' + homeTodayHTML() + "</div>" +
               '<div style="margin-top:12px"><button type="button" class="btn ghost sm" data-action="goto" data-page="plan">管理今日计划</button></div></section>' +
-            '<section class="glass card"><h2>快速备忘</h2><p class="hint">随手记一句，记完就留在这里。</p>' +
+            '<section class="glass card"><h2>快速备忘</h2><p class="hint">随手记一句。</p>' +
               '<div class="memo-row"><input id="memoInput" type="text" placeholder="比如：下午去打印资料" maxlength="200" />' +
               '<button type="button" class="btn" data-action="memo-add">记下</button></div>' +
               '<div id="homeMemos" style="margin-top:8px">' + homeMemosHTML() + "</div></section>" +
@@ -2304,7 +2311,7 @@
           .sort(function(a,b){ return a.date < b.date ? -1 : 1; });
         var future = DB.todos.filter(function(t){ return !t.deleted_at && t.date > today; })
           .sort(function(a,b){ return a.date < b.date ? -1 : 1; });
-        var h = headHTML("今日计划", "点日历上的日期只看那一天；待办可以排到任意日期，也能跨天改期（点「移到明天」或在日历里选好日期再添加）。",
+        var h = headHTML("今日计划", "点日期只看当天，待办可以跨天改期。",
           '<button type="button" class="btn" data-action="todo-add">＋ 添加待办</button>');
         h += '<div class="stack">';
         h += '<section class="glass card">' + calendarHTML() + "</section>";
@@ -2526,25 +2533,38 @@
         var log = document.getElementById("chatLog");
         if(log) log.scrollTop = log.scrollHeight;
       }
+      function qaShortParts(text){
+        var t = String(text || "");
+        var m = t.match(/^[^。！？]*[。！？]/);
+        if(!m) return { short: t, rest: "" };
+        return { short: m[0], rest: t.slice(m[0].length) };
+      }
       function qaChatHTML(){
-        var h = '<section class="glass card chat-card" style="margin-top:18px" data-test="qa-chat">';
+        var h = '<section class="glass card chat-card" style="margin-top:12px" data-test="qa-chat">';
         h += '<div class="chat-head"><span class="chat-avatar" aria-hidden="true">' + qaAvatar() + '</span><div style="flex:1 1 auto;min-width:0"><div class="chat-name">小助手</div><div class="chat-sub">只回答健身和饮食方面的问题</div></div>' +
-          '<button type="button" class="btn ghost sm" style="white-space:nowrap" data-action="qa-avatar-toggle">' + (ui.qaAvatarOpen ? "收起形象" : "换形象") + "</button></div>";
+          '<button type="button" class="btn ghost sm chat-avatar-btn" style="white-space:nowrap" data-action="qa-avatar-toggle">' + (ui.qaAvatarOpen ? "收起形象" : "换形象") + "</button></div>";
         if(ui.qaAvatarOpen){
           h += '<div class="chat-pick">' + QA_AVATARS.map(function(av, i){
             return '<button type="button" class="' + (qaAvatar() === av ? "on" : "") + '" data-action="qa-avatar-pick" data-i="' + i + '" aria-label="换成' + QA_AVATAR_NAMES[i] + '">' + av + "</button>";
           }).join("") + "</div>";
         }
         var msgs = Array.isArray(DB.qaChat) ? DB.qaChat : [];
+        h += '<div class="chat-intro">健身、吃饭的事都能问，点下面就能问，不用打字。</div>';
+        h += '<div class="chat-chips-top"><div class="chat-chips">' + QA_QUICK.map(function(q){
+          return '<button type="button" class="chip" data-action="qa-chip" data-q="' + esc(q) + '">' + esc(q) + "</button>";
+        }).join("") + "</div></div>";
         h += '<div class="chat-log" id="chatLog">';
         if(!msgs.length && !ui.qaThinking){
-          h += '<div class="chat-row"><span class="chat-avatar sm" aria-hidden="true">' + qaAvatar() + '</span><div class="chat-bubble">你好，我是你的健身饮食小助手！可以问我运动、吃饭的事，比如“跑步前要热身多久？”或者“运动后吃什么好？”</div></div>';
+          h += '<div class="chat-row"><span class="chat-avatar sm" aria-hidden="true">' + qaAvatar() + '</span><div class="chat-bubble">你好，健身、吃饭的事都可以问我。</div></div>';
         }
         msgs.forEach(function(m){
           if(m.role === "user"){
             h += '<div class="chat-row me"><div class="chat-bubble">' + esc(m.text) + "</div></div>";
           } else {
-            h += '<div class="chat-row"><span class="chat-avatar sm" aria-hidden="true">' + qaAvatar() + '</span><div class="chat-bubble">' + esc(m.text) + "</div></div>";
+            var bp = qaShortParts(m.text);
+            var expanded = ui.qaExpanded && ui.qaExpanded[m.ts];
+            var showText = (expanded || !bp.rest) ? m.text : bp.short;
+            h += '<div class="chat-row"><span class="chat-avatar sm" aria-hidden="true">' + qaAvatar() + '</span><div class="chat-bubble">' + esc(showText) + (bp.rest ? ' <button type="button" class="text-btn chat-expand" data-action="qa-expand" data-ts="' + m.ts + '">' + (expanded ? "收起" : "展开") + "</button>" : "") + "</div></div>";
             if(m.follow && m.follow.length){
               h += '<div class="chat-follow">' + m.follow.map(function(f){
                 return '<button type="button" class="chip" data-action="qa-follow" data-q="' + esc(f) + '">' + esc(f) + "</button>";
@@ -2556,9 +2576,6 @@
           h += '<div class="chat-row thinking"><span class="chat-avatar sm" aria-hidden="true">' + qaAvatar() + '</span><div class="chat-bubble">正在思考…</div></div>';
         }
         h += "</div>";
-        h += '<div class="chat-chips">' + QA_QUICK.map(function(q){
-          return '<button type="button" class="chip" data-action="qa-chip" data-q="' + esc(q) + '">' + esc(q) + "</button>";
-        }).join("") + "</div>";
         h += '<div class="chat-input"><input id="qa-chat-input" type="text" placeholder="问问运动或饮食的事…" value="' + esc(ui.qaInput || "") + '" maxlength="100" /><button type="button" class="btn" data-action="qa-send">发送</button></div>';
         h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px"><span class="chat-foot">仅供参考，不是医疗建议。</span><button type="button" class="btn ghost sm" data-action="qa-clear">清空对话</button></div>';
         h += "</section>";
@@ -2723,7 +2740,7 @@
         h += foodAnaHTML();
         h += foldSectionHTML("fitness-calendar", "打卡日历", "", '<p class="hint">点某天只看当天。</p>' + fitnessCalHTML(), "margin-top:18px");
         var tpls = DB.templates || [];
-        var tplInner = '<p class="hint">常练的运动存成模板，点「开始训练」就按上次的组数、次数和重量直接生成今天的记录。</p>' +
+        var tplInner = '<p class="hint">存成模板，下次一键开始。</p>' +
           '<div style="margin-bottom:8px"><button type="button" class="btn ghost sm" data-action="template-add">＋ 新建模板</button></div>';
         tplInner += tpls.length ? tpls.map(function(tp){
           return '<div class="row-item">' + workoutIconHTML(tp, true) + '<div class="main"><div class="title">' + esc(tp.name) + '</div><div class="meta">默认时长 ' + (+tp.duration || 0) + ' 分钟</div></div>' +
@@ -2742,7 +2759,7 @@
         h += "</section>";
         var future = DB.meals.filter(function(m){ return !m.deleted_at && m.date > todayStr(); })
           .sort(function(a,b){ return a.date < b.date ? -1 : 1; });
-        h += '<section class="glass card" style="margin-top:18px"><h2>饮食记录</h2><p class="hint">一天三餐记下来，也可以提前把后面几天的餐排好。</p>' +
+        h += '<section class="glass card" style="margin-top:18px"><h2>饮食记录</h2><p class="hint">一天三餐记下来。</p>' +
           '<div style="margin-bottom:10px"><button type="button" class="btn" data-action="meal-add">＋ 记录一餐</button></div>' +
           '<div class="date-nav" style="margin-bottom:8px">' +
           '<button type="button" class="btn ghost sm" data-action="meal-prev">← 前一天</button>' +
@@ -2786,7 +2803,7 @@
           var ic = gameIcon(g);
           items.push({ key: "", name: g.name, img: ic.img || "", initial: ic.initial, bg: ic.bg, id: g.id, status: g.status });
         });
-        return '<section class="glass card game-pool"><h2>可选游戏</h2><p class="hint">点一下图标就能选区加入；按住拖也行，拖时靠近屏幕边沿页面会自动滚，底部还会出现投放条。</p>' +
+        return '<section class="glass card game-pool"><h2>可选游戏</h2><p class="hint">点一下就能加入，也能按住拖。</p>' +
           '<div class="game-pool-grid">' + items.map(function(it){
             var inner = it.img ? '<img src="' + it.img + '" alt="" draggable="false" />' : esc(it.initial);
             return '<div class="gi-tile game-pool-item" data-drag="pool" data-key="' + esc(it.key) + '" data-id="' + esc(it.id) + '" data-name="' + esc(it.name) + '" role="button" tabindex="0" aria-label="拖动' + esc(it.name) + '"><span class="gi-box" style="background:' + it.bg + '">' + inner + '</span><span class="gi-name">' + esc(it.name) + '</span>' +
@@ -3058,7 +3075,7 @@
         var upd = DATA_VERSION + " " + pad(now.getHours()) + ":" + pad(now.getMinutes());
         var headBtns = '<span style="display:inline-flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn" data-action="info-add">＋ 添加信息</button>' +
           (missing ? '<button type="button" class="btn ghost" data-action="info-restore-seeds">恢复内置信息（缺 ' + missing + " 条）</button>" : "") + "</span>";
-        return headHTML("信息搜集平台", "视频区在竞赛信息上面；首页摘要每天最多显示 3 条资讯（竞赛 / 考研 / 视频各 1 条轮换）。",
+        return headHTML("信息搜集平台", "竞赛、考研、视频都在这里。",
           headBtns) +
           titleCardHTML("info", "radar", "信息搜集平台", "已收录 " + total + " 条 · 来源已核实 · 截止时间以官网为准") +
           '<div class="update-bar"><span class="daily-badge">每日更新</span><span style="font-size:12px">最后更新：' + upd + '</span>' +
@@ -3070,13 +3087,12 @@
             '<div class="up-top"><span class="up-avatar" aria-hidden="true">框</span><div>' +
             '<div class="up-kicker">B 站 UP 主 · 视频库入口</div>' +
             '<div class="up-name" style="font-size:20px">取景框看世界</div>' +
-            '<div class="up-lines">复旦博士 / B 站大学辅导员<br>406.4万粉丝 / 2023百大UP主</div>' +
+            '<div class="up-lines">复旦博士 / B 站大学辅导员</div>' +
             '</div></div>' +
             '<div class="up-stats">' +
               '<div class="up-stat"><b>406.4 万</b><span>粉丝</span></div>' +
-              '<div class="up-stat"><b>2023 百大</b><span>百大 UP 主</span></div>' +
+              '<div class="up-stat"><b>2023</b><span>百大 UP 主</span></div>' +
               '<div class="up-stat"><b>151 条</b><span>视频总数</span></div>' +
-              '<span class="up-count-pill" style="align-self:center">151 条视频</span>' +
             '</div>' +
             '<button type="button" class="up-enter" data-action="info-enter-videos">进入视频库 →</button>' +
           '</section>' +
@@ -3156,7 +3172,7 @@
         var counts = {};
         liveList("resources").forEach(function(r){ counts[r.category] = (counts[r.category] || 0) + 1; });
         var missingRes = SEED_RESOURCES.length - liveList("resources").filter(function(r){ return r.seed; }).length;
-        return headHTML("学习资料平台", "内置 128 条已核实资料：考研真题 21 条、四六级真题 32 条、名校期中期末试卷 22 条、专业试卷 48 条、效率工具 5 条（PDF 直链 110 条、网页版 6 条、仓库/目录入口 3 条、网站 5 条）。Word 版已核实 4 条。",
+        return headHTML("学习资料平台", "内置 128 条已核实资料，点分类只看那一类。",
           '<span style="display:inline-flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn" data-action="res-add">＋ 添加资料</button>' +
           (missingRes > 0 ? '<button type="button" class="btn ghost" data-action="res-restore-seeds">恢复内置资料（缺 ' + missingRes + " 条）</button>" : "") + "</span>") +
           titleCardHTML("resource", "cap", "学习资料平台", "共 " + total + " 条 · 本地保存") +
@@ -3208,21 +3224,21 @@
         var lb = DB.settings && DB.settings.lastBackupAt;
         var trash = trashEntries();
         var mode = modeSetting(), darkNow = isDark();
-        var modeCard = '<section class="glass card mode-card"><h2>深夜模式</h2><p class="hint">晚上看不刺眼；只换外观，不动任何数据。选择只存在当前设备的浏览器里。</p>' +
+        var modeCard = '<section class="glass card mode-card"><h2>深夜模式</h2><p class="hint">晚上看不刺眼，只换外观。</p>' +
           '<div class="mode-row"><button type="button" class="switch" role="switch" aria-checked="' + (darkNow ? "true" : "false") + '" aria-label="深夜模式开关" data-action="mode-toggle"><span class="knob">' + ICONS[darkNow ? "moon" : "sun"] + '</span></button>' +
           '<div class="mode-state"><div class="ms1">' + (darkNow ? "深夜模式已开" : "当前是日间模式") + '</div>' +
           '<div class="ms2">' + (mode === "auto" ? "正在跟随系统：系统现在是" + (systemDark() ? "深色" : "浅色") + "，系统变了这里会自动跟着变。点开关可以手动固定。" : "已手动固定为" + (darkNow ? "深夜" : "日间") + "模式，不再跟随系统。") + '</div></div>' +
           (mode !== "auto" ? '<button type="button" class="btn ghost sm" data-action="mode-auto">改回跟随系统</button>' : '<span class="tag blue">跟随系统中</span>') +
           '</div></section>';
         var styleCur = styleSetting();
-        var styleCard = '<section class="glass card"><h2>外观主题</h2><p class="hint">5 版风格随便换，点一下立即生效；选择只存在当前设备的浏览器里，关掉重开还是这一版。和上面的深夜模式互不影响，都能用。</p>' +
+        var styleCard = '<section class="glass card"><h2>外观主题</h2><p class="hint">点一下立即生效，关掉重开还是这一版。</p>' +
           '<div class="appear-grid">' +
           [["glass","玻璃","苹果毛玻璃 · 半透明磨砂"],["tech","科技","深色霓虹 · 硬朗线条"],["cartoon","卡通","暖色圆润 · 活泼可爱"],["mono","简约黑白","纯黑白灰 · 扁平极简"],["autonight","日夜","跟随系统 · 自动切换"]].map(function(t){
             var on = styleCur === t[0];
             return '<button type="button" class="appear-card ap-' + t[0] + (on ? " on" : "") + '" data-action="style-set" data-style-val="' + t[0] + '" aria-pressed="' + on + '">' + themePrevHTML("pv-" + t[0], on, true) + '<span class="ap-name"><span aria-hidden="true">' + (STYLE_DECO[t[0]] || "") + "</span>" + t[1] + (on ? '<span class="ap-on">使用中</span>' : "") + '</span><span class="ap-desc">' + t[2] + "</span></button>";
           }).join("") + "</div></section>";
         var reduceOn = !!(DB.settings && DB.settings.reduceMotion);
-        var reduceCard = '<section class="glass card"><h2>减动效 / 省电</h2><p class="hint">打开后全部卡片退化为纯色底＋1px 描边、所有动效关闭，老手机更流畅、更省电。系统开了「减动效」时也会自动同样处理。</p>' +
+        var reduceCard = '<section class="glass card"><h2>减动效 / 省电</h2><p class="hint">打开后动效全关，老手机更流畅。</p>' +
           '<div class="mode-row"><button type="button" class="switch" role="switch" aria-checked="' + (reduceOn ? "true" : "false") + '" aria-label="减动效开关" data-action="reduce-toggle"><span class="knob"></span></button>' +
           '<div class="mode-state"><div class="ms1">' + (reduceOn ? "减动效已开" : "减动效未开") + '</div><div class="ms2">只改外观和动效，不动任何数据。</div></div></div></section>';
         var netCard = '<section class="glass card"><h2>内容更新与数据存放</h2>' +
@@ -3244,11 +3260,11 @@
           '组件变量：--r-card · --r-panel · --gap-card · --pad-card · --btn-h · --input-h · --nav-h 等，随 data-style 切换。</p>', "");
         return headHTML("数据与设置", "备份、恢复、回收站、清空和外观设置都在这里。") +
           '<div class="stack">' + modeCard + styleCard + reduceCard + netCard + tokenCard +
-          '<section class="glass card"><h2>备份与恢复</h2><p class="hint">导出会把全部数据打成一个 JSON 文件下载下来；换设备或清了数据，用导入把备份文件选回来就能恢复。导入前会先校验文件，坏文件会被拒绝、不会覆盖现有数据。</p>' +
+          '<section class="glass card"><h2>备份与恢复</h2><p class="hint">导出成一个文件；换设备或清了数据，用导入恢复。</p>' +
             '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="btn big" data-action="export">导出备份</button>' +
             '<button type="button" class="btn ghost" data-action="import">导入备份恢复</button></div>' +
             '<div class="kv" style="margin-top:10px"><span>最近一次备份</span><b>' + (lb ? esc(fmtTime(lb)) : "还没有备份过") + '</b></div></section>' +
-          foldSectionHTML("set-snaps", "自动备份快照", SNAPS.length + " 份", '<p class="hint">每天第一次打开会自动存一份全量快照，同日不重复，只保留最近 30 份；标了「长期保留」的不会被清掉。恢复某份快照前，会先把当前数据另存一份「恢复前安全备份」。</p>' +
+          foldSectionHTML("set-snaps", "自动备份快照", SNAPS.length + " 份", '<p class="hint">每天第一次打开自动存一份，只留最近 30 份。</p>' +
             (SNAPS.length ? SNAPS.map(function(s){
               return '<div class="row-item"><div class="main"><div class="title">' + esc(fmtTime(s.at)) +
                 (s.label ? ' <span class="tag blue">' + esc(s.label) + "</span>" : "") +
@@ -3274,7 +3290,7 @@
             themes.map(function(t){
               return '<span style="text-align:center"><button type="button" class="theme-dot' + (theme === t[0] ? " on" : "") + '" data-action="theme" data-theme="' + t[0] + '" style="background:linear-gradient(125deg,var(--g1),var(--g2),var(--g3))" aria-label="' + t[1] + '"></button><div style="font-size:12.5px;color:var(--text2);margin-top:5px">' + t[1] + "</div></span>";
             }).join("") + "</div></section>" +
-          '<section class="glass card danger-zone"><h2>清空全部数据</h2><p class="hint">会把 7 个模块的数据一次清光，清之前先导出一份备份更稳妥。备份快照会保留，清完后还能从上面的快照恢复。</p>' +
+          '<section class="glass card danger-zone"><h2>清空全部数据</h2><p class="hint">会把 7 个模块的数据一次清光，先导出备份更稳妥。</p>' +
             '<button type="button" class="btn danger" data-action="clear">清空全部数据</button></section>' +
           "</div>";
       }
@@ -3847,6 +3863,12 @@
         if(action === "qa-avatar-pick"){
           DB.qaAvatar = parseInt(el.getAttribute("data-i"), 10) || 0;
           ui.qaAvatarOpen = false; save(); render(); return;
+        }
+        if(action === "qa-expand"){
+          if(!ui.qaExpanded) ui.qaExpanded = {};
+          var ets = +el.getAttribute("data-ts");
+          ui.qaExpanded[ets] = !ui.qaExpanded[ets];
+          render(); return;
         }
         if(action === "news-toggle"){
           ui.newsOpen = !ui.newsOpen; render(); return;
