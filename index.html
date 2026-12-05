@@ -99,7 +99,7 @@
 
       /* ---------- content ---------- */
       main{ flex:1 1 auto; min-width:0; }
-      .page-head{ display:flex; align-items:flex-end; justify-content:space-between; gap:14px; flex-wrap:wrap; margin:6px 2px 18px; }
+      .page-head{ display:flex; align-items:flex-end; justify-content:space-between; gap:14px; flex-wrap:wrap; margin:6px 2px 22px; }
       .page-head h1{ margin:0; font-size:29px; font-weight:700; letter-spacing:-.02em; }
       .page-head .sub{ margin-top:5px; font-size:14px; color:var(--text2); }
       .glass{
@@ -107,12 +107,12 @@
         backdrop-filter:blur(22px) saturate(170%); -webkit-backdrop-filter:blur(22px) saturate(170%);
         box-shadow:var(--shadow-sm);
       }
-      .card{ padding:20px; }
+      .card{ padding:26px; }
       .card h2{ margin:0 0 4px; font-size:17px; font-weight:650; }
-      .card .hint{ font-size:13px; color:var(--text2); margin:0 0 12px; }
-      .stack{ display:flex; flex-direction:column; gap:18px; }
-      .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-      .grid3{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+      .card .hint{ font-size:12.5px; color:var(--text2); margin:0 0 14px; line-height:1.6; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+      .stack{ display:flex; flex-direction:column; gap:26px; }
+      .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+      .grid3{ display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
       @media (max-width:1080px){ .grid3{ grid-template-columns:1fr 1fr; } .grid2{ grid-template-columns:1fr; } }
 
       .btn{
@@ -150,7 +150,10 @@
       .todo .t{ flex:1 1 auto; min-width:0; font-size:15.5px; overflow-wrap:anywhere; }
       .todo.done .t{ color:var(--text3); text-decoration:line-through; }
       .todo.overdue .t{ color:var(--danger); font-weight:600; }
-      .tag{ flex:0 0 auto; font-size:11.5px; font-weight:600; padding:3px 9px; border-radius:980px; background:var(--hover); color:var(--text2); }
+      /* v13 行内小按钮文字不拆字、标题不断词（第 4 点换行参差） */
+      .todo .btn, .row-item .btn{ white-space:nowrap; }
+      .todo .t, .row-item .title{ overflow-wrap:break-word; }
+      .tag{ flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; min-width:52px; height:22px; box-sizing:border-box; font-size:11.5px; font-weight:600; line-height:1; white-space:nowrap; vertical-align:middle; padding:3px 10px; border-radius:980px; background:var(--hover); color:var(--text2); }
       .tag.red{ background:var(--danger-bg); color:var(--danger); }
       .tag.orange{ background:var(--warn-bg); color:var(--warn); }
       .tag.green{ background:var(--ok-bg); color:var(--ok); }
@@ -238,6 +241,22 @@
       .gi-name{ font-size:11.5px; font-weight:600; line-height:1.3; text-align:center; }
       .gi-check{ position:absolute; top:-6px; right:-6px; width:20px; height:20px; border-radius:50%; background:var(--sel-bg); color:var(--sel-fg); font-size:12px; font-weight:800; line-height:1; display:none; align-items:center; justify-content:center; box-shadow:0 3px 9px color-mix(in srgb, var(--c-ink) 30%, transparent); }
       .gi-tile.on .gi-check{ display:inline-flex; }
+      /* 游戏拖拽（2026-12-05）：可选游戏区＋pointer/touch 拖拽，手机触屏可用 */
+      .game-pool{ margin-bottom:18px; }
+      .game-pool-grid{ display:grid; grid-template-columns:repeat(6,1fr); gap:10px; margin-top:12px; }
+      @media (max-width:560px){ .game-pool-grid{ grid-template-columns:repeat(4,1fr); } }
+      .game-pool-item{ touch-action:none; user-select:none; -webkit-user-select:none; cursor:grab; }
+      .game-pool-item:active{ cursor:grabbing; }
+      .game-pool-item img{ -webkit-user-drag:none; }
+      .pool-tag{ position:absolute; left:50%; transform:translateX(-50%); bottom:-7px; font-size:10.5px; font-weight:700; color:var(--text); background:var(--card); border:1px solid var(--stroke); border-radius:980px; padding:1px 7px; white-space:nowrap; }
+      .game-drag-handle{ flex:0 0 44px; display:flex; touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none; }
+      .game-drag-handle:active{ cursor:grabbing; }
+      .game-grid section.drop-on{ outline:2px dashed var(--honey); outline-offset:5px; border-radius:16px; background:color-mix(in srgb, var(--honey) 8%, transparent); }
+      .drag-ghost{ position:fixed; z-index:9999; pointer-events:none; display:flex; flex-direction:column; align-items:center; gap:4px; width:64px; transform:translate(-50%,-50%) scale(1.06); opacity:.96; filter:drop-shadow(0 8px 16px rgba(0,0,0,.35)); }
+      .drag-ghost .gi-box{ width:52px; height:52px; border-radius:15px; font-size:23px; }
+      .drag-ghost .gi-box img{ width:52px; height:52px; border-radius:15px; }
+      .drag-ghost-name{ font-size:11.5px; font-weight:700; color:var(--text); background:var(--card); border:1px solid var(--stroke); border-radius:980px; padding:2px 8px; white-space:nowrap; }
+      body.dragging-game{ user-select:none; -webkit-user-select:none; }
       .gi-colors{ margin-top:12px; }
       .gi-colors-lab{ font-size:12.5px; font-weight:600; color:var(--text2); margin-bottom:7px; }
       .gi-swatches{ display:flex; gap:8px; flex-wrap:wrap; }
@@ -316,7 +335,7 @@
 
       /* ---------- responsive ---------- */
       @media (max-width:860px){
-        .app{ flex-direction:column; padding:12px; gap:14px; }
+        .app{ flex-direction:column; padding:12px; gap:14px; align-items:stretch; }
         .sidebar{ position:static; flex:none; width:100%; padding:14px; }
         .side-date{ border-bottom:0; margin-bottom:8px; padding-bottom:2px; }
         .side-foot{ display:none; }
@@ -393,7 +412,7 @@
         background:linear-gradient(150deg, color-mix(in srgb, var(--c-white) 9%, transparent), color-mix(in srgb, var(--c-white) 1.5%, transparent) 55%), var(--card);
         box-shadow:inset 0 1.5px 0 color-mix(in srgb, var(--c-white) 15%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--c-ink) 38%, transparent), var(--shadow-sm);
       }
-      .card{ padding:22px; }
+      .card{ padding:28px; }
       .card h2::before{
         content:""; display:inline-block; width:8px; height:8px; border-radius:50%;
         background:var(--mc, var(--accent)); margin-right:9px; vertical-align:2px;
@@ -495,7 +514,7 @@
       }
 
       /* ---------- 胶囊数据卡（首页，Work Buddy 式） ---------- */
-      .caps{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:8px; }
+      .caps{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:18px; }
       @media (min-width:861px){ .caps{ grid-template-columns:repeat(4,1fr); } }
       .cap{
         display:flex; align-items:center; gap:10px; min-height:58px; padding:12px 18px;
@@ -532,16 +551,16 @@
       .chat-input{ display:flex; gap:8px; margin-top:10px; }
       .chat-input input{ flex:1 1 auto; min-width:0; height:42px; padding:8px 12px; border-radius:12px; border:1px solid var(--stroke); background:var(--input); font:inherit; font-size:14.5px; }
       .chat-foot{ font-size:12px; color:var(--text3); }
-      .news-card{ padding:10px 16px; margin-bottom:10px; }
+      .news-card{ padding:16px 20px; margin-bottom:18px; }
       .news-head{ display:flex; align-items:center; gap:8px; }
       .news-head h2{ font-size:16px; margin:0; line-height:1.25; }
       .news-head .text-btn{ margin-left:auto; min-height:0; padding:2px 0; }
       .news-row{ display:flex; gap:8px; align-items:baseline; width:100%; text-align:left; padding:4px 0; border:0; border-bottom:1px solid var(--stroke); background:none; font:inherit; font-size:13.5px; line-height:1.45; cursor:pointer; min-height:0; }
       .news-row:last-child{ border-bottom:0; }
-      .news-row .nc{ flex:0 0 auto; font-size:12px; font-weight:700; color:var(--accent-ink); }
+      .news-row .nc{ flex:0 0 40px; text-align:center; font-size:12px; font-weight:700; color:var(--accent-ink); }
       .news-row .nt{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13.5px; }
       .news-row .nd{ flex:0 0 auto; font-size:12px; color:var(--text3); }
-      .sum-strip{ padding:8px 16px; margin-bottom:10px; display:flex; flex-wrap:wrap; gap:4px 14px; align-items:baseline; font-size:13.5px; }
+      .sum-strip{ padding:14px 20px; margin-bottom:18px; display:flex; flex-wrap:wrap; gap:6px 16px; align-items:baseline; font-size:13.5px; }
       .sum-strip .ss-lab{ font-weight:700; font-size:14px; }
       .sum-strip b{ font-size:15px; }
       .sum-strip .ss-empty{ color:var(--text2); }
@@ -553,7 +572,7 @@
 
       /* ---------- 信息平台：新闻卡 ---------- */
       .info-card{
-        position:relative; padding:15px 16px 13px; margin-bottom:12px; border-radius:18px;
+        position:relative; padding:20px 20px 18px; margin-bottom:18px; border-radius:18px;
         border:1px solid var(--stroke);
         background:linear-gradient(150deg, color-mix(in srgb, var(--c-white) 30%, transparent), color-mix(in srgb, var(--c-white) 4%, transparent) 55%), var(--card);
         backdrop-filter:blur(18px) saturate(150%); -webkit-backdrop-filter:blur(18px) saturate(150%);
@@ -564,7 +583,7 @@
       .info-card .ic-title{ font-size:15.5px; font-weight:650; line-height:1.45; overflow-wrap:anywhere; }
       .info-card .ic-title.playable{ cursor:pointer; }
       .info-card .ic-title.playable:hover{ color:var(--accent-ink); }
-      .info-card .ic-meta{ font-size:12px; color:var(--text2); margin-top:7px; line-height:1.7; overflow-wrap:anywhere; }
+      .info-card .ic-meta{ display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center; font-size:12px; color:var(--text2); margin-top:10px; line-height:1.6; overflow-wrap:anywhere; }
       .info-card .ic-note{ margin-top:9px; font-size:13.5px; line-height:1.65; color:var(--text); background:var(--note-bg); border-radius:12px; padding:9px 11px; overflow-wrap:anywhere; }
       .info-card .ic-actions{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:11px; }
       .info-card .ic-actions .spacer{ flex:1 1 auto; }
@@ -603,7 +622,7 @@
       }
       .fold-arrow{ flex:0 0 auto; font-size:16px; color:var(--text2); font-weight:700; }
       .fold-body{ margin-top:10px; }
-      .info-group{ padding:16px 18px; margin-bottom:16px; }
+      .info-group{ padding:22px 22px; margin-bottom:22px; }
       .vcover{
         position:relative; padding-top:56.25%; border-radius:12px; overflow:hidden; margin-bottom:10px;
         background:linear-gradient(135deg,var(--cover1),var(--cover2));
@@ -620,7 +639,7 @@
       .pager{ display:flex; align-items:center; justify-content:center; gap:10px; margin-top:12px; flex-wrap:wrap; }
       .pager .pg-info{ font-size:13.5px; color:var(--text2); font-weight:600; }
       .pager .btn[disabled]{ opacity:.4; pointer-events:none; }
-      .update-bar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:16px; font-size:13.5px; color:var(--text2); }
+      .update-bar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:20px; font-size:13.5px; color:var(--text2); }
       .daily-badge{ background:var(--ok-bg); color:var(--ok); font-weight:700; padding:3px 11px; border-radius:980px; font-size:12.5px; }
 
       /* ---------- UP 主大卡（取景框看世界入口） / 分区标题 ---------- */
@@ -678,12 +697,12 @@
       /* 微缩实景预览：主题色带＋迷你卡块＋文字行，配色只用色板变量与 color-mix 拼 */
       .pv{ position:relative; display:flex; flex-direction:column; border-radius:12px; padding:8px; }
       .pv-lg{ height:88px; }
-      .pv-sm{ height:40px; padding:5px; border-radius:9px; }
+      .pv-sm{ height:56px; padding:6px; border-radius:9px; }
       .pv-band{ display:block; height:13px; border-radius:5px; margin-bottom:7px; flex:0 0 auto; }
       .pv-sm .pv-band{ height:8px; border-radius:4px; margin-bottom:5px; }
       .pv-row{ display:flex; gap:6px; flex:0 0 auto; }
       .pv-mini{ flex:1 1 0; display:block; height:32px; border-radius:6px; }
-      .pv-sm .pv-mini{ height:17px; border-radius:4px; }
+      .pv-sm .pv-mini{ height:24px; border-radius:4px; }
       .pv-txt{ display:block; height:7px; width:52%; border-radius:4px; margin-top:auto; }
       .pv-check{
         position:absolute; top:-6px; right:-6px; width:20px; height:20px; border-radius:50%;
@@ -722,17 +741,28 @@
       .pv-autonight .pv-mini.alt{ background:var(--c-autobard); }
       .pv-autonight .pv-txt{ background:linear-gradient(90deg,color-mix(in srgb, var(--c-autolt) 82%, var(--c-ink)) 50%,var(--c-autobard) 50%); }
       /* 首页快速切换：5 张竖向迷你预览卡一排 */
-      .style-quick{ display:flex; align-items:stretch; gap:7px; flex-wrap:nowrap; flex:1 1 320px; max-width:520px; min-width:0; }
+      .style-quick{ display:flex; align-items:stretch; gap:10px; flex-wrap:nowrap; flex:1 1 320px; max-width:640px; min-width:0; }
       .sq-card{
-        flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:6px;
-        padding:6px; border:1.5px solid var(--stroke); border-radius:14px;
+        flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:7px;
+        padding:10px 8px; border:1.5px solid var(--stroke); border-radius:14px;
         background:var(--card); color:var(--text); cursor:pointer; font:inherit; text-align:left;
       }
       .sq-card.on{
         border-color:var(--honey);
         box-shadow:0 0 0 3px color-mix(in srgb, var(--honey) 24%, transparent), 0 10px 22px -10px color-mix(in srgb, var(--honey) 50%, transparent);
       }
-      .sq-name{ font-size:12px; font-weight:700; text-align:center; line-height:1.25; white-space:nowrap; }
+      .sq-name{ font-size:13.5px; font-weight:700; text-align:center; line-height:1.25; white-space:nowrap; }
+      .sq-deco{ font-size:15px; text-align:center; line-height:1; }
+      /* v13 首页主题专区卡片：描边更醒目，切换区单独成卡 */
+      .style-hero{ margin-bottom:20px; border:2px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+      .style-hero .style-row{ display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+      .style-hero .style-quick{ flex:1 1 320px; }
+      /* v13 窄屏：5 张切换卡改两行排布（3+2），不再横向溢出 */
+      @media (max-width:860px){
+        .style-quick{ flex-wrap:wrap; }
+        .style-quick .sq-card{ flex:1 1 30%; }
+        .style-hero .style-quick{ max-width:none; }
+      }
 
       /* ---------- 主题 · 科技（深色霓虹、硬朗线条） ---------- */
       html[data-style="tech"]{
@@ -982,6 +1012,34 @@
       }
       html[data-style="autonight"] .hub-tabs button{ backdrop-filter:none; -webkit-backdrop-filter:none; }
 
+
+      /* ---------- v13 大改版：五主题各自的视觉语言（不只是换颜色） ---------- */
+      /* 玻璃：柔光磨砂＋顶部高光线，页标题后一颗星 */
+      html[data-style="glass"] .glass{ border-top:1px solid color-mix(in srgb, var(--c-white) 85%, transparent); }
+      html[data-style="glass"] .page-head h1::after{ content:" \2726"; color:var(--accent); font-size:.62em; vertical-align:2px; }
+      /* 科技：等宽字体＋顶部霓虹线＋标题后方块标记 */
+      html[data-style="tech"] body{ font-family:ui-monospace,"SF Mono",Menlo,Consolas,"PingFang SC","Microsoft YaHei",monospace; }
+      html[data-style="tech"] .page-head h1{ letter-spacing:.08em; }
+      html[data-style="tech"] .glass{ border-top:2px solid var(--accent); }
+      html[data-style="tech"] .card h2::after{ content:" \259A"; color:var(--accent); font-size:11px; }
+      /* 卡通：角落小动物贴纸（不外链图片，emoji 字符）＋问候语和每张卡标题后爪印 */
+      html[data-style="cartoon"] body::before{ content:"\1F436"; position:fixed; top:70px; right:6px; width:auto; height:auto; background:none; filter:none; border-radius:0; font-size:40px; line-height:1; z-index:3; opacity:.92; pointer-events:none; }
+      html[data-style="cartoon"] body::after{ content:"\1F431"; position:fixed; bottom:122px; left:6px; width:auto; height:auto; background:none; filter:none; border-radius:0; font-size:36px; line-height:1; z-index:3; opacity:.92; pointer-events:none; }
+      html[data-style="cartoon"] .greet::after{ content:" \1F43E"; }
+      html[data-style="cartoon"] .card h2::after{ content:" \1F43E"; font-size:12px; }
+      /* 简约黑白：标题大字距＋卡标题下粗黑线＋方形圆点 */
+      html[data-style="mono"] .page-head h1{ letter-spacing:.1em; }
+      html[data-style="mono"] .card h2{ border-bottom:2px solid var(--text); padding-bottom:10px; margin-bottom:10px; }
+      html[data-style="mono"] .card h2::before{ border-radius:0; }
+      /* 日夜：页标题前日月标记（浅色太阳、深色月亮）＋顶部昼夜分界线 */
+      html[data-style="autonight"] .page-head h1::before{ content:"\2600  "; }
+      html[data-style="autonight"][data-dark="1"] .page-head h1::before{ content:"\1F319  "; }
+      @media (prefers-color-scheme: dark){ html[data-style="autonight"] .page-head h1::before{ content:"\1F319  "; } }
+      html[data-style="autonight"] .glass{ border-top:3px solid var(--accent); }
+      @media (max-width:860px){
+        html[data-style="cartoon"] body::before{ font-size:30px; top:64px; right:6px; }
+        html[data-style="cartoon"] body::after{ font-size:26px; bottom:116px; left:6px; }
+      }
       /* ================= E01 三层主题结构 =================
          第 1 层 原始色板（不动）：暖米 / 蜂蜜黄 / 蜂蜜棕 / 蓝绿 / 亮蓝绿 /
          珊红 / 墨字 / 纸白 / 冷蓝 / 炭黑 / 暖灰线 / 深夜底（具体值只写在 token 块里，组件区零裸色值）
@@ -995,15 +1053,15 @@
         --accent-soft:color-mix(in srgb, var(--accent) 22%, transparent);
         --sel-bg:#9a6508; --sel-fg:#ffffff;
         --icon-bg:rgba(127,127,140,.14);
-        --r-card:rgba(100,168,200,.18); --r-panel:rgba(255,110,90,.13); --gap-card:14px; --pad-card:rgba(96,74,44,.28);
+        --r-card:rgba(100,168,200,.18); --r-panel:rgba(255,110,90,.13); --gap-card:22px; --pad-card:rgba(96,74,44,.28);
         --btn-h:46px; --input-h:40px; --nav-h:rgba(80,64,30,.07);
       }
       html[data-dark="1"]{ --sel-bg:#f0b93f; --sel-fg:#241a02; --icon-bg:rgba(255,255,255,.12); }
-      html[data-style="glass"]{ --r-card:rgba(100,168,200,.18); --r-panel:rgba(255,110,90,.13); --gap-card:14px; }
-      html[data-style="tech"]{ --r-card:rgba(100,168,200,.18); --r-panel:rgba(255,110,90,.13); --gap-card:10px; --icon-bg:rgba(0,200,255,.12); }
-      html[data-style="cartoon"]{ --r-card:rgba(100,168,200,.18); --r-panel:rgba(255,110,90,.13); --gap-card:16px; --icon-bg:#ffe1a8; }
-      html[data-style="mono"]{ --r-card:rgba(100,168,200,.18); --r-panel:rgba(255,110,90,.13); --gap-card:14px; --icon-bg:#eeeeee; }
-      html[data-style="autonight"]{ --r-card:rgba(100,168,200,.18); --r-panel:rgba(255,110,90,.13); --gap-card:14px; }
+      html[data-style="glass"]{ --r-card:rgba(100,168,200,.18); --r-panel:rgba(255,110,90,.13); --gap-card:22px; }
+      html[data-style="tech"]{ --r-card:rgba(100,168,200,.18); --r-panel:rgba(255,110,90,.13); --gap-card:16px; --icon-bg:rgba(0,200,255,.12); }
+      html[data-style="cartoon"]{ --r-card:rgba(100,168,200,.18); --r-panel:rgba(255,110,90,.13); --gap-card:24px; --icon-bg:#ffe1a8; }
+      html[data-style="mono"]{ --r-card:rgba(100,168,200,.18); --r-panel:rgba(255,110,90,.13); --gap-card:22px; --icon-bg:#eeeeee; }
+      html[data-style="autonight"]{ --r-card:rgba(100,168,200,.18); --r-panel:rgba(255,110,90,.13); --gap-card:22px; }
       /* E01 补齐：第 1 层原始色板补充 26 个（纯白 / 墨色 / 卡通描边棕 / 开关深灰 / 太阳黄 / 天蓝 /
          奶油黄 / 桃橙 / 科技底色组 / 黑白灰组 / 日夜预览组）＋第 2 层语义变量 --cover1 / --cover2 / --cover-tx
          （视频封面占位）与 --hero1 / --hero2 / --hero3 / --hero-ink（UP 主大卡渐变与字色）。
@@ -1090,13 +1148,13 @@
       .field input, .field select, .searchbar input[type="search"]{ min-height:var(--input-h); }
       /* E26 列表行统一：≥56px＋1px 分隔 */
       .row-item{ min-height:56px; box-shadow:inset 0 -1px 0 var(--stroke); border-radius:10px; }
-      /* E27 字号层级 */
-      .page-head h1{ font-size:20px; }
-      .page-head .sub{ font-size:12px; }
-      .card h2{ font-size:14px; }
-      .fold-head .fh-title{ font-size:14px; }
-      .row-item .title{ font-size:14px; }
-      .info-card .ic-title{ font-size:16px; }
+      /* E27 字号层级（v13 拉大三级对比：页标题 24 / 卡标题 19 / 说明 12.5，标签数字另设一级） */
+      .page-head h1{ font-size:24px; }
+      .page-head .sub{ font-size:13px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+      .card h2{ font-size:19px; }
+      .fold-head .fh-title{ font-size:17px; }
+      .row-item .title{ font-size:15.5px; }
+      .info-card .ic-title{ font-size:18px; }
       /* E29 输入框与弹窗 */
       .field input, .field select, .field textarea, .searchbar input[type="search"]{ border-radius:13px; }
       .field input:focus, .field select:focus, .field textarea:focus, .searchbar input[type="search"]:focus{
@@ -1770,12 +1828,14 @@
           (on && !big ? '<span class="pv-using">使用中</span>' : "") +
           "</span>";
       }
+      /* v13：每个主题一个识别标记（玻璃星 / 科技方块 / 卡通小狗 / 简约横线 / 日夜太阳），切换区一眼区分 */
+      var STYLE_DECO = { glass:"\u2726", tech:"\u25C6", cartoon:"\uD83D\uDC36", mono:"\u25AC", autonight:"\u2600" };
       function styleQuickHTML(){
         var cur = styleSetting();
         return '<span class="style-quick" role="group" aria-label="切换外观主题">' +
           STYLE_LIST.map(function(t){
             var on = cur === t[0];
-            return '<button type="button" class="sq-card' + (on ? " on" : "") + '" data-action="style-set" data-style-val="' + t[0] + '" aria-pressed="' + on + '">' + themePrevHTML("pv-" + t[0], on, false) + '<span class="sq-name">' + t[1] + "</span></button>";
+            return '<button type="button" class="sq-card' + (on ? " on" : "") + '" data-action="style-set" data-style-val="' + t[0] + '" aria-pressed="' + on + '">' + themePrevHTML("pv-" + t[0], on, false) + '<span class="sq-deco" aria-hidden="true">' + (STYLE_DECO[t[0]] || "") + '</span><span class="sq-name">' + t[1] + "</span></button>";
           }).join("") + "</span>";
       }
       function modeToggleBtnHTML(){
@@ -2087,13 +2147,14 @@
             '</section>';
         }
         /* E20 首页第一行就是问候语；E10 首屏只留胶囊＋心情卡＋今日计划，其余摘要收进「更多」 */
-        return '<div style="margin:0 2px 6px"><div class="greet">世界很大，先照顾好自己。</div>' +
+        return '<div style="margin:0 2px 10px"><div class="greet">世界很大，先照顾好自己。</div>' +
           '<div class="greet-en">The world is big; take care of yourself first.</div>' +
-          '<div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span style="font-size:12px;color:var(--text2)">' + esc(dateLine) + (overdue ? " · 有 " + overdue + " 条待办已过期" : "") + "</span>" + styleQuickHTML() + modeToggleBtnHTML() + "</div></div>" +
+          '<div style="margin-top:8px;font-size:13px;color:var(--text2)">' + esc(dateLine) + (overdue ? " · 有 " + overdue + " 条待办已过期" : "") + "</div></div>" +
+          '<section class="glass card style-hero" data-test="style-hero"><h2>外观主题</h2><p class="hint">点一张卡片换一套风格，马上生效。</p><div class="style-row">' + styleQuickHTML() + modeToggleBtnHTML() + "</div></section>" +
           capsulesHTML() +
           newsHTML() +
           todaySummaryHTML() +
-          moodCardHTML() +
+          quickGridHTML() +
           '<div class="grid2">' +
             '<section class="glass card"><h2>今日计划</h2><p class="hint">点方框就能打勾，和「今日计划」页是同一份数据。</p><div id="homeTodos">' + homeTodayHTML() + "</div>" +
               '<div style="margin-top:12px"><button type="button" class="btn ghost sm" data-action="goto" data-page="plan">管理今日计划</button></div></section>' +
@@ -2102,13 +2163,13 @@
               '<button type="button" class="btn" data-action="memo-add">记下</button></div>' +
               '<div id="homeMemos" style="margin-top:8px">' + homeMemosHTML() + "</div></section>" +
           "</div>" +
-          foldSectionHTML("home-more", "更多", "4 个模块摘要",
+          foldSectionHTML("home-more", "更多", "4 个模块摘要 · 今天的状态",
             '<div class="grid3">' +
               sumCard("info", "radar", "最近的竞赛 / 考研信息", infoInner) +
               sumCard("health", "fit", "运动与饮食", healthInner) +
               sumCard("game", "game", "本周游戏时间", gameInner) +
               sumCard("resource", "cap", "最新学习资料", resInner) +
-            "</div>", "margin-top:6px") +
+            '</div><div style="margin-top:18px">' + moodCardHTML() + "</div>", "margin-top:6px") +
           '<div style="margin-top:6px">' + attentionHTML() + "</div>" + guideHTML;
       }
 
@@ -2590,7 +2651,7 @@
       function gameCardHTML(g){
         return '<div class="glass game-card" data-swipe="game-del" data-sid="' + g.id + '">' +
           '<button type="button" class="icon-btn game-del-x" data-action="game-del" data-id="' + g.id + '" aria-label="删除游戏">×</button>' +
-          '<div class="game-top">' + gameIconHTML(g, false) +
+          '<div class="game-top"><div class="game-drag-handle" data-drag="card" data-id="' + g.id + '" data-name="' + esc(g.name) + '">' + gameIconHTML(g, false) + '</div>' +
           '<div style="flex:1 1 auto;min-width:0"><div class="gname">' + esc(g.name) + '</div>' +
           '<div class="gmeta">累计 ' + esc(fmtDur(g.totalMinutes)) + " · 共 " + (g.sessions || []).length + " 次</div></div></div>" +
           '<div class="game-ops">' +
@@ -2598,17 +2659,38 @@
           '<select data-change="game-status" data-id="' + g.id + '" aria-label="游戏状态" style="padding:7px 10px;border-radius:980px;border:1px solid var(--stroke);background:var(--input)">' +
           ["想玩","在玩","已玩"].map(function(s){ return '<option value="' + s + '"' + (g.status === s ? " selected" : "") + ">" + s + "</option>"; }).join("") + "</select></div></div>";
       }
+      /* ================= 游戏可选区（2026-12-05 拖拽） =================
+         可选游戏 = 12 个预设真图标 ＋ 用户自己加的游戏（iconKey 为 custom 或名字对不上预设）。
+         已在清单里的会打上所在区的小标签；拖到区里，已有的就改状态，没有的就新建。 */
+      function gamePoolHTML(){
+        var items = GAME_ICON_PRESETS.map(function(p){
+          var ex = DB.games.filter(function(g){ return !g.deleted_at && (g.iconKey === p.key || (gamePresetByName(g.name) && gamePresetByName(g.name).key === p.key)); })[0];
+          return { key: p.key, name: p.name, img: GAME_ICON_IMGS[p.key] || "", initial: p.initial, bg: p.bg, id: ex ? ex.id : "", status: ex ? ex.status : "" };
+        });
+        liveList("games").forEach(function(g){
+          if(gamePresetByKey(g.iconKey) || gamePresetByName(g.name)) return;
+          var ic = gameIcon(g);
+          items.push({ key: "", name: g.name, img: ic.img || "", initial: ic.initial, bg: ic.bg, id: g.id, status: g.status });
+        });
+        return '<section class="glass card game-pool"><h2>可选游戏</h2><p class="hint">按住图标，拖到下面的“想玩”或“在玩”区里；想玩的拖到在玩也能直接挪过去。</p>' +
+          '<div class="game-pool-grid">' + items.map(function(it){
+            var inner = it.img ? '<img src="' + it.img + '" alt="" draggable="false" />' : esc(it.initial);
+            return '<div class="gi-tile game-pool-item" data-drag="pool" data-key="' + esc(it.key) + '" data-id="' + esc(it.id) + '" data-name="' + esc(it.name) + '" role="button" tabindex="0" aria-label="拖动' + esc(it.name) + '"><span class="gi-box" style="background:' + it.bg + '">' + inner + '</span><span class="gi-name">' + esc(it.name) + '</span>' +
+              (it.status ? '<span class="pool-tag">' + esc(it.status) + '</span>' : "") + "</div>";
+          }).join("") + "</div></section>";
+      }
       function renderGame(){
         var wr = weekRange(), weekMin = 0;
         liveList("games").forEach(function(g){ (g.sessions || []).forEach(function(s){ var d = parseD(s.date); if(d >= wr.start && d <= wr.end) weekMin += (+s.minutes || 0); }); });
         var h = headHTML("游戏娱乐", "想玩、在玩、已玩分开放，玩了多久随手记一笔。本周已玩 " + fmtDur(weekMin) + "。",
           '<button type="button" class="btn" data-action="game-add">＋ 添加游戏</button>');
+        h += gamePoolHTML();
         h += gameAnaHTML();
         h += '<div class="game-grid">';
         ["想玩","在玩","已玩"].forEach(function(st){
           var list = DB.games.filter(function(g){ return g.status === st && !g.deleted_at; });
           var open = ui.gameFolds[st] !== false;
-          h += '<section><button type="button" class="game-sec-head" data-action="game-fold" data-st="' + st + '" aria-expanded="' + open + '"><span class="gsh-title">' + st + '</span><span class="tag">' + list.length + ' 个</span><span class="fold-arrow">' + (open ? "▾" : "▸") + "</span></button>" +
+          h += '<section data-dropzone="' + st + '"><button type="button" class="game-sec-head" data-action="game-fold" data-st="' + st + '" aria-expanded="' + open + '"><span class="gsh-title">' + st + '</span><span class="tag">' + list.length + ' 个</span><span class="fold-arrow">' + (open ? "▾" : "▸") + "</span></button>" +
             (open ? (list.length ? list.map(gameCardHTML).join("") : '<div class="glass card" style="padding:16px">' + emptyActionHTML("暂无游戏", "＋ 添加游戏", "game-add") + "</div>") : "") + "</section>";
         });
         return h + "</div>";
@@ -2884,7 +2966,7 @@
             '</div>' +
             '<button type="button" class="up-enter" data-action="info-enter-videos">进入视频库 →</button>' +
           '</section>' +
-          '<section class="glass card" style="margin-bottom:16px"><div class="searchbar"><input type="search" id="infoSearch" placeholder="搜索标题、简介或来源…" value="' + esc(ui.infoQ) + '" /></div></section>' +
+          '<section class="glass card" style="margin-bottom:20px"><div class="searchbar"><input type="search" id="infoSearch" placeholder="搜索标题、简介或来源…" value="' + esc(ui.infoQ) + '" /></div></section>' +
           '<div id="infosList">' + infosListHTML() + "</div>";
       }
 
@@ -3023,7 +3105,7 @@
           '<div class="appear-grid">' +
           [["glass","玻璃","苹果毛玻璃 · 半透明磨砂"],["tech","科技","深色霓虹 · 硬朗线条"],["cartoon","卡通","暖色圆润 · 活泼可爱"],["mono","简约黑白","纯黑白灰 · 扁平极简"],["autonight","日夜","跟随系统 · 自动切换"]].map(function(t){
             var on = styleCur === t[0];
-            return '<button type="button" class="appear-card ap-' + t[0] + (on ? " on" : "") + '" data-action="style-set" data-style-val="' + t[0] + '" aria-pressed="' + on + '">' + themePrevHTML("pv-" + t[0], on, true) + '<span class="ap-name">' + t[1] + (on ? '<span class="ap-on">使用中</span>' : "") + '</span><span class="ap-desc">' + t[2] + "</span></button>";
+            return '<button type="button" class="appear-card ap-' + t[0] + (on ? " on" : "") + '" data-action="style-set" data-style-val="' + t[0] + '" aria-pressed="' + on + '">' + themePrevHTML("pv-" + t[0], on, true) + '<span class="ap-name"><span aria-hidden="true">' + (STYLE_DECO[t[0]] || "") + "</span>" + t[1] + (on ? '<span class="ap-on">使用中</span>' : "") + '</span><span class="ap-desc">' + t[2] + "</span></button>";
           }).join("") + "</div></section>";
         var reduceOn = !!(DB.settings && DB.settings.reduceMotion);
         var reduceCard = '<section class="glass card"><h2>减动效 / 省电</h2><p class="hint">打开后全部卡片退化为纯色底＋1px 描边、所有动效关闭，老手机更流畅、更省电。系统开了「减动效」时也会自动同样处理。</p>' +
@@ -3855,8 +3937,114 @@
         var dx = t.clientX - swipeStart.x, dy = t.clientY - swipeStart.y;
         var el = swipeStart.el;
         swipeStart = null;
-        if(dx < -70 && Math.abs(dy) < 45) doSoftDelete(el.getAttribute("data-swipe"), el.getAttribute("data-sid"));
+        if(!window.__gameDragMoved && dx < -70 && Math.abs(dy) < 45) doSoftDelete(el.getAttribute("data-swipe"), el.getAttribute("data-sid"));
       });
+
+      /* ================= 游戏拖拽（2026-12-05）：可选区 / 卡片图标 → 想玩 / 在玩 / 已玩 =================
+         不用 HTML5 原生拖拽（手机触屏上不好使），用 pointer 事件实现：
+         按住图标拖动 → 浮层图标跟手走 → 经过目标区时该区高亮 → 松手落入该区改状态。
+         拖完要压住两件事：左滑删除（touchend 里看 window.__gameDragMoved）和松手后的那次 click
+         （document 捕获阶段看 window.__gameDragClickBlock）。点选、弹窗、记时长都不动。 */
+      var gameDrag = null;
+      function gameDragFindGame(src){
+        if(src.id){
+          var g = DB.games.filter(function(x){ return x.id === src.id && !x.deleted_at; })[0];
+          if(g) return g;
+        }
+        if(src.key){
+          return DB.games.filter(function(x){ return !x.deleted_at && (x.iconKey === src.key || (gamePresetByName(x.name) && gamePresetByName(x.name).key === src.key)); })[0] || null;
+        }
+        return null;
+      }
+      function gameDragDrop(src, zone){
+        var ex = gameDragFindGame(src);
+        if(ex){
+          if(ex.status === zone){ toast("「" + ex.name + "」已经在「" + zone + "」了"); return; }
+          ex.status = zone;
+          ui.gameFolds[zone] = true;
+          save(); render(); toast("已把「" + ex.name + "」移到「" + zone + "」");
+          return;
+        }
+        DB.games.push({ id: uid(), name: src.name, status: zone, iconKey: src.key || "", iconBg: "", totalMinutes: 0, sessions: [], createdAt: Date.now() });
+        ui.gameFolds[zone] = true;
+        save(); render(); toast("已把「" + src.name + "」加到「" + zone + "」");
+      }
+      function gameDragZoneAt(x, y){
+        var el = document.elementFromPoint(x, y);
+        if(!el || !el.closest) return null;
+        var z = el.closest("[data-dropzone]");
+        return z ? z.getAttribute("data-dropzone") : null;
+      }
+      function gameDragCleanup(){
+        if(gameDrag && gameDrag.ghost) gameDrag.ghost.remove();
+        document.querySelectorAll(".game-grid section.drop-on").forEach(function(s){ s.classList.remove("drop-on"); });
+        document.body.classList.remove("dragging-game");
+        gameDrag = null;
+      }
+      content.addEventListener("pointerdown", function(e){
+        if(e.button != null && e.button !== 0) return;
+        var handle = (e.target && e.target.closest) ? e.target.closest("[data-drag]") : null;
+        if(!handle || !content.contains(handle)) return;
+        gameDrag = { handle: handle, src: { kind: handle.getAttribute("data-drag"), key: handle.getAttribute("data-key") || "", id: handle.getAttribute("data-id") || "", name: handle.getAttribute("data-name") || "" }, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, moved: false, ghost: null, overZone: null };
+      });
+      document.addEventListener("pointermove", function(e){
+        if(!gameDrag || e.pointerId !== gameDrag.pointerId) return;
+        var dx = e.clientX - gameDrag.startX, dy = e.clientY - gameDrag.startY;
+        if(!gameDrag.moved){
+          if(Math.abs(dx) + Math.abs(dy) < 10) return;
+          gameDrag.moved = true;
+          window.__gameDragMoved = true;
+          document.body.classList.add("dragging-game");
+          var gh = document.createElement("div");
+          gh.className = "drag-ghost";
+          var iconNode = gameDrag.handle.querySelector(".gi-box, .gic");
+          var box = document.createElement("div");
+          box.className = "gi-box";
+          if(iconNode){
+            var im = iconNode.tagName === "IMG" ? iconNode : iconNode.querySelector("img");
+            if(im){ var c = document.createElement("img"); c.src = im.src; c.alt = ""; box.appendChild(c); }
+            else { box.textContent = (iconNode.textContent || "").trim(); box.style.background = getComputedStyle(iconNode).backgroundColor; }
+          }
+          gh.appendChild(box);
+          var nm = document.createElement("span");
+          nm.className = "drag-ghost-name";
+          nm.textContent = gameDrag.src.name;
+          gh.appendChild(nm);
+          document.body.appendChild(gh);
+          gameDrag.ghost = gh;
+        }
+        if(gameDrag.ghost){
+          gameDrag.ghost.style.left = e.clientX + "px";
+          gameDrag.ghost.style.top = e.clientY + "px";
+        }
+        var zone = gameDragZoneAt(e.clientX, e.clientY);
+        if(zone !== gameDrag.overZone){
+          gameDrag.overZone = zone;
+          document.querySelectorAll(".game-grid section").forEach(function(s){
+            s.classList.toggle("drop-on", s.getAttribute("data-dropzone") === zone);
+          });
+        }
+        if(e.cancelable) e.preventDefault();
+      });
+      document.addEventListener("pointerup", function(e){
+        if(!gameDrag || e.pointerId !== gameDrag.pointerId) return;
+        var wasMoved = gameDrag.moved, src = gameDrag.src, zone = gameDrag.overZone;
+        gameDragCleanup();
+        if(wasMoved){
+          window.__gameDragClickBlock = true;
+          setTimeout(function(){ window.__gameDragClickBlock = false; }, 250);
+          setTimeout(function(){ window.__gameDragMoved = false; }, 200);
+          if(zone) gameDragDrop(src, zone);
+        }
+      });
+      document.addEventListener("pointercancel", function(e){
+        if(!gameDrag || e.pointerId !== gameDrag.pointerId) return;
+        gameDragCleanup();
+        setTimeout(function(){ window.__gameDragMoved = false; }, 200);
+      });
+      document.addEventListener("click", function(e){
+        if(window.__gameDragClickBlock){ e.stopPropagation(); e.preventDefault(); }
+      }, true);
 
       /* ================= 信息平台种子数据（助手搜集，2026-12-04 核实） =================
          规则：36 条文字信息（seed-info-序号）+ 151 条「取景框看世界」视频（seed-video-序号）
