@@ -560,6 +560,18 @@
       .chat-input{ display:flex; gap:8px; margin-top:10px; }
       .chat-input input{ flex:1 1 auto; min-width:0; height:42px; padding:8px 12px; border-radius:12px; border:1px solid var(--stroke); background:var(--input); font:inherit; font-size:14.5px; }
       .chat-foot{ font-size:12px; color:var(--text3); }
+      /* ---------- 快捷记一笔 / 更多选项（2026-12-05 简化轮） ---------- */
+      .quick-strip{ padding:14px 16px; }
+      .qs-label{ font-size:13px; font-weight:700; color:var(--text2); margin-bottom:8px; }
+      .qs-row{ display:flex; flex-wrap:wrap; gap:8px; }
+      .qchips{ display:flex; flex-wrap:wrap; gap:6px; margin:2px 0 12px; }
+      .qchips .chip.on{ border-color:var(--honey); background:color-mix(in srgb, var(--honey) 18%, transparent); }
+      .more-fields{ margin-top:2px; }
+      .more-fields summary{ cursor:pointer; font-size:14px; font-weight:600; color:var(--text2); padding:10px 2px; list-style:none; }
+      .more-fields summary::-webkit-details-marker{ display:none; }
+      .more-fields summary::after{ content:" \25be"; }
+      .more-fields[open ] summary::after{ content:" \25b4"; }
+      .more-fields:not([open]) > :not(summary){ display:none; }
       .news-card{ padding:16px 20px; margin-bottom:18px; }
       .news-head{ display:flex; align-items:center; gap:8px; }
       .news-head h2{ font-size:16px; margin:0; line-height:1.25; }
@@ -1772,8 +1784,12 @@
       }
       /* fields: [{name,label,type,options,value,placeholder,required,min,list}] */
       function formModal(title, fields, submitText, onSubmit){
+        var mainFields = fields.filter(function(f){ return !f.more; });
+        var moreFields = fields.filter(function(f){ return f.more; });
+        var formBody = mainFields.map(fieldHTML).join("");
+        if(moreFields.length) formBody += '<details class="more-fields"><summary>更多选项</summary>' + moreFields.map(fieldHTML).join("") + "</details>";
         modalBox.innerHTML = '<div class="mhead"><h3>' + esc(title) + '</h3><button type="button" class="modal-x" id="mclose" aria-label="关闭">×</button></div><form id="mform" novalidate>' +
-          fields.map(fieldHTML).join("") +
+          formBody +
           '<div class="mfoot"><button type="button" class="btn ghost" id="mcancel">取消</button>' +
           '<button type="submit" class="btn">' + esc(submitText || "保存") + "</button></div></form>";
         overlay.classList.add("open"); document.documentElement.classList.add("modal-open");
@@ -2513,7 +2529,7 @@
       function qaChatHTML(){
         var h = '<section class="glass card chat-card" style="margin-top:18px" data-test="qa-chat">';
         h += '<div class="chat-head"><span class="chat-avatar" aria-hidden="true">' + qaAvatar() + '</span><div style="flex:1 1 auto;min-width:0"><div class="chat-name">小助手</div><div class="chat-sub">只回答健身和饮食方面的问题</div></div>' +
-          '<button type="button" class="btn ghost sm" data-action="qa-avatar-toggle">' + (ui.qaAvatarOpen ? "收起形象" : "换形象") + "</button></div>";
+          '<button type="button" class="btn ghost sm" style="white-space:nowrap" data-action="qa-avatar-toggle">' + (ui.qaAvatarOpen ? "收起形象" : "换形象") + "</button></div>";
         if(ui.qaAvatarOpen){
           h += '<div class="chat-pick">' + QA_AVATARS.map(function(av, i){
             return '<button type="button" class="' + (qaAvatar() === av ? "on" : "") + '" data-action="qa-avatar-pick" data-i="' + i + '" aria-label="换成' + QA_AVATAR_NAMES[i] + '">' + av + "</button>";
@@ -2678,6 +2694,20 @@
         });
         return h;
       }
+      /* 快捷记一笔（2026-12-05 简化轮）：模板一键记、常用项目一键记 30 分钟、记一餐 */
+      function quickHealthHTML(){
+        var tpls = DB.templates || [];
+        var h = '<section class="glass card quick-strip" style="margin-top:18px"><div class="qs-label">快捷记一笔</div><div class="qs-row">';
+        tpls.slice(0, 4).forEach(function(tp){
+          h += '<button type="button" class="btn" data-action="template-start" data-id="' + tp.id + '">▶ ' + esc(tp.name) + "</button>";
+        });
+        ["跑步","快走","力量训练"].forEach(function(nm){
+          var dup = tpls.some(function(t){ return t.name === nm; });
+          if(!dup) h += '<button type="button" class="btn ghost" data-action="workout-quick" data-type="' + esc(nm) + '">' + esc(nm) + " 30 分钟</button>";
+        });
+        h += '<button type="button" class="btn ghost" data-action="meal-add">＋ 记一餐</button>';
+        return h + "</div></section>";
+      }
       function renderHealth(){
         var all = liveList("workouts");
         var list = all.slice().sort(function(a,b){
@@ -2687,10 +2717,11 @@
         if(ui.fitSel) list = list.filter(function(w){ return w.date === ui.fitSel; });
         var h = headHTML("健身与饮食", "运动和吃饭都记在这里，一周练了几次、吃了几顿一眼看清。",
           '<button type="button" class="btn" data-action="workout-add">＋ 添加运动记录</button>');
+        h += quickHealthHTML();
+        h += qaChatHTML();
         h += fitnessAnaHTML(all);
         h += foodAnaHTML();
-        h += qaChatHTML();
-        h += '<section class="glass card" style="margin-top:18px"><h2>打卡日历</h2><p class="hint">每天有没有运动，一眼看清；点某天只看当天的记录。</p>' + fitnessCalHTML() + "</section>";
+        h += foldSectionHTML("fitness-calendar", "打卡日历", "", '<p class="hint">点某天只看当天。</p>' + fitnessCalHTML(), "margin-top:18px");
         var tpls = DB.templates || [];
         var tplInner = '<p class="hint">常练的运动存成模板，点「开始训练」就按上次的组数、次数和重量直接生成今天的记录。</p>' +
           '<div style="margin-bottom:8px"><button type="button" class="btn ghost sm" data-action="template-add">＋ 新建模板</button></div>';
@@ -2707,7 +2738,7 @@
             esc(fmtDate(w.date)) + "（" + esc(w.date) + "）· " + (+w.duration || 0) + " 分钟" + esc(workoutSetsText(w)) + (w.note ? " · " + esc(w.note) : "") + "</div></div>" +
             '<button type="button" class="btn ghost sm" data-action="workout-edit" data-id="' + w.id + '">编辑</button>' +
             '<button type="button" class="icon-btn" data-action="workout-del" data-id="' + w.id + '" aria-label="删除记录">×</button></div>';
-        }).join("") : (ui.fitSel ? emptyHTML("这一天还没有运动记录，点上面的「＋ 添加运动记录」记一条吧。") : emptyActionHTML("还没有运动记录，添加第一次运动吧。", "＋ 添加运动记录", "workout-add"));
+        }).join("") : (ui.fitSel ? emptyHTML("这一天还没有运动记录，点上面的「＋ 添加运动记录」记一条吧。") : emptyActionHTML("还没有运动记录，点一下就能记。", "＋ 添加运动记录", "workout-add"));
         h += "</section>";
         var future = DB.meals.filter(function(m){ return !m.deleted_at && m.date > todayStr(); })
           .sort(function(a,b){ return a.date < b.date ? -1 : 1; });
@@ -3333,18 +3364,34 @@
       }
       function openWorkoutForm(w, onSave){
         var sets = (w.sets && w.sets.length ? w.sets : [{ reps: 10, weight: 0 }]).map(function(s){ return { reps: +s.reps || 0, weight: +s.weight || 0 }; });
-        modalBox.innerHTML = '<div class="mhead"><h3>' + (w.id ? "编辑运动记录" : "添加运动记录") + '</h3><button type="button" class="modal-x" id="mclose" aria-label="关闭">×</button></div>' +
-          '<form id="mform" novalidate>' +
-          fieldHTML({ name:"date", label:"日期", type:"date", value: w.date || todayStr(), required:true }) +
+        var isEdit = !!w.id;
+        var qProjects = ["跑步","快走","游泳","力量训练","瑜伽","骑行","篮球","羽毛球","跳绳"];
+        var moreInner = fieldHTML({ name:"date", label:"日期", type:"date", value: w.date || todayStr(), required:true }) +
           fieldHTML({ name:"iconKey", label:"选个图标（点一下就行）", type:"workouticon", value: w.iconKey || "" }) +
-          fieldHTML({ name:"type", label:"运动项目", value: w.type || "", required:true, placeholder:"比如：跑步", list:["跑步","快走","游泳","力量训练","瑜伽","骑行","篮球","羽毛球","跳绳"] }) +
-          fieldHTML({ name:"duration", label:"时长（分钟）", type:"number", min:0, value: (w.duration != null && w.duration !== "") ? w.duration : "", placeholder:"30" }) +
           '<div class="field"><label>每组次数 / 重量（力量训练用，可不填）</label><div id="setsBox"></div>' +
           '<button type="button" class="btn ghost sm" id="addSet" style="margin-top:8px">＋ 加一组</button></div>' +
-          fieldHTML({ name:"note", label:"备注（可选）", value: w.note || "", placeholder:"比如：5 公里" }) +
+          fieldHTML({ name:"note", label:"备注（可选）", value: w.note || "", placeholder:"比如：5 公里" });
+        modalBox.innerHTML = '<div class="mhead"><h3>' + (isEdit ? "编辑运动记录" : "添加运动记录") + '</h3><button type="button" class="modal-x" id="mclose" aria-label="关闭">×</button></div>' +
+          '<form id="mform" novalidate>' +
+          fieldHTML({ name:"type", label:"运动项目", value: w.type || "", required:true, placeholder:"比如：跑步", list:qProjects }) +
+          '<div class="qchips">' + qProjects.map(function(p){ return '<button type="button" class="chip' + (w.type === p ? " on" : "") + '" data-qtype="' + p + '">' + p + "</button>"; }).join("") + "</div>" +
+          fieldHTML({ name:"duration", label:"时长（分钟）", type:"number", min:0, value: isEdit ? ((w.duration != null && w.duration !== "") ? w.duration : "") : 30, placeholder:"30" }) +
+          (isEdit ? moreInner : '<details class="more-fields"><summary>更多选项</summary>' + moreInner + "</details>") +
           '<div class="mfoot"><button type="button" class="btn ghost" id="mcancel">取消</button><button type="submit" class="btn">保存</button></div></form>';
         overlay.classList.add("open"); document.documentElement.classList.add("modal-open");
         bindGameIconPicker();
+        document.getElementById("mform").addEventListener("click", function(e){
+          var c = e.target.closest("[data-qtype]");
+          if(!c) return;
+          var nm = c.getAttribute("data-qtype");
+          var tEl = document.getElementById("mf-type");
+          if(tEl) tEl.value = nm;
+          var p = workoutPresetByName(nm);
+          var ik = document.getElementById("mf-iconKey");
+          if(ik && p) ik.value = p.key;
+          modalBox.querySelectorAll("[data-qtype]").forEach(function(x){ x.classList.toggle("on", x === c); });
+          modalBox.querySelectorAll(".gi-tile").forEach(function(t){ t.classList.toggle("on", !!p && t.getAttribute("data-gi-key") === p.key); });
+        });
         if(w.iconBg){
           var wbg = document.getElementById("mf-iconBg");
           if(wbg) wbg.value = w.iconBg;
@@ -3579,6 +3626,13 @@
           });
           return;
         }
+        if(action === "workout-quick"){
+          var qnm = el.getAttribute("data-type") || "跑步";
+          var qp = workoutPresetByName(qnm);
+          DB.workouts.push({ id: uid(), date: todayStr(), type: qnm, duration: 30, note: "", sets: [{ reps: 10, weight: 0 }, { reps: 10, weight: 0 }, { reps: 10, weight: 0 }], iconKey: qp ? qp.key : "", iconBg: "", createdAt: Date.now() });
+          save(); render(); toast("已记" + qnm + " 30 分钟");
+          return;
+        }
         if(action === "workout-edit"){
           var w0 = findItem("workouts", id);
           if(!w0) return;
@@ -3624,7 +3678,7 @@
           var presetMeal = el.getAttribute("data-meal") || "午餐";
           if(action === "quick-meal") ui.mealDate = todayStr();
           formModal("记录一餐", [
-            { name:"date", label:"日期", type:"date", value: ui.mealDate, required:true },
+            { name:"date", label:"日期", type:"date", value: ui.mealDate, required:true, more:true },
             { name:"meal", label:"餐别", type:"select", options:["早餐","午餐","晚餐","加餐"], value: presetMeal },
             { name:"content", label:"吃了什么 / 打算吃什么", required:true, placeholder:"比如：食堂二楼牛肉面" }
           ], "保存", function(d){
