@@ -252,6 +252,15 @@
       .game-drag-handle{ flex:0 0 44px; display:flex; touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none; }
       .game-drag-handle:active{ cursor:grabbing; }
       .game-grid section.drop-on{ outline:2px dashed var(--honey); outline-offset:5px; border-radius:16px; background:color-mix(in srgb, var(--honey) 8%, transparent); }
+      /* 游戏拖拽 v14（2026-12-05）：悬浮投放条——平时不出现、不挡内容；开始拖才贴着视口底部出现（fixed，不随页面滚，底边在底部 tabbar 上方） */
+      .game-dropbar{ display:none; position:fixed; left:10px; right:10px; bottom:calc(86px + env(safe-area-inset-bottom)); z-index:70; gap:8px; padding:8px; background:var(--glass-clear, var(--card)); border:1px solid var(--stroke); border-radius:20px; backdrop-filter:blur(26px) saturate(160%); -webkit-backdrop-filter:blur(26px) saturate(160%); box-shadow:var(--shadow); align-items:stretch; }
+      body.dragging-game .game-dropbar{ display:flex; }
+      .game-dropbar .gdb-label{ flex:0 0 auto; align-self:center; font-size:12.5px; font-weight:700; color:var(--text2); padding:0 2px 0 6px; white-space:nowrap; }
+      .game-dropbar button{ flex:1 1 0; min-height:44px; border:2px solid var(--stroke); border-radius:14px; background:var(--card); color:var(--text); font:inherit; font-size:14.5px; font-weight:700; }
+      .game-dropbar button.drop-on-bar{ border-color:var(--honey); background:color-mix(in srgb, var(--honey) 16%, transparent); box-shadow:0 0 0 3px color-mix(in srgb, var(--honey) 24%, transparent); }
+      /* 游戏拖拽 v14：点选兜底弹窗里的三个大按钮，竖排 */
+      .game-pick-list{ display:flex; flex-direction:column; gap:10px; margin-top:4px; }
+      .game-pick-list .btn{ width:100%; min-height:48px; justify-content:center; }
       .drag-ghost{ position:fixed; z-index:9999; pointer-events:none; display:flex; flex-direction:column; align-items:center; gap:4px; width:64px; transform:translate(-50%,-50%) scale(1.06); opacity:.96; filter:drop-shadow(0 8px 16px rgba(0,0,0,.35)); }
       .drag-ghost .gi-box{ width:52px; height:52px; border-radius:15px; font-size:23px; }
       .drag-ghost .gi-box img{ width:52px; height:52px; border-radius:15px; }
@@ -1040,6 +1049,79 @@
         html[data-style="cartoon"] body::before{ font-size:30px; top:64px; right:6px; }
         html[data-style="cartoon"] body::after{ font-size:26px; bottom:116px; left:6px; }
       }
+      /* ================= v14 第二阶段：五主题动效 / 图案（2026-12-05，只用 CSS，不外链图片） =================
+         轻动效：只动 transform / opacity / background-position，周期 3~18 秒、幅度小；
+         贴纸、星星、光斑一律 pointer-events:none，不挡点击；动效元素不超出视口，不产生横向溢出；
+         减弱动效偏好下全部停掉。简约风刻意不加动画——克制也是特色。 */
+      @keyframes tech-grid-pan{ from{ background-position:0 0, 0 0, 0 0; } to{ background-position:34px 34px, 34px 34px, 34px 34px; } }
+      @keyframes tech-glow{ 0%,100%{ box-shadow:var(--shadow-sm); } 50%{ box-shadow:var(--shadow-sm), 0 0 18px color-mix(in srgb, var(--c-neon) 30%, transparent); } }
+      @keyframes tech-scan{ from{ background-position:0 0; } to{ background-position:104px 0; } }
+      @keyframes cartoon-bob{ 0%,100%{ transform:rotate(-3deg) translateY(0); } 50%{ transform:rotate(3deg) translateY(-4px); } }
+      @keyframes cartoon-paw{ 0%,100%{ transform:scale(1) rotate(0deg); } 50%{ transform:scale(1.18) rotate(-8deg); } }
+      @keyframes anon-glow{ 0%,100%{ text-shadow:0 0 10px color-mix(in srgb, var(--c-sun) 70%, transparent); } 50%{ text-shadow:0 0 18px color-mix(in srgb, var(--c-sun) 90%, transparent); } }
+      @keyframes anon-moonglow{ 0%,100%{ text-shadow:0 0 10px rgba(147,197,253,.55); } 50%{ text-shadow:0 0 18px rgba(147,197,253,.9); } }
+      @keyframes star-twinkle{ 0%,100%{ opacity:.35; } 50%{ opacity:.95; } }
+      @keyframes glass-drift{ from{ transform:translate(0,0); } to{ transform:translate(-28px,22px); } }
+      @keyframes glass-sheen{ from{ background-position:250% 0; } to{ background-position:-250% 0; } }
+      @keyframes glass-spark{ 0%,100%{ opacity:.65; transform:scale(1) rotate(0deg); } 50%{ opacity:1; transform:scale(1.25) rotate(20deg); } }
+      /* 科技：背景细网格＋电路节点圆点缓慢流动；页头顶部霓虹虚线流动；卡片描边微光脉冲 */
+      html[data-style="tech"] body{
+        background-image:linear-gradient(color-mix(in srgb, var(--c-neon) 5.5%, transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb, var(--c-neon) 5.5%, transparent) 1px,transparent 1px),radial-gradient(circle 1.2px, color-mix(in srgb, var(--c-neon) 32%, transparent) 1.2px, transparent 1.4px);
+        background-size:34px 34px;
+        animation:tech-grid-pan 16s linear infinite;
+      }
+      html[data-style="tech"] .page-head{ position:relative; padding-bottom:14px; }
+      html[data-style="tech"] .page-head::after{ content:""; position:absolute; left:2px; right:2px; bottom:0; height:2px; border-radius:2px; background:repeating-linear-gradient(90deg, var(--c-neon) 0 26px, transparent 26px 52px); background-size:104px 100%; animation:tech-scan 3.2s linear infinite; opacity:.75; }
+      html[data-style="tech"] .glass{ animation:tech-glow 5s ease-in-out infinite; }
+      /* 卡通：角落小狗/小猫贴纸轻微摇摆；卡标题、问候语后的爪印轻弹 */
+      html[data-style="cartoon"] body::before{ animation:cartoon-bob 3.4s ease-in-out infinite; }
+      html[data-style="cartoon"] body::after{ animation:cartoon-bob 3.8s ease-in-out infinite reverse; }
+      html[data-style="cartoon"] .card h2::after, html[data-style="cartoon"] .greet::after{ display:inline-block; animation:cartoon-paw 2.6s ease-in-out infinite; }
+      /* 简约：细点阵纹理＋页头细线＋留白更大＋字距；刻意不加动画 */
+      html[data-style="mono"] body{ background-image:radial-gradient(color-mix(in srgb, var(--text) 10%, transparent) 1px, transparent 1.2px); background-size:18px 18px; }
+      html[data-style="mono"] .page-head{ border-bottom:1px solid var(--c-monoline); padding-bottom:16px; }
+      html[data-style="mono"] .card{ padding:32px; }
+      html[data-style="mono"] .stack{ gap:28px; }
+      html[data-style="mono"] .card h2{ letter-spacing:.06em; }
+      html[data-style="mono"] .tag{ letter-spacing:.06em; }
+      /* 日夜：页标题前日/月标记加微光晕；夜里顶部星星闪烁（只在深色时出现） */
+      html[data-style="autonight"] .page-head h1::before{ animation:anon-glow 4s ease-in-out infinite; }
+      html[data-style="autonight"][data-dark="1"] .page-head h1::before{ animation-name:anon-moonglow; }
+      @media (prefers-color-scheme: dark){ html[data-style="autonight"]:not([data-dark="0"]) .page-head h1::before{ animation-name:anon-moonglow; } }
+      html[data-style="autonight"][data-dark="1"] body::before{
+        display:block; content:""; position:fixed; left:0; right:0; top:0; height:42vh; width:auto; background:none; filter:none; border-radius:0; z-index:0; pointer-events:none;
+        background-image:radial-gradient(1.2px 1.2px at 6% 10%, rgba(255,255,255,.95), transparent),radial-gradient(1px 1px at 18% 30%, rgba(255,255,255,.8), transparent),radial-gradient(1.4px 1.4px at 32% 8%, rgba(255,255,255,.95), transparent),radial-gradient(1px 1px at 47% 22%, rgba(255,255,255,.75), transparent),radial-gradient(1.2px 1.2px at 61% 6%, rgba(255,255,255,.9), transparent),radial-gradient(1px 1px at 74% 28%, rgba(255,255,255,.8), transparent),radial-gradient(1.3px 1.3px at 88% 12%, rgba(255,255,255,.95), transparent),radial-gradient(1px 1px at 12% 55%, rgba(255,255,255,.7), transparent),radial-gradient(1.2px 1.2px at 40% 60%, rgba(255,255,255,.85), transparent),radial-gradient(1px 1px at 68% 52%, rgba(255,255,255,.7), transparent),radial-gradient(1.2px 1.2px at 85% 70%, rgba(255,255,255,.85), transparent),radial-gradient(1px 1px at 25% 85%, rgba(255,255,255,.75), transparent);
+        background-repeat:no-repeat;
+        animation:star-twinkle 3.2s ease-in-out infinite;
+      }
+      @media (prefers-color-scheme: dark){
+        html[data-style="autonight"]:not([data-dark="0"]) body::before{
+          display:block; content:""; position:fixed; left:0; right:0; top:0; height:42vh; width:auto; background:none; filter:none; border-radius:0; z-index:0; pointer-events:none;
+          background-image:radial-gradient(1.2px 1.2px at 6% 10%, rgba(255,255,255,.95), transparent),radial-gradient(1px 1px at 18% 30%, rgba(255,255,255,.8), transparent),radial-gradient(1.4px 1.4px at 32% 8%, rgba(255,255,255,.95), transparent),radial-gradient(1px 1px at 47% 22%, rgba(255,255,255,.75), transparent),radial-gradient(1.2px 1.2px at 61% 6%, rgba(255,255,255,.9), transparent),radial-gradient(1px 1px at 74% 28%, rgba(255,255,255,.8), transparent),radial-gradient(1.3px 1.3px at 88% 12%, rgba(255,255,255,.95), transparent),radial-gradient(1px 1px at 12% 55%, rgba(255,255,255,.7), transparent),radial-gradient(1.2px 1.2px at 40% 60%, rgba(255,255,255,.85), transparent),radial-gradient(1px 1px at 68% 52%, rgba(255,255,255,.7), transparent),radial-gradient(1.2px 1.2px at 85% 70%, rgba(255,255,255,.85), transparent),radial-gradient(1px 1px at 25% 85%, rgba(255,255,255,.75), transparent);
+          background-repeat:no-repeat;
+          animation:star-twinkle 3.2s ease-in-out infinite;
+        }
+      }
+      /* 玻璃：卡片顶部高光缓慢流光；背景磨砂光斑缓慢漂移；页标题星星轻闪；磨砂层次拉开 */
+      html[data-style="glass"] body::before{ animation:glass-drift 18s ease-in-out infinite alternate; }
+      html[data-style="glass"] body::after{ animation:glass-drift 22s ease-in-out infinite alternate-reverse; }
+      html[data-style="glass"] .glass{
+        backdrop-filter:blur(28px) saturate(190%); -webkit-backdrop-filter:blur(28px) saturate(190%);
+        background-image:linear-gradient(105deg, transparent 42%, color-mix(in srgb, var(--c-white) 13%, transparent) 50%, transparent 58%);
+        background-size:250% 100%;
+        animation:glass-sheen 9s linear infinite;
+      }
+      html[data-style="glass"] .sidebar{ backdrop-filter:blur(44px) saturate(180%); -webkit-backdrop-filter:blur(44px) saturate(180%); }
+      html[data-style="glass"] .page-head h1::after{ display:inline-block; animation:glass-spark 3s ease-in-out infinite; }
+      /* 减弱动效偏好：全部新动画停掉，静态样式保留 */
+      @media (prefers-reduced-motion: reduce){
+        html[data-style="tech"] body, html[data-style="tech"] .glass, html[data-style="tech"] .page-head::after,
+        html[data-style="cartoon"] body::before, html[data-style="cartoon"] body::after,
+        html[data-style="cartoon"] .card h2::after, html[data-style="cartoon"] .greet::after,
+        html[data-style="autonight"] .page-head h1::before, html[data-style="autonight"] body::before,
+        html[data-style="glass"] body::before, html[data-style="glass"] body::after,
+        html[data-style="glass"] .glass, html[data-style="glass"] .page-head h1::after{ animation:none !important; }
+      }
       /* ================= E01 三层主题结构 =================
          第 1 层 原始色板（不动）：暖米 / 蜂蜜黄 / 蜂蜜棕 / 蓝绿 / 亮蓝绿 /
          珊红 / 墨字 / 纸白 / 冷蓝 / 炭黑 / 暖灰线 / 深夜底（具体值只写在 token 块里，组件区零裸色值）
@@ -1351,6 +1433,7 @@
     </div>
     <input type="file" id="importFile" accept=".json,application/json" hidden />
     <nav class="tabbar" id="tabbar" aria-label="手机导航"></nav>
+    <div class="game-dropbar" id="gameDropbar" aria-hidden="true"><span class="gdb-label">放到…</span><button type="button" data-dropbar="想玩">想玩</button><button type="button" data-dropbar="在玩">在玩</button><button type="button" data-dropbar="已玩">已玩</button></div>
     <div id="toast" role="status"></div>
 
     <script>
@@ -2672,7 +2755,7 @@
           var ic = gameIcon(g);
           items.push({ key: "", name: g.name, img: ic.img || "", initial: ic.initial, bg: ic.bg, id: g.id, status: g.status });
         });
-        return '<section class="glass card game-pool"><h2>可选游戏</h2><p class="hint">按住图标，拖到下面的“想玩”或“在玩”区里；想玩的拖到在玩也能直接挪过去。</p>' +
+        return '<section class="glass card game-pool"><h2>可选游戏</h2><p class="hint">点一下图标就能选区加入；按住拖也行，拖时靠近屏幕边沿页面会自动滚，底部还会出现投放条。</p>' +
           '<div class="game-pool-grid">' + items.map(function(it){
             var inner = it.img ? '<img src="' + it.img + '" alt="" draggable="false" />' : esc(it.initial);
             return '<div class="gi-tile game-pool-item" data-drag="pool" data-key="' + esc(it.key) + '" data-id="' + esc(it.id) + '" data-name="' + esc(it.name) + '" role="button" tabindex="0" aria-label="拖动' + esc(it.name) + '"><span class="gi-box" style="background:' + it.bg + '">' + inner + '</span><span class="gi-name">' + esc(it.name) + '</span>' +
@@ -3972,12 +4055,43 @@
       function gameDragZoneAt(x, y){
         var el = document.elementFromPoint(x, y);
         if(!el || !el.closest) return null;
+        var b = el.closest("[data-dropbar]");
+        if(b) return b.getAttribute("data-dropbar");
         var z = el.closest("[data-dropzone]");
         return z ? z.getAttribute("data-dropzone") : null;
+      }
+      /* 游戏拖拽 v14：自动滚动——滚动容器是 window（#content 无 overflow，body 正常流）。
+         手指靠近视口上沿 90px / 下沿 120px 内开始滚，越靠近滚越快（480~1440px/秒）；
+         rAF 循环让手指停住不动也继续滚，直到松手或手指离开边缘区。
+         滚速按时间差换算、与帧率无关：60Hz 与 120Hz 屏上速度一样，帧率抖动也不影响。 */
+      var gameDragScroll = { raf: 0, speed: 0, last: 0 };
+      function gameDragScrollStep(now){
+        gameDragScroll.raf = 0;
+        if(!gameDrag) return;
+        var dt = gameDragScroll.last ? Math.min((now - gameDragScroll.last) / 1000, 0.05) : 0.016;
+        gameDragScroll.last = now;
+        if(gameDragScroll.speed) window.scrollBy(0, gameDragScroll.speed * dt);
+        gameDragScroll.raf = requestAnimationFrame(gameDragScrollStep);
+      }
+      function gameDragScrollUpdate(y){
+        var vh = window.innerHeight || 844, speed = 0;
+        if(y < 90) speed = -(480 + (90 - y) / 90 * 960);
+        else if(y > vh - 120) speed = 480 + (y - (vh - 120)) / 120 * 960;
+        gameDragScroll.speed = speed;
+        if(speed && !gameDragScroll.raf){ gameDragScroll.last = 0; gameDragScroll.raf = requestAnimationFrame(gameDragScrollStep); }
+        if(!speed && gameDragScroll.raf){ cancelAnimationFrame(gameDragScroll.raf); gameDragScroll.raf = 0; }
+      }
+      function gameDragScrollStop(){
+        gameDragScroll.speed = 0;
+        if(gameDragScroll.raf){ cancelAnimationFrame(gameDragScroll.raf); gameDragScroll.raf = 0; }
       }
       function gameDragCleanup(){
         if(gameDrag && gameDrag.ghost) gameDrag.ghost.remove();
         document.querySelectorAll(".game-grid section.drop-on").forEach(function(s){ s.classList.remove("drop-on"); });
+        document.querySelectorAll("#gameDropbar [data-dropbar]").forEach(function(b){ b.classList.remove("drop-on-bar"); });
+        var bar = document.getElementById("gameDropbar");
+        if(bar) bar.setAttribute("aria-hidden", "true");
+        gameDragScrollStop();
         document.body.classList.remove("dragging-game");
         gameDrag = null;
       }
@@ -3995,6 +4109,8 @@
           gameDrag.moved = true;
           window.__gameDragMoved = true;
           document.body.classList.add("dragging-game");
+          var bar0 = document.getElementById("gameDropbar");
+          if(bar0) bar0.setAttribute("aria-hidden", "false");
           var gh = document.createElement("div");
           gh.className = "drag-ghost";
           var iconNode = gameDrag.handle.querySelector(".gi-box, .gic");
@@ -4018,10 +4134,17 @@
           gameDrag.ghost.style.top = e.clientY + "px";
         }
         var zone = gameDragZoneAt(e.clientX, e.clientY);
+        /* 悬在悬浮投放条上时不滚动：投放条贴着视口底部，本就在自动滚动触发区内，
+           滚了反而让手指够不着条上的目标；条是 fixed 的，页面滚不滚都不影响落条。 */
+        var _overBar = (function(){ var el = document.elementFromPoint(e.clientX, e.clientY); return !!(el && el.closest && el.closest("[data-dropbar]")); })();
+        gameDragScrollUpdate(_overBar ? (window.innerHeight / 2) : e.clientY);
         if(zone !== gameDrag.overZone){
           gameDrag.overZone = zone;
           document.querySelectorAll(".game-grid section").forEach(function(s){
             s.classList.toggle("drop-on", s.getAttribute("data-dropzone") === zone);
+          });
+          document.querySelectorAll("#gameDropbar [data-dropbar]").forEach(function(b){
+            b.classList.toggle("drop-on-bar", b.getAttribute("data-dropbar") === zone);
           });
         }
         if(e.cancelable) e.preventDefault();
@@ -4045,6 +4168,28 @@
       document.addEventListener("click", function(e){
         if(window.__gameDragClickBlock){ e.stopPropagation(); e.preventDefault(); }
       }, true);
+      /* ================= 游戏点选兜底（2026-12-05 v14）：点一下可选区图标，弹框选区加入，完全不用拖 ================= */
+      function gamePickShow(src){
+        var ex = gameDragFindGame(src);
+        var cur = ex ? ex.status : "";
+        modalBox.innerHTML = '<div class="mhead"><h3>把「' + esc(src.name) + '」加到…</h3><button type="button" class="modal-x" id="mclose" aria-label="关闭">×</button></div>' +
+          (cur ? '<p>现在在「' + esc(cur) + '」。点一下就挪过去。</p>' : '<p>点一下就加进去，不用拖。</p>') +
+          '<div class="game-pick-list">' + ["想玩","在玩","已玩"].map(function(z){
+            return '<button type="button" class="btn' + (cur === z ? " ghost" : "") + '" data-pick="' + z + '">' + (cur === z ? "✓ " : "") + "加入" + z + "</button>";
+          }).join("") + '</div><div class="mfoot"><button type="button" class="btn ghost" id="mcancel">再想想</button></div>';
+        overlay.classList.add("open"); document.documentElement.classList.add("modal-open");
+        document.getElementById("mclose").addEventListener("click", closeModal);
+        document.getElementById("mcancel").addEventListener("click", closeModal);
+        modalBox.querySelectorAll("[data-pick]").forEach(function(b){
+          b.addEventListener("click", function(){ var z = b.getAttribute("data-pick"); closeModal(); gameDragDrop(src, z); });
+        });
+      }
+      content.addEventListener("click", function(e){
+        if(window.__gameDragClickBlock || window.__gameDragMoved) return;
+        var tile = (e.target && e.target.closest) ? e.target.closest(".game-pool-item") : null;
+        if(!tile || !content.contains(tile)) return;
+        gamePickShow({ kind: "pool", key: tile.getAttribute("data-key") || "", id: tile.getAttribute("data-id") || "", name: tile.getAttribute("data-name") || "" });
+      });
 
       /* ================= 信息平台种子数据（助手搜集，2026-12-04 核实） =================
          规则：36 条文字信息（seed-info-序号）+ 151 条「取景框看世界」视频（seed-video-序号）
