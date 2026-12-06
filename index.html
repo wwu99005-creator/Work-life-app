@@ -966,6 +966,7 @@
       html[data-style="mono"] .hub-tabs button, html[data-style="mono"] .sq-card, html[data-style="mono"] .appear-card{ backdrop-filter:none; -webkit-backdrop-filter:none; border-radius:6px; }
       html[data-style="mono"] .sq-card.on, html[data-style="mono"] .appear-card.on{ box-shadow:none; }
       html[data-style="mono"] .vcover img{ filter:grayscale(1); }
+      html[data-style="mono"] .vthumb img{ filter:grayscale(1); }
       html[data-style="mono"] .up-hero{ background:var(--hero1); border-radius:6px; box-shadow:none; }
       html[data-style="mono"] .vcover{ background:var(--cover1); }
       html[data-style="mono"] .up-enter{ box-shadow:none; }
@@ -1408,6 +1409,19 @@
         position:absolute; right:8px; bottom:8px; z-index:2; background:color-mix(in srgb, var(--c-ink) 78%, transparent); color:var(--c-white);
         font-size:11px; font-weight:700; padding:2px 8px; border-radius:6px;
       }
+      /* ---------- v23 视频列表：横向行 ---------- */
+      .vrow{ display:flex; gap:12px; align-items:flex-start; padding:10px 12px; margin-bottom:10px; border-radius:14px; border:1px solid var(--stroke); background:var(--card); cursor:pointer; transition:transform .15s cubic-bezier(.22,1,.36,1), box-shadow .18s ease; }
+      .vrow:active{ transform:scale(.985); }
+      .vrow.seen .vrow-title{ color:var(--text2); }
+      .vthumb{ position:relative; flex:0 0 128px; width:128px; height:72px; border-radius:10px; overflow:hidden; background:linear-gradient(135deg,var(--cover1),var(--cover2)); }
+      .vthumb .vplay{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:var(--cover-tx); font-size:22px; opacity:.85; pointer-events:none; }
+      .vthumb img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border:0; opacity:0; transition:opacity .3s ease; }
+      .vthumb img.ld{ opacity:1; }
+      .vthumb .dur-badge{ position:absolute; right:5px; bottom:5px; z-index:2; background:color-mix(in srgb, var(--c-ink) 78%, transparent); color:var(--c-white); font-size:11px; font-weight:700; padding:2px 7px; border-radius:6px; }
+      .vbody{ flex:1 1 auto; min-width:0; }
+      .vrow-title{ font-size:15px; font-weight:600; line-height:1.45; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+      .vrow-meta{ margin-top:6px; font-size:12px; color:var(--text2); line-height:1.5; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .video-stage .vcover .ph{ display:none; }
       /* E28 骨架线 */
       .skl{ height:12px; border-radius:6px; margin:10px 0; background:linear-gradient(90deg, var(--hover) 25%, var(--card-strong) 50%, var(--hover) 75%); background-size:200% 100%; animation:sklGo 1.5s linear infinite; }
       @keyframes sklGo{ to{ background-position:-200% 0; } }
@@ -1450,7 +1464,7 @@
       .token-table{ font-size:12px; line-height:1.9; color:var(--text2); overflow-wrap:anywhere; }
     </style>
   <!-- GAME-ICONS-V2: 12 preset games, real icons now in icons.js (lazy, 80px) -->
-  <meta name="app-version" content="20261206-1315-v22lag">
+  <meta name="app-version" content="20261206-1341-v23videolist">
   </head>
   <body>
     <div class="statusbar"><span class="save-status" id="saveStatus"><span class="dot" aria-hidden="true"></span><span id="saveStatusText">已保存 ✓</span><button type="button" id="saveRetry" hidden>重试</button></span></div>

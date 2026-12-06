@@ -1528,6 +1528,16 @@
       /* 信息平台：按分类折叠分组，每组每页 10 条分页；默认只展开第一组，搜索时自动展开有结果的组 */
       var INFO_GROUP_ORDER = ["竞赛","考研","保研","考公","期末考试","青年大学习","大学生活","职业与赚钱","专业与选科","学习方法与资源","考研复试","面试","其他"];
       var INFO_PAGE_SIZE = 10;
+      /* v23 视频列表改横向行：缩略图＋标题＋一行元数据；状态/转事项/删除移到详情弹窗 */
+      function videoRowHTML(i){
+        var seen = (i.status === "已看" || i.status === "已报名");
+        return '<div class="vrow' + (seen ? " seen" : "") + '" data-action="info-play" data-id="' + i.id + '" data-swipe="info-del" data-sid="' + i.id + '" role="button" title="点开看视频详情">' +
+          '<div class="vthumb"><span class="vplay" aria-hidden="true">▶</span>' +
+          (i.cover ? '<img data-src="' + esc(i.cover) + '" alt="" referrerpolicy="no-referrer" />' : "") +
+          (i.dur ? '<span class="dur-badge">' + esc(i.dur) + "</span>" : "") + "</div>" +
+          '<div class="vbody"><div class="vrow-title">' + esc(i.title) + "</div>" +
+          '<div class="vrow-meta">▶ ' + esc(i.plays || "") + " · " + esc(i.pubdate || "") + "</div></div></div>";
+      }
       function infoGroupOpen(key, hasSearch, defaultOpen){
         if(hasSearch) return true;
         if(ui.infoOpen[key] !== undefined) return ui.infoOpen[key];
@@ -1555,7 +1565,7 @@
           var page = Math.min(Math.max(1, ui.infoPages[key] || 1), pages);
           h += '<section class="glass info-group" id="infogroup-' + esc(key) + '"><button type="button" class="fold-head" data-action="info-group-toggle" data-gkey="' + esc(key) + '" aria-expanded="' + open + '"><span class="fh-title">' + esc(cat) + '</span><span class="tag">' + gitems.length + ' 条</span><span class="fold-arrow">' + (open ? "▾" : "▸") + "</span></button>";
           if(open){
-            h += '<div class="fold-body">' + gitems.slice((page - 1) * INFO_PAGE_SIZE, page * INFO_PAGE_SIZE).map(infoCardHTML).join("");
+            h += '<div class="fold-body">' + gitems.slice((page - 1) * INFO_PAGE_SIZE, page * INFO_PAGE_SIZE).map(prefix === "v" ? videoRowHTML : infoCardHTML).join("");
             if(pages > 1){
               h += '<div class="pager"><button type="button" class="btn ghost sm" data-action="info-page" data-gkey="' + esc(key) + '" data-page="' + (page - 1) + '"' + (page <= 1 ? " disabled" : "") + '>← 上一页</button>' +
                 '<span class="pg-info">第 ' + page + " / " + pages + " 页 · 共 " + gitems.length + " 条</span>" +
@@ -1633,6 +1643,9 @@
             '<span class="play-badge">▶ 点击封面播放</span></div></div>' +
             '<div class="video-meta">' + esc("发布 " + (it.pubdate || "") + " · 时长 " + (it.dur || "") + " · 播放 " + (it.plays || "")) + "<br>来源：" + esc(it.source || "取景框看世界 · B站") + " · " + esc(it.bvid) + " · 更新 " + esc(it.updated || dataVersion()) + "</div>" +
             (it.desc ? '<div class="ic-note" style="margin-top:8px">' + esc(it.desc) + "</div>" : '<div class="ic-note" style="margin-top:8px">—（UP 主未填写简介）</div>') +
+            '<div class="v-status-row" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px"><span class="seg" id="vseg">' + ["未看","已看","已报名"].map(function(s){ return '<button type="button" class="' + (it.status === s ? "on" : "") + '" data-status="' + s + '">' + s + "</button>"; }).join("") + "</span>" +
+            '<button type="button" class="text-btn" id="vtotodo">转为今日事项</button>' +
+            '<button type="button" class="text-btn" id="vdel">删除</button></div>' +
             '<div class="mfoot" style="margin-top:14px"><button type="button" class="btn" id="vplay">▶ 播放视频</button>' +
             '<a class="btn ghost" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none">在 B 站打开</a></div>';
         }
@@ -1645,9 +1658,24 @@
           if(cv){
             cv.addEventListener("click", showPlayer);
             cv.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); showPlayer(); } });
+            var cimg = cv.querySelector("img");
+            if(cimg) cimg.addEventListener("error", function(){ cimg.style.display = "none"; });
           }
           var pb = document.getElementById("vplay");
           if(pb) pb.addEventListener("click", showPlayer);
+          var seg = document.getElementById("vseg");
+          if(seg){ seg.querySelectorAll("button").forEach(function(b){ b.addEventListener("click", function(){
+            var inf = findItem("infos", it.id); if(!inf) return;
+            inf.status = b.getAttribute("data-status"); save(); render();
+            seg.querySelectorAll("button").forEach(function(x){ x.classList.toggle("on", x.getAttribute("data-status") === inf.status); });
+          }); }); }
+          var td = document.getElementById("vtotodo");
+          if(td){ td.addEventListener("click", function(){
+            DB.todos.push({ id: uid(), title: it.title, period: currentPeriod(), priority: "普通", date: todayStr(), done: false, createdAt: Date.now() });
+            save(); toast("已加到今日计划，去「今日计划」里就能看到");
+          }); }
+          var dl = document.getElementById("vdel");
+          if(dl){ dl.addEventListener("click", function(){ doSoftDelete("info-del", it.id); closeModal(); }); }
         }
         function showPlayer(){
           var box = document.getElementById("videoDetail");
