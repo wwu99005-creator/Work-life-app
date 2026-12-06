@@ -544,6 +544,15 @@
       .chat-head{ display:flex; align-items:center; gap:12px; }
       .chat-avatar{ width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:30px; background:var(--card-strong); border:1px solid var(--stroke); flex:0 0 auto; }
       .chat-avatar.sm{ width:30px; height:30px; font-size:18px; }
+      /* ---------- 小助手页顶头像（2026-12-06） ---------- */
+      .qa-hero{ display:flex; justify-content:flex-end; align-items:center; gap:10px; margin:2px 2px 0; min-height:64px; }
+      .qa-hero-float{ display:flex; animation:qa-hero-float 6s ease-in-out infinite; }
+      .qa-hero-avatar{ width:60px; height:60px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:36px; line-height:1; background:var(--card-strong); border:2px solid var(--honey); box-shadow:var(--shadow-sm); cursor:pointer; padding:0; flex:0 0 auto; -webkit-tap-highlight-color:transparent; }
+      .qa-hero-avatar:active{ transform:scale(.9); }
+      .qa-hero-bubble{ max-width:230px; padding:10px 12px; border-radius:16px 16px 4px 16px; background:var(--card-strong); border:1px solid var(--stroke); box-shadow:var(--shadow-sm); font-size:14px; line-height:1.5; display:flex; flex-direction:column; gap:4px; animation:qa-hero-bubble-in .25s cubic-bezier(.34,1.56,.64,1) both; }
+      .qa-hero-chat{ align-self:flex-end; font-size:13px; font-weight:700; color:var(--accent-ink); padding:0; }
+      @media (prefers-reduced-motion: reduce){ .qa-hero-float, .qa-hero-bubble{ animation:none !important; } }
+      html[data-reduce="1"] .qa-hero-float, html[data-reduce="1"] .qa-hero-bubble{ animation:none !important; }
       .chat-name{ font-size:17px; font-weight:650; }
       .chat-sub{ font-size:13px; color:var(--text2); }
       .chat-pick{ display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 2px; }
@@ -1078,6 +1087,8 @@
       @keyframes tech-scan{ from{ background-position:0 0; } to{ background-position:104px 0; } }
       @keyframes cartoon-bob{ 0%,100%{ transform:rotate(-3deg) translateY(0); } 50%{ transform:rotate(3deg) translateY(-4px); } }
       @keyframes cartoon-paw{ 0%,100%{ transform:scale(1) rotate(0deg); } 50%{ transform:scale(1.18) rotate(-8deg); } }
+      @keyframes qa-hero-float{ 0%,100%{ transform:translateY(0) rotate(0deg); } 25%{ transform:translateY(-5px) rotate(-2deg); } 50%{ transform:translateY(0) rotate(0deg); } 75%{ transform:translateY(-4px) rotate(2deg); } 82%{ transform:translateY(0) rotate(-4deg); } 88%{ transform:translateY(-2px) rotate(4deg); } 94%{ transform:translateY(0) rotate(0deg); } }
+      @keyframes qa-hero-bubble-in{ from{ opacity:0; transform:translateY(6px) scale(.94); } to{ opacity:1; transform:translateY(0) scale(1); } }
       @keyframes anon-glow{ 0%,100%{ text-shadow:0 0 10px color-mix(in srgb, var(--c-sun) 70%, transparent); } 50%{ text-shadow:0 0 18px color-mix(in srgb, var(--c-sun) 90%, transparent); } }
       @keyframes anon-moonglow{ 0%,100%{ text-shadow:0 0 10px rgba(147,197,253,.55); } 50%{ text-shadow:0 0 18px rgba(147,197,253,.9); } }
       @keyframes star-twinkle{ 0%,100%{ opacity:.35; } 50%{ opacity:.95; } }
@@ -1432,7 +1443,7 @@
       .token-table{ font-size:12px; line-height:1.9; color:var(--text2); overflow-wrap:anywhere; }
     </style>
   <!-- GAME-ICONS-V2: 12 preset games, real icons now in icons.js (lazy, 80px) -->
-  <meta name="app-version" content="20261205-1559-a4b53c27">
+  <meta name="app-version" content="20261206-0900-v18hero">
   </head>
   <body>
     <div class="statusbar"><span class="save-status" id="saveStatus"><span class="dot" aria-hidden="true"></span><span id="saveStatusText">已保存 ✓</span><button type="button" id="saveRetry" hidden>重试</button></span></div>

@@ -1163,7 +1163,21 @@
         h += "</section>";
         return h;
       }
-      /* ================= 第二阶段：今日快讯 / 今日总结（首页顶部） =================
+            /* ================= 小助手页顶头像（2026-12-06） =================
+         放在健身与饮食页顶圈出的空处：页标题行下方、“快捷记一笔”上方。
+         显示当前选中的形象（跟“换形象”走）；轻浮动＋偶尔摇摆；点头像打招呼，气泡里“去聊聊”跳到聊天卡片。
+         不改问答库、聊天逻辑和范围卡死。 */
+      var QA_HERO_GREETS = ["你好呀！今天想练什么，还是想吃点啥？","饿了吗？问我吃什么好～","动起来！先记一笔运动吧。","跑步前记得热身，问我怎么热身最合适。"];
+      function qaHeroHTML(){
+        var g = (ui.qaHeroGreet == null) ? -1 : ui.qaHeroGreet;
+        var h = '<div class="qa-hero" data-test="qa-hero">';
+        if(g >= 0){
+          h += '<div class="qa-hero-bubble"><span>' + esc(QA_HERO_GREETS[g]) + '</span><button type="button" class="text-btn qa-hero-chat" data-action="qa-hero-chat">去聊聊 →</button></div>';
+        }
+        h += '<span class="qa-hero-float"><button type="button" class="qa-hero-avatar" data-action="qa-hero-greet" aria-label="和小助手打招呼" aria-expanded="' + (g >= 0) + '">' + qaAvatar() + "</button></span></div>";
+        return h;
+      }
+/* ================= 第二阶段：今日快讯 / 今日总结（首页顶部） =================
          快讯：取信息平台最新内容——竞赛/考研/保研各取更新日期最新 1 条，视频取发布日期最新 2 条，
          共 5 条；默认只显示 3 条，点“展开全部”看 5 条。今天有更新的排前面。
          数据只读 DB.infos（内置种子 + data.json 每日更新合并进来的内容），不直调外部接口。
@@ -1316,6 +1330,7 @@
         if(ui.fitSel) list = list.filter(function(w){ return w.date === ui.fitSel; });
         var h = headHTML("健身与饮食", "运动和吃饭都记在这里，一周练了几次、吃了几顿一眼看清。",
           '<button type="button" class="btn" data-action="workout-add">＋ 添加运动记录</button>');
+        h += qaHeroHTML();
         h += quickHealthHTML();
         h += qaChatHTML();
         h += fitnessAnaHTML(all);
@@ -2446,6 +2461,26 @@
         if(action === "qa-avatar-pick"){
           DB.qaAvatar = parseInt(el.getAttribute("data-i"), 10) || 0;
           ui.qaAvatarOpen = false; save(); render(); return;
+        }
+        if(action === "qa-hero-greet"){
+          if(ui.qaHeroGreet == null){
+            ui.qaHeroGreet = (ui.qaHeroGreetIdx || 0);
+            ui.qaHeroGreetIdx = (ui.qaHeroGreet + 1) % QA_HERO_GREETS.length;
+          } else { ui.qaHeroGreet = null; }
+          render();
+          if(ui.qaHeroGreet != null){
+            var tk = (ui.qaHeroTimer = (ui.qaHeroTimer || 0) + 1);
+            setTimeout(function(){
+              if(tk === ui.qaHeroTimer && ui.qaHeroGreet != null){ ui.qaHeroGreet = null; if(current === "health") render(); }
+            }, 4500);
+          }
+          return;
+        }
+        if(action === "qa-hero-chat"){
+          ui.qaHeroGreet = null; render();
+          var card = document.querySelector('[data-test="qa-chat"]');
+          if(card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
         }
         if(action === "qa-expand"){
           if(!ui.qaExpanded) ui.qaExpanded = {};
