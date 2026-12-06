@@ -1698,7 +1698,7 @@
       }
 
       /* ================= 学习资料平台 ================= */
-      var RES_CATS = ["考研真题","四六级真题","名校期中期末试卷","专业试卷","效率工具"];
+      var RES_CATS = ["考研真题","考研电子书","四六级真题","英语学习","名校期中期末试卷","专业试卷","大学资料","考证备考","PPT模板","竞赛活动","求职就业","中学高考","纪录片","效率工具"];
       function resYear(r){
         var note = String(r.note || ""), title = String(r.title || "");
         var m = note.match(/年份：\s*(\d{4})/);
@@ -1769,7 +1769,7 @@
         var counts = {};
         liveList("resources").forEach(function(r){ counts[r.category] = (counts[r.category] || 0) + 1; });
         var missingRes = (typeof SEED_RESOURCES === "undefined" ? 0 : SEED_RESOURCES.length) - liveList("resources").filter(function(r){ return r.seed; }).length;
-        return headHTML("学习资料平台", "内置 128 条已核实资料，点分类只看那一类。",
+        return headHTML("学习资料平台", "内置 154 条已核实资料，点分类只看那一类。",
           '<span style="display:inline-flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn" data-action="res-add">＋ 添加资料</button>' +
           (missingRes > 0 ? '<button type="button" class="btn ghost" data-action="res-restore-seeds">恢复内置资料（缺 ' + missingRes + " 条）</button>" : "") + "</span>") +
           titleCardHTML("resource", "cap", "学习资料平台", "共 " + total + " 条 · 本地保存") +
@@ -2550,7 +2550,7 @@
         }
         if(action === "info-check-update"){
           modalBox.innerHTML = '<div class="mhead"><h3>检查更新</h3><button type="button" class="modal-x" id="mclose" aria-label="关闭">×</button></div>' +
-            '<p>当前数据版本：<b>' + dataVersion() + '</b>，共 36 条竞赛 / 考研 / 保研信息 + 151 条「取景框看世界」视频 + 128 条学习资料，每条都标了更新日期。</p>' +
+            '<p>当前数据版本：<b>' + dataVersion() + '</b>，共 36 条竞赛 / 考研 / 保研信息 + 151 条「取景框看世界」视频 + 154 条学习资料，每条都标了更新日期。</p>' +
             '<p>联网时 App 打开会自动拉同目录的更新数据文件，拉不到就用内置数据；顶部「刷新」按钮可以手动再检查一次。个人数据（待办、健身、饮食、游戏、备忘）只存本机浏览器，不上传。</p>' +
             '<div class="mfoot"><button type="button" class="btn ghost" id="mcancel">关闭</button>' +
             '<button type="button" class="btn" id="mrefresh">刷新页面</button></div>';
@@ -2589,7 +2589,7 @@
           DB.settings.seedResDismissed = [];
           DB.resources.forEach(function(r){ if(r.seed) delete r.deleted_at; });
           ensureSeeds().then(function(){ seedResourcesIfNeeded();
-          save(); render(); toast("内置学习资料已全部恢复（128 条）"); });
+          save(); render(); toast("内置学习资料已全部恢复（154 条）"); });
           return;
         }
         if(action === "res-del"){ doSoftDelete("res-del", id); return; }
@@ -2899,12 +2899,12 @@
          前 45 条保持旧版顺序不变（老用户已有条目不错位），其余 106 条按搜集文件顺序追加在后。） */
       /* SEED_VIDEOS 已拆到 seeds.js（懒加载） */
       /* 数据版本：种子内容（36 条文字信息 + 151 条视频）的发布日期，随每日重新发布一起更新 */
-      /* 学习资料平台种子：128 条资料（考研真题 21 / 四六级真题 32 / 名校期中期末试卷 22 / 专业试卷 48 / 效率工具 5；PDF 直链 110、网页版 6、仓库/目录入口 3、网站 5、Word 直链 4），2026-12-04 逐条核实 */
+      /* 学习资料平台种子：154 条资料（考研真题 21 / 考研电子书 1 / 四六级真题 32 / 英语学习 4 / 名校期中期末试卷 22 / 专业试卷 48 / 大学资料 2 / 考证备考 6 / PPT模板 4 / 竞赛活动 3 / 求职就业 2 / 中学高考 3 / 纪录片 1 / 效率工具 5；PDF 直链 110、网页版 6、仓库/目录入口 3、网站 5、Word 直链 4、网盘 26），2026-12-04 逐条核实；夸克 26 条 2026-12-06 真机浏览器逐条验活 */
       /* SEED_RESOURCES 已拆到 seeds.js（懒加载） */
       /* 数据版本 已拆到 seeds.js（懒加载） */
 
       /* ---- 种子懒加载（seeds.js 只有 data.json 拉不到且本地库缺种子时才加载） ---- */
-      var SEED_EXPECTED = { infos: 36, videos: 151, resources: 128 }; /* 内置种子条数；种子增减时同步改 */
+      var SEED_EXPECTED = { infos: 36, videos: 151, resources: 154 }; /* 内置种子条数；种子增减时同步改 */
       function seedsNeeded(){
         var cI = 0, cV = 0, cR = 0;
         (DB.infos || []).forEach(function(i){
