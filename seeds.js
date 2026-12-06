@@ -323,7 +323,7 @@ var DATA_VERSION = "2026-12-04";
         { category:"专业试卷", title:"2025 年全国法律硕士（非法学）专业基础课联考真题及参考答案", source:"公众号“面包资料屋”（mbdata.site）", link:"https://fileapi.mbdata.site/mbdatafile/考研四六级真题解析等资源/法硕(非法学)历年真题+解析(2005-2025）/综合课解析/2025年全国法硕（非法学）综合课真题及参考答案.pdf", fmt:"PDF", note:"科目：法律硕士（非法学） · 年份：2025 年 · 格式：PDF，专业基础课真题＋参考答案（58 题，覆盖法理学、宪法学、中国法制史；链接路径写“综合课”，打开核实实际内容标题为“专业基础课”，以正文为准；答案标注为参考版）" },
         { category:"专业试卷", title:"全国高等教育自学考试《刑法学》试卷及答案", source:"儿童图书网 PDF 库（ertongbook.com）", link:"https://pdfyl.ertongbook.com/100/37261011.pdf", fmt:"PDF", note:"科目：刑法学 · 年份：不详（原文件年份处因扫描缺失无法确认，标题不写年份） · 格式：PDF，自考全国统一命题试卷＋参考答案（单选/多选/名词解释/简答/论述/案例六大部分，含参考答案）" },
         { category:"效率工具", title:"iLovePDF", source:"是毛布斯呀视频推荐（BV1rK4y1a7bE）", link:"https://www.ilovepdf.com/zh-cn/edit-pdf", fmt:"网站", note:"PDF 在线编辑/转换" },
-        { category:"效率工具", title:"PPT超级市场", source:"是毛布斯呀视频推荐（BV1rK4y1a7bE）", link:"ppt.sotary.com/web/wxapp/index.html", fmt:"网站", note:"PPT 模板，待真机验证" },
+        { category:"效率工具", title:"PPTTemplate.ai", source:"GitHub（ai-ppt-template/free-ppt-template）", link:"https://ppttemplate.ai", fmt:"网站", note:"595 套免费模板，英文、无需登录、无水印、可直下" },
         { category:"效率工具", title:"Canva", source:"是毛布斯呀视频推荐（BV1rK4y1a7bE）", link:"https://www.canva.cn", fmt:"网站", note:"海报/设计模板" },
         { category:"效率工具", title:"Pexels", source:"是毛布斯呀视频推荐（BV1rK4y1a7bE）", link:"https://www.pexels.com/zh-cn/", fmt:"网站", note:"免费可商用高质量图片（视频里叫“P站”）" },
         { category:"效率工具", title:"AirPortal", source:"是毛布斯呀视频推荐（BV1rK4y1a7bE）", link:"https://airportal.cn", fmt:"网站", note:"传文件" },
