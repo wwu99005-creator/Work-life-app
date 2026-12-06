@@ -738,14 +738,17 @@
         var done = tList.filter(function(t){ return t.done; }).length;
         var remain = tList.length - done;
         var weekWorkouts = liveList("workouts").filter(function(w){ return inThisWeek(w.date); }).length;
-        function cap(page, numHTML, lab){
-          return '<button type="button" class="cap" data-mc="' + page + '" data-action="goto" data-page="' + page + '"><span class="num">' + numHTML + '</span><span class="lab">' + lab + "</span></button>";
+        function cap(page, numHTML, lab, ico, bar){
+          return '<button type="button" class="cap" data-mc="' + page + '" data-action="goto" data-page="' + page + '">' +
+            (ico ? '<span class="cap-ico" aria-hidden="true">' + ICONS[ico] + '</span>' : "") +
+            '<span class="num">' + numHTML + '</span><span class="lab">' + lab + "</span>" +
+            (bar !== undefined && bar !== null ? '<span class="cap-bar" aria-hidden="true"><i style="width:' + bar + '%"></i></span>' : "") + "</button>";
         }
         return '<div class="caps">' +
-          cap("plan", done + "<small>/" + tList.length + "</small>", "今日完成") +
-          cap("plan", remain + ' <small>条</small>', "今日待办") +
-          cap("health", streakDays() + ' <small>天</small>', "连续打卡") +
-          cap("health", weekWorkouts + ' <small>次</small>', "本周运动") +
+          cap("plan", done + "<small>/" + tList.length + "</small>", "今日完成", "plan", tList.length ? Math.round(done / tList.length * 100) : 0) +
+          cap("plan", remain + ' <small>条</small>', "今日待办", "plan") +
+          cap("health", streakDays() + ' <small>天</small>', "连续打卡", "fit") +
+          cap("health", weekWorkouts + ' <small>次</small>', "本周运动", "fit") +
           "</div>";
       }
       /* E21 心情卡：三选一＋反馈语＋本周星期行（只存本机）；K：人/表情呈现，表情在前、文字作辅助说明 */
@@ -836,23 +839,23 @@
             '</section>';
         }
         /* E20 首页第一行就是问候语；E10 首屏只留胶囊＋心情卡＋今日计划，其余摘要收进「更多」 */
-        return '<div style="margin:0 2px 10px"><div class="greet">世界很大，先照顾好自己。</div>' +
-          '<div style="margin-top:8px;font-size:13px;color:var(--text2)">' + esc(dateLine) + (overdue ? " · 有 " + overdue + " 条待办已过期" : "") + "</div></div>" +
+        return '<section class="glass card home-hero"><div class="greet">世界很大，先照顾好自己。</div>' +
+          '<div class="hero-date">' + esc(dateLine) + (overdue ? ' <span class="tag red">有 ' + overdue + ' 条待办已过期</span>' : "") + "</div></section>" +
           '<section class="glass card style-hero" data-test="style-hero"><h2>外观主题</h2><p class="hint">点一张卡片换一套风格，马上生效。</p><div class="style-row">' + styleQuickHTML() + modeToggleBtnHTML() + "</div></section>" +
           capsulesHTML() +
           newsHTML() +
           todaySummaryHTML() +
           quickGridHTML() +
           '<div class="grid2">' +
-            '<section class="glass card"><h2>今日计划</h2><p class="hint">点方框就能打勾。</p><div id="homeTodos">' + homeTodayHTML() + "</div>" +
+            '<section class="glass card"><h2 class="card-h-ico"><span class="h-ico" aria-hidden="true">' + ICONS["plan"] + '</span>今日计划</h2><p class="hint">点方框就能打勾。</p><div id="homeTodos">' + homeTodayHTML() + "</div>" +
               '<div style="margin-top:12px"><button type="button" class="btn ghost sm" data-action="goto" data-page="plan">管理今日计划</button></div></section>' +
-            '<section class="glass card"><h2>快速备忘</h2><p class="hint">随手记一句。</p>' +
+            '<section class="glass card"><h2 class="card-h-ico"><span class="h-ico" aria-hidden="true">' + ICONS["pen"] + '</span>快速备忘</h2><p class="hint">随手记一句。</p>' +
               '<div class="memo-row"><input id="memoInput" type="text" placeholder="比如：下午去打印资料" maxlength="200" />' +
               '<button type="button" class="btn" data-action="memo-add">记下</button></div>' +
               '<div id="homeMemos" style="margin-top:8px">' + homeMemosHTML() + "</div></section>" +
           "</div>" +
           foldSectionHTML("home-more", "更多", "4 个模块摘要 · 今天的状态",
-            '<div class="grid3">' +
+            '<div class="grid3 home-bento">' +
               sumCard("info", "radar", "最近的竞赛 / 考研信息", infoInner) +
               sumCard("health", "fit", "运动与饮食", healthInner) +
               sumCard("game", "game", "本周游戏时间", gameInner) +

@@ -1462,9 +1462,57 @@
       @keyframes foldIn{ from{ opacity:0; } to{ opacity:1; } }
       /* token 表 */
       .token-table{ font-size:12px; line-height:1.9; color:var(--text2); overflow-wrap:anywhere; }
+
+      /* ============ v24 首页优化（ui-ux-pro-max：Glassmorphism row3 + Bento row39 + Modern Dark Cinema row71；taste-skill 规则5） ============ */
+      /* 圆角刻度：hero 24 / 卡片 22 / 小块 16 / 胶囊 999；Expo.out 缓动 cubic-bezier(.16,1,.3,1)；按压 .97；只用已有变量，不引入新颜色 */
+      :root{ --home-ease:cubic-bezier(.16,1,.3,1); }
+      /* HERO 问候卡：全宽大卡＋主题渐变底色（--g1..g4），问候 24px/-0.02em */
+      .home-hero{ padding:20px 22px; border-radius:24px; margin-bottom:18px;
+        background:linear-gradient(125deg, color-mix(in srgb, var(--g1) 55%, var(--card)) 0%, color-mix(in srgb, var(--g2) 45%, var(--card)) 55%, var(--card) 100%); }
+      .home-hero .greet{ font-size:24px; }
+      .home-hero .hero-date{ margin-top:8px; font-size:13px; color:var(--text2); display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+      /* 胶囊：图标徽章＋hover 上浮 2px＋按压 .97；今日完成卡底部加进度条 */
+      .cap{ position:relative; gap:8px; transition:transform .22s var(--home-ease), box-shadow .22s ease; }
+      .cap:hover{ transform:translateY(-2px); box-shadow:inset 0 1.5px 0 color-mix(in srgb, var(--c-white) 65%, transparent), var(--shadow); }
+      /* LVHA：:active 必须在 :hover 之后，否则按压时仍显示上浮（原 1261 行 scale(.98) 被后写的 :hover 盖住） */
+      .cap:active{ transform:scale(.98); }
+      .cap-ico{ flex:0 0 28px; width:28px; height:28px; border-radius:9px; background:var(--icon-bg); display:flex; align-items:center; justify-content:center; }
+      .cap-ico svg{ width:18px; height:18px; stroke:var(--mc, var(--accent)); }
+      .cap-bar{ position:absolute; left:18px; right:18px; bottom:8px; height:3px; border-radius:99px; background:var(--hover); overflow:hidden; }
+      .cap-bar i{ display:block; height:100%; background:var(--mc, var(--accent)); border-radius:99px; }
+      /* P1 对比度：胶囊数字用模块色 72% 向正文色混合，深色/浅色下均 ≥4.5:1（v23 同色在两主题下均不达标，属既有缺口，本轮在首页内收敛） */
+      .cap .num{ color:color-mix(in srgb, var(--mc, var(--accent-ink)) 72%, var(--text)); }
+      /* 快讯：行高提到 44px 触摸目标（P2），hover 底色；分类 tag 用 accent  tint 做 kicker */
+      .news-row{ padding:12px 8px; border-radius:10px; }
+      .news-row:hover{ background:var(--hover); }
+      .news-head .tag{ background:color-mix(in srgb, var(--accent) 13%, transparent); color:var(--accent-ink); }
+      /* P1 对比度：快讯日期原 --text3 仅 2.9:1，首页内改用 --text2（≥4.5:1） */
+      .news-row .nd{ color:var(--text2); }
+      /* 总结条：分段发夹分隔，数值不变 */
+      .sum-strip > span:not(:first-child){ border-left:1px solid var(--stroke); padding-left:16px; }
+      /* 快捷按钮：圆角统一 20px（半径刻度） */
+      .quick-btn{ border-radius:20px; }
+      /* 计划/备忘卡标题：图标徽章（与摘要卡 sc-head 同款） */
+      .card-h-ico{ display:flex; align-items:center; gap:9px; }
+      .card-h-ico .h-ico{ flex:0 0 28px; width:28px; height:28px; border-radius:9px; background:var(--icon-bg); display:inline-flex; align-items:center; justify-content:center; }
+      .card-h-ico .h-ico svg{ width:18px; height:18px; stroke:var(--accent); }
+      /* Bento：更多区摘要卡，信息卡跨 2 列，其余 1 列；手机下网格用 minmax(0,1fr) 兜底，内容再宽也不撑出横向滚动（桌面 4 列不受影响） */
+      .home-bento{ gap:16px; }
+      @media (max-width:860px){ .caps{ grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+      .home-bento .sum-card:first-child{ grid-column:span 2; }
+      /* 摘要卡按压反馈显式化（高特异度，盖过原 460 行 :hover 与 1261 行 :active 的顺序之争） */
+      .home-bento .sum-card:hover{ transform:translateY(-4px); }
+      .home-bento .sum-card:active{ transform:scale(.975); }
+      /* P1 对比度：摘要卡“去看看”与胶囊数字同法混合 */
+      .home-bento .sum-card .go{ color:color-mix(in srgb, var(--mc, var(--accent-ink)) 72%, var(--text)); }
+      /* 深色下模块色偏深，72% 混合实测仅 4.42:1，改用 60% 向正文色混合（像素实测约 5.5:1） */
+      html[data-dark="1"] .cap .num, html[data-dark="1"] .home-bento .sum-card .go{ color:color-mix(in srgb, var(--mc, var(--accent-ink)) 60%, var(--text)); }
+      /* 深色主题：卡片描边用细线 rgba(255,255,255,.08)（Modern Dark Cinema row71），不用纯黑 */
+      html[data-dark="1"] .home-hero{ border-color:rgba(255,255,255,.08); }
+      html[data-dark="1"] .cap, html[data-dark="1"] .sum-card, html[data-dark="1"] .quick-btn{ border-color:rgba(255,255,255,.08); }
     </style>
   <!-- GAME-ICONS-V2: 12 preset games, real icons now in icons.js (lazy, 80px) -->
-  <meta name="app-version" content="20261206-1341-v23videolist">
+  <meta name="app-version" content="20261206-1724-v24home">
   </head>
   <body>
     <div class="statusbar"><span class="save-status" id="saveStatus"><span class="dot" aria-hidden="true"></span><span id="saveStatusText">已保存 ✓</span><button type="button" id="saveRetry" hidden>重试</button></span></div>
