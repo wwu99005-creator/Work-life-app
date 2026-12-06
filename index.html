@@ -547,12 +547,16 @@
       /* ---------- 小助手页顶头像（2026-12-06） ---------- */
       .qa-hero{ display:flex; justify-content:flex-end; align-items:center; gap:10px; margin:2px 2px 0; min-height:64px; }
       .qa-hero-float{ display:flex; animation:qa-hero-float 6s ease-in-out infinite; }
-      .qa-hero-avatar{ width:60px; height:60px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:36px; line-height:1; background:var(--card-strong); border:2px solid var(--honey); box-shadow:var(--shadow-sm); cursor:pointer; padding:0; flex:0 0 auto; -webkit-tap-highlight-color:transparent; }
+      .qa-hero-avatar{ width:60px; height:60px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:36px; line-height:1; background:var(--card-strong); border:2px solid var(--honey); box-shadow:var(--shadow-sm); cursor:pointer; padding:0; flex:0 0 auto; -webkit-tap-highlight-color:transparent; position:relative; }
       .qa-hero-avatar:active{ transform:scale(.9); }
       .qa-hero-bubble{ max-width:230px; padding:10px 12px; border-radius:16px 16px 4px 16px; background:var(--card-strong); border:1px solid var(--stroke); box-shadow:var(--shadow-sm); font-size:14px; line-height:1.5; display:flex; flex-direction:column; gap:4px; animation:qa-hero-bubble-in .25s cubic-bezier(.34,1.56,.64,1) both; }
       .qa-hero-chat{ align-self:flex-end; font-size:13px; font-weight:700; color:var(--accent-ink); padding:0; }
-      @media (prefers-reduced-motion: reduce){ .qa-hero-float, .qa-hero-bubble{ animation:none !important; } }
-      html[data-reduce="1"] .qa-hero-float, html[data-reduce="1"] .qa-hero-bubble{ animation:none !important; }
+      .qa-hero-bubble.is-invite{ animation:none; }
+      .qa-hero-dot{ position:absolute; top:-3px; right:-3px; width:13px; height:13px; border-radius:50%; background:var(--honey); border:2px solid var(--card-strong); pointer-events:none; }
+      .qa-hero-dot::after{ content:""; position:absolute; inset:-5px; border-radius:50%; border:2px solid var(--honey); opacity:.7; animation:qa-hero-dot-pulse 2s ease-out infinite; }
+      @keyframes qa-hero-dot-pulse{ 0%{ transform:scale(.6); opacity:.7; } 70%{ transform:scale(1.25); opacity:0; } 100%{ transform:scale(1.25); opacity:0; } }
+      @media (prefers-reduced-motion: reduce){ .qa-hero-float, .qa-hero-bubble, .qa-hero-dot::after{ animation:none !important; } }
+      html[data-reduce="1"] .qa-hero-float, html[data-reduce="1"] .qa-hero-bubble, html[data-reduce="1"] .qa-hero-dot::after{ animation:none !important; }
       .chat-name{ font-size:17px; font-weight:650; }
       .chat-sub{ font-size:13px; color:var(--text2); }
       .chat-pick{ display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 2px; }
@@ -1443,7 +1447,7 @@
       .token-table{ font-size:12px; line-height:1.9; color:var(--text2); overflow-wrap:anywhere; }
     </style>
   <!-- GAME-ICONS-V2: 12 preset games, real icons now in icons.js (lazy, 80px) -->
-  <meta name="app-version" content="20261206-0340-v20ppt">
+  <meta name="app-version" content="20261206-1224-v21reminder">
   </head>
   <body>
     <div class="statusbar"><span class="save-status" id="saveStatus"><span class="dot" aria-hidden="true"></span><span id="saveStatusText">已保存 ✓</span><button type="button" id="saveRetry" hidden>重试</button></span></div>

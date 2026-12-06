@@ -1166,15 +1166,20 @@
             /* ================= 小助手页顶头像（2026-12-06） =================
          放在健身与饮食页顶圈出的空处：页标题行下方、“快捷记一笔”上方。
          显示当前选中的形象（跟“换形象”走）；轻浮动＋偶尔摇摆；点头像打招呼，气泡里“去聊聊”跳到聊天卡片。
-         不改问答库、聊天逻辑和范围卡死。 */
+         不改问答库、聊天逻辑和范围卡死。
+         v21（2026-12-06）：气泡常驻招呼语、头像右上角脉冲角标，提醒别人一眼看到小助手。 */
       var QA_HERO_GREETS = ["你好呀！今天想练什么，还是想吃点啥？","饿了吗？问我吃什么好～","动起来！先记一笔运动吧。","跑步前记得热身，问我怎么热身最合适。"];
+      var QA_HERO_INVITE = "健身、吃饭的事都可以问我。";
       function qaHeroHTML(){
         var g = (ui.qaHeroGreet == null) ? -1 : ui.qaHeroGreet;
         var h = '<div class="qa-hero" data-test="qa-hero">';
+        /* v21 常驻招呼：气泡一直显示在头像旁（圈出的空地）；打招呼时换招呼语，4.5 秒后回到招呼语。 */
         if(g >= 0){
           h += '<div class="qa-hero-bubble"><span>' + esc(QA_HERO_GREETS[g]) + '</span><button type="button" class="text-btn qa-hero-chat" data-action="qa-hero-chat">去聊聊 →</button></div>';
+        } else {
+          h += '<div class="qa-hero-bubble is-invite"><span>' + esc(QA_HERO_INVITE) + '</span><button type="button" class="text-btn qa-hero-chat" data-action="qa-hero-chat">去聊聊 →</button></div>';
         }
-        h += '<span class="qa-hero-float"><button type="button" class="qa-hero-avatar" data-action="qa-hero-greet" aria-label="和小助手打招呼" aria-expanded="' + (g >= 0) + '">' + qaAvatar() + "</button></span></div>";
+        h += '<span class="qa-hero-float"><button type="button" class="qa-hero-avatar" data-action="qa-hero-greet" aria-label="和小助手打招呼" aria-expanded="' + (g >= 0) + '">' + qaAvatar() + '<span class="qa-hero-dot" aria-hidden="true"></span></button></span></div>';
         return h;
       }
 /* ================= 第二阶段：今日快讯 / 今日总结（首页顶部） =================
