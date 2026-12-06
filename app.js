@@ -1704,7 +1704,16 @@
 
       /* ================= 学习资料平台 ================= */
       var RES_CATS = ["考研真题","考研电子书","四六级真题","英语学习","名校期中期末试卷","专业试卷","大学资料","考证备考","PPT模板","竞赛活动","求职就业","中学高考","纪录片","效率工具"];
+      var __resYearCache = Object.create(null);
       function resYear(r){
+        var key = String(r.title || "") + "\n" + String(r.note || "");
+        var cached = __resYearCache[key];
+        if(cached !== undefined) return cached;
+        var y = resYearCompute(r);
+        __resYearCache[key] = y;
+        return y;
+      }
+      function resYearCompute(r){
         var note = String(r.note || ""), title = String(r.title || "");
         var m = note.match(/年份：\s*(\d{4})/);
         if(m){ var y0 = parseInt(m[1], 10); if(y0 >= 1900 && y0 <= 2030) return y0; }
@@ -1767,6 +1776,13 @@
           h += "</section>";
         });
         return h;
+      }
+      /* v22：分类切换只刷新列表（不整页 render、不重播 pageIn、不丢搜索框焦点） */
+      function refreshResList(){
+        var list = document.getElementById("resList");
+        if(list) list.innerHTML = resListHTML();
+        var chips = document.querySelectorAll(".chips .chip[data-action=\"res-cat\"]");
+        chips.forEach(function(c){ c.classList.toggle("active", c.getAttribute("data-cat") === ui.resCat); });
       }
       function renderResource(){
         var cats = ["全部"].concat(RES_CATS);
@@ -2605,7 +2621,7 @@
           return;
         }
         if(action === "res-cat"){
-          ui.resCat = el.getAttribute("data-cat"); render(); return;
+          ui.resCat = el.getAttribute("data-cat"); refreshResList(); window.scrollTo(0, 0); return;
         }
 
         if(action === "trash-restore"){
