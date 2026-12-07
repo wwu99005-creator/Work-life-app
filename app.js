@@ -478,7 +478,7 @@
               var val = opt.getAttribute("data-val");
               hidden.value = val;
               var valSpan = btn.querySelector(".pick-val");
-              if(valSpan) valSpan.textContent = (sleepQualityEmoji(val) ? sleepQualityEmoji(val) + " " : "") + val;
+              if(valSpan) valSpan.innerHTML = (sleepQualityEmoji(val) ? sleepQualityEmoji(val) + " " : "") + esc(val);
               list.querySelectorAll(".pick-opt").forEach(function(o){
                 var on = o === opt;
                 o.classList.toggle("on", on);
@@ -835,6 +835,22 @@
           '<span class="sc-head">' + ICONS[icon] + esc(label) + "</span>" + inner +
           '<span class="go">去看看 →</span></button>';
       }
+      /* v32 首页自我介绍（1–2 行大白话：平台是干嘛的、数据在哪） */
+      function homeIntroHTML(){
+        return '<div class="glass home-intro" data-test="home-intro"><span class="hi-mark" aria-hidden="true">✦</span>这是你的大学生日常管家：计划、运动、饮食、睡眠、游戏、学习资料都在这儿。数据只存你手机本地，不登录、不上传。</div>';
+      }
+      /* v32 新手引导卡：三步上手，每步点一下跳到对应页；“知道了”关闭后记本地，不再出现 */
+      function onboardHTML(){
+        if(DB.settings && DB.settings.hideOnboard) return "";
+        return '<section class="glass card onboard" data-test="onboard" style="margin-bottom:18px">' +
+          '<div class="onboard-head"><span class="onboard-title">新手三步上手</span>' +
+          '<button type="button" class="btn ghost onboard-close" data-action="onboard-close">知道了</button></div>' +
+          '<div class="onboard-steps">' +
+          '<button type="button" class="onboard-step" data-action="goto" data-page="health"><span class="onboard-num" aria-hidden="true">1</span><span class="onboard-txt"><b>记一笔</b>：点「记训练」「记饮食」，运动、吃饭、睡眠随手记</span><span class="onboard-go" aria-hidden="true">去记 →</span></button>' +
+          '<button type="button" class="onboard-step" data-action="goto" data-page="plan"><span class="onboard-num" aria-hidden="true">2</span><span class="onboard-txt"><b>看今天</b>：今日计划打勾，快讯和总结一眼看完</span><span class="onboard-go" aria-hidden="true">去看 →</span></button>' +
+          '<button type="button" class="onboard-step" data-action="goto" data-page="resource"><span class="onboard-num" aria-hidden="true">3</span><span class="onboard-txt"><b>逛资料</b>：学习资料平台找考研、四六级、专业资料</span><span class="onboard-go" aria-hidden="true">去逛 →</span></button>' +
+          '</div></section>';
+      }
       function renderHome(){
         var now = new Date();
         var dateLine = now.getFullYear() + "年" + (now.getMonth()+1) + "月" + now.getDate() + "日 · 星期" + WEEK_CN[now.getDay()];
@@ -894,11 +910,11 @@
         /* E20 首页第一行就是问候语；E10 首屏只留胶囊＋心情卡＋今日计划，其余摘要收进「更多」 */
         return '<section class="glass card home-hero"><div class="greet">世界很大，先照顾好自己。</div>' +
           '<div class="hero-date">' + esc(dateLine) + (overdue ? ' <span class="tag red">有 ' + overdue + ' 条待办已过期</span>' : "") + "</div></section>" +
-          '<section class="glass card style-hero" data-test="style-hero"><h2>外观主题</h2><p class="hint">点一张卡片换一套风格，马上生效。</p><div class="style-row">' + styleQuickHTML() + modeToggleBtnHTML() + "</div></section>" +
+          homeIntroHTML() +
+          onboardHTML() +
           capsulesHTML() +
           newsHTML() +
           todaySummaryHTML() +
-          weekSummaryHTML() +
           quickGridHTML() +
           '<div class="grid2">' +
             '<section class="glass card"><h2 class="card-h-ico"><span class="h-ico" aria-hidden="true">' + ICONS["plan"] + '</span>今日计划</h2><p class="hint">点方框就能打勾。</p><div id="homeTodos">' + homeTodayHTML() + "</div>" +
@@ -908,6 +924,10 @@
               '<button type="button" class="btn" data-action="memo-add">记下</button></div>' +
               '<div id="homeMemos" style="margin-top:8px">' + homeMemosHTML() + "</div></section>" +
           "</div>" +
+          foldSectionHTML("home-theme", "外观主题", "当前：" + styleName(styleSetting()),
+            '<p class="hint">点一张卡片换一套风格，马上生效。</p><div class="style-row" data-test="style-hero">' + styleQuickHTML() + modeToggleBtnHTML() + "</div>", "margin-bottom:18px") +
+          foldSectionHTML("home-week", "本周总结", weekFoldText(),
+            '<div data-test="weekly-summary">' + weekSummaryHTML() + "</div>", "margin-bottom:18px") +
           foldSectionHTML("home-more", "更多", "4 个模块摘要 · 今天的状态",
             '<div class="grid3 home-bento">' +
               sumCard("info", "radar", "最近的竞赛 / 考研信息", infoInner) +
@@ -1095,9 +1115,9 @@
         var st = weekStats();
         var wr = weekRange();
         var range = (wr.start.getMonth() + 1) + "月" + wr.start.getDate() + "日 – " + (wr.end.getMonth() + 1) + "月" + wr.end.getDate() + "日";
-        var h = '<section class="glass card" data-test="weekly-summary" style="margin-bottom:18px"><h2>本周总结</h2><p class="hint">' + esc(range) + ' · 周一到周日，只算你记下来的。</p>';
+        var h = '<p class="hint">' + esc(range) + ' · 周一到周日，只算你记下来的。</p>';
         if(!st.total){
-          h += '<div class="empty" style="padding:12px">本周还没有记录</div></section>';
+          h += '<div class="empty" style="padding:12px">本周还没有记录</div>';
           return h;
         }
         h += '<div style="display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13.5px;margin:12px 0 4px">' +
@@ -1118,8 +1138,13 @@
           var wi = st.days.indexOf(worst.date);
           h += '<p style="margin:6px 0 0;font-size:13px;color:var(--text2)" data-test="weekly-worst">最少：' + wd[wi] + '（' + esc(fmtDate(worst.date)) + '），只记了 ' + worst.count + ' 条。</p>';
         }
-        h += '</section>';
         return h;
+      }
+      /* v32 本周总结折叠头上的一行小结（收起态也能看到本周关键数） */
+      function weekFoldText(){
+        var st = weekStats();
+        if(!st.total) return "本周还没有记录";
+        return "运动 " + st.wkCnt + " 次" + (st.sleepAvg === null ? "" : " · 睡眠平均 " + esc(fmtAvgHours(st.sleepAvg)));
       }
       function fitnessAnaHTML(all){
         var days = weekDates(0), lastDays = weekDates(-1);
@@ -1355,23 +1380,140 @@
         return out.slice(0, 3);
       }
       var QA_QUICK = ["跑步前要热身多久？","深蹲怎么做才标准？","每天需要多少蛋白质？","运动后吃什么好？","减肥要少吃多少热量？","跑步膝盖疼怎么办？","分析一下我的睡眠"];
-      /* v30 状态表情：只加 emoji，词一字不动 */
-      var SLEEP_QUALITY_EMOJI = { "很好":"😊", "一般":"😐", "不好":"😖" };
-      function sleepQualityEmoji(q){ return SLEEP_QUALITY_EMOJI[q] || ""; }
-      var QA_EMOJI = ["😊","😄","😂","🥰","🤔","😅","😴","💪","🏃","🏋️","🧘","🍚","🥗","🍎","🥛","☕","😫","😌","👍","🎉"];
-      var QA_CHIP_EMOJI = { "跑步前要热身多久？":"🏃", "深蹲怎么做才标准？":"🏋️", "每天需要多少蛋白质？":"🥩", "运动后吃什么好？":"🍚", "减肥要少吃多少热量？":"⚖️", "跑步膝盖疼怎么办？":"🦵", "分析一下我的睡眠":"😴" };
-      function qaChipEmoji(q){
-        if(QA_CHIP_EMOJI[q]) return QA_CHIP_EMOJI[q];
-        if(q.indexOf("睡") >= 0) return "😴";
-        if(q.indexOf("跑步") >= 0) return "🏃";
-        if(q.indexOf("深蹲") >= 0 || q.indexOf("力量") >= 0 || q.indexOf("卧推") >= 0) return "🏋️";
-        if(q.indexOf("蛋白") >= 0) return "🥩";
-        if(q.indexOf("吃") >= 0 || q.indexOf("热量") >= 0 || q.indexOf("餐") >= 0) return "🍚";
-        if(q.indexOf("减肥") >= 0 || q.indexOf("体重") >= 0) return "⚖️";
-        if(q.indexOf("膝盖") >= 0) return "🦵";
-        if(q.indexOf("热身") >= 0) return "🤸";
-        if(q.indexOf("运动") >= 0) return "💪";
+      /* v31 梗图风贴纸：黄豆人手绘风，内联 SVG 生成（不新增文件、不走 base64 图片）。
+         memeImg(key, cls) 返回 <img data-uri>；词一字不动，贴纸只作状态配饰。
+         眼睛 e：joy/dot/closed/squint/heart/think/fire/grit/xx/wide/droop/flat/half/star；
+         嘴 m：smile/open/small/flat/frown/grin/teeth/soft/wavy/drool；
+         附加 x：band/hat/sprout/wind/confetti/steam（头顶）与 tear/sweat/blush/blush2/zzz/milk/bags/drool（脸上）。 */
+      var MEME_FACE = {
+        beam:    { e:"joy",    m:"open" },
+        meh:     { e:"flat",   m:"flat" },
+        sad:     { e:"droop",  m:"frown", x:["sweat"] },
+        lazy:    { e:"half",   m:"flat" },
+        pump:    { e:"fire",   m:"grin",  x:["band"] },
+        hungry:  { e:"dot",    m:"drool", x:["drool"] },
+        full:    { e:"closed", m:"smile", x:["blush"] },
+        awake:   { e:"wide",   m:"flat",  x:["bags"] },
+        zzz:     { e:"closed", m:"small", x:["zzz"] },
+        happy:   { e:"joy",    m:"smile" },
+        laugh:   { e:"joy",    m:"open",  x:["tear"] },
+        crylaugh:{ e:"squint", m:"open",  x:["tear"] },
+        love:    { e:"heart",  m:"smile", x:["blush"] },
+        think:   { e:"think",  m:"flat" },
+        awkward: { e:"dot",    m:"grin",  x:["sweat"] },
+        sleepy:  { e:"closed", m:"small", x:["zzz"] },
+        run:     { e:"dot",    m:"open",  x:["band","wind"] },
+        lift:    { e:"grit",   m:"teeth", x:["sweat"] },
+        calm:    { e:"closed", m:"soft" },
+        eat:     { e:"joy",    m:"open",  x:["blush"] },
+        fresh:   { e:"dot",    m:"smile", x:["sprout"] },
+        apple:   { e:"dot",    m:"smile", x:["blush2"] },
+        milk:    { e:"joy",    m:"smile", x:["milk"] },
+        coffee:  { e:"closed", m:"soft",  x:["steam"] },
+        tired:   { e:"xx",     m:"wavy" },
+        peace:   { e:"closed", m:"soft",  x:["blush"] },
+        star:    { e:"star",   m:"open" },
+        party:   { e:"joy",    m:"open",  x:["hat","confetti"] }
+      };
+      var MEME_REACT = { happy:"happy", laugh:"laugh", crylaugh:"laugh", love:"love", think:"think", awkward:"awkward", sleepy:"peace", pump:"pump", run:"pump", lift:"pump", calm:"peace", eat:"happy", fresh:"happy", apple:"happy", milk:"happy", coffee:"peace", tired:"peace", peace:"peace", star:"star", party:"party", beam:"laugh", meh:"peace", sad:"peace", lazy:"peace", hungry:"eat", full:"happy", awake:"coffee", zzz:"peace" };
+      function memeHeart(cx, cy, s){
+        return '<path d="M' + cx + ' ' + (cy + 4.5*s) + ' C ' + (cx - 8*s) + ' ' + (cy - s) + ' ' + (cx - 3.5*s) + ' ' + (cy - 6.5*s) + ' ' + cx + ' ' + (cy - 2*s) + ' C ' + (cx + 3.5*s) + ' ' + (cy - 6.5*s) + ' ' + (cx + 8*s) + ' ' + (cy - s) + ' ' + cx + ' ' + (cy + 4.5*s) + ' Z" fill="#FF5A5A"/>';
+      }
+      function memeStar(cx, cy, r){
+        var p = [], i, a, rr;
+        for(i = 0; i < 10; i++){
+          a = -Math.PI/2 + i * Math.PI/5; rr = (i % 2 === 0) ? r : r * 0.45;
+          p.push((cx + rr * Math.cos(a)).toFixed(1) + "," + (cy + rr * Math.sin(a)).toFixed(1));
+        }
+        return '<polygon points="' + p.join(" ") + '" fill="#FFB300" stroke="#262626" stroke-width="1.2" stroke-linejoin="round"/>';
+      }
+      function memeDrop(cx, cy, s){
+        return '<path d="M' + cx + ' ' + (cy - 5*s) + ' C ' + (cx - 3.5*s) + ' ' + (cy - 0.5*s) + ' ' + (cx - 3.5*s) + ' ' + (cy + 2.5*s) + ' ' + cx + ' ' + (cy + 2.5*s) + ' C ' + (cx + 3.5*s) + ' ' + (cy + 2.5*s) + ' ' + (cx + 3.5*s) + ' ' + (cy - 0.5*s) + ' ' + cx + ' ' + (cy - 5*s) + ' Z" fill="#7EC8F7" stroke="#5A9BD4" stroke-width="0.8"/>';
+      }
+      function memeEyes(e){
+        var L = "#262626", W = 2.6;
+        var st = 'stroke="' + L + '" stroke-width="' + W + '" stroke-linecap="round" fill="none"';
+        if(e === "joy") return '<path d="M16.5 30 Q22 22.5 27.5 30" ' + st + '/><path d="M36.5 30 Q42 22.5 47.5 30" ' + st + '/>';
+        if(e === "dot") return '<circle cx="22" cy="28" r="3.2" fill="' + L + '"/><circle cx="42" cy="28" r="3.2" fill="' + L + '"/>';
+        if(e === "closed") return '<path d="M17 29 H27" ' + st + '/><path d="M37 29 H47" ' + st + '/>';
+        if(e === "squint") return '<path d="M17 29 Q22 25.5 27 29" ' + st + '/><path d="M37 29 Q42 25.5 47 29" ' + st + '/>';
+        if(e === "heart") return memeHeart(22, 28, 0.9) + memeHeart(42, 28, 0.9);
+        if(e === "think") return '<circle cx="22" cy="29" r="3" fill="' + L + '"/><circle cx="42" cy="26" r="3" fill="' + L + '"/><path d="M37 20 Q42 17 47 20" ' + st + '/>';
+        if(e === "fire") return '<path d="M16 22 L28 26" ' + st + '/><path d="M48 22 L36 26" ' + st + '/><circle cx="22" cy="30" r="3" fill="' + L + '"/><circle cx="42" cy="30" r="3" fill="' + L + '"/>';
+        if(e === "grit" || e === "xx") return '<path d="M18 24 L26 32 M26 24 L18 32" ' + st + '/><path d="M38 24 L46 32 M46 24 L38 32" ' + st + '/>';
+        if(e === "wide") return '<circle cx="22" cy="28" r="5.5" fill="#fff" stroke="' + L + '" stroke-width="2"/><circle cx="22" cy="28" r="2.6" fill="' + L + '"/><circle cx="42" cy="28" r="5.5" fill="#fff" stroke="' + L + '" stroke-width="2"/><circle cx="42" cy="28" r="2.6" fill="' + L + '"/>';
+        if(e === "droop") return '<path d="M17 26 Q22 31 27 26" ' + st + '/><path d="M37 26 Q42 31 47 26" ' + st + '/>';
+        if(e === "flat") return '<path d="M18 28 H26" ' + st + '/><path d="M38 28 H46" ' + st + '/>';
+        if(e === "half") return '<path d="M17 26 H27" ' + st + '/><path d="M37 26 H47" ' + st + '/><circle cx="22" cy="31" r="2" fill="' + L + '"/><circle cx="42" cy="31" r="2" fill="' + L + '"/>';
+        if(e === "star") return memeStar(22, 28, 6.5) + memeStar(42, 28, 6.5);
+        return '<circle cx="22" cy="28" r="3.2" fill="' + L + '"/><circle cx="42" cy="28" r="3.2" fill="' + L + '"/>';
+      }
+      function memeMouth(m){
+        var L = "#262626", W = 2.6;
+        var st = 'stroke="' + L + '" stroke-width="' + W + '" stroke-linecap="round" fill="none"';
+        if(m === "smile") return '<path d="M24 40 Q32 48.5 40 40" ' + st + '/>';
+        if(m === "open") return '<ellipse cx="32" cy="43" rx="7.5" ry="5.5" fill="#7A3B2E" stroke="' + L + '" stroke-width="2"/><ellipse cx="32" cy="45.5" rx="4" ry="2" fill="#FF8A80"/>';
+        if(m === "small") return '<circle cx="32" cy="42" r="2.2" fill="' + L + '"/>';
+        if(m === "flat") return '<path d="M26 43 H38" ' + st + '/>';
+        if(m === "frown") return '<path d="M24 46 Q32 38.5 40 46" ' + st + '/>';
+        if(m === "grin" || m === "teeth") return '<rect x="24" y="39" width="16" height="7" rx="3" fill="#fff" stroke="' + L + '" stroke-width="2"/><line x1="32" y1="39" x2="32" y2="46" stroke="' + L + '" stroke-width="1.5"/>';
+        if(m === "soft") return '<path d="M26 41 Q32 45.5 38 41" ' + st + '/>';
+        if(m === "wavy") return '<path d="M24 43 Q28 39 32 43 T40 43" ' + st + '/>';
+        if(m === "drool") return '<ellipse cx="32" cy="42" rx="4" ry="3" fill="#7A3B2E" stroke="' + L + '" stroke-width="1.8"/>';
+        return '<path d="M24 40 Q32 48.5 40 40" ' + st + '/>';
+      }
+      function memeExtraPre(x){
+        var L = "#262626";
+        if(x === "band") return '<path d="M6 21 Q32 6 58 21 L58 15 Q32 1 6 15 Z" fill="#FF5A5A" stroke="' + L + '" stroke-width="2" stroke-linejoin="round"/>';
+        if(x === "hat") return '<path d="M22 12 L32 1 L42 12 Z" fill="#FF5A5A" stroke="' + L + '" stroke-width="2" stroke-linejoin="round"/><circle cx="32" cy="2.5" r="2.6" fill="#fff" stroke="' + L + '" stroke-width="1.5"/>';
+        if(x === "sprout") return '<path d="M32 7 C26 1 20 2 18 6 C23 8 29 9 32 7 C35 9 41 8 46 6 C44 2 38 1 32 7 Z" fill="#66BB6A" stroke="#2E7D32" stroke-width="1.5" stroke-linejoin="round"/>';
+        if(x === "wind") return '<path d="M2 24 H8 M1 32 H7 M2 40 H8" stroke="#B0BEC5" stroke-width="2" stroke-linecap="round" fill="none"/>';
+        if(x === "confetti") return '<circle cx="8" cy="12" r="2" fill="#FF5A5A"/><circle cx="56" cy="10" r="2" fill="#42A5F5"/><circle cx="6" cy="48" r="2" fill="#66BB6A"/><circle cx="58" cy="50" r="2" fill="#FFCA28"/>';
+        if(x === "steam") return '<path d="M22 8 q2 -3 0 -5 M42 8 q2 -3 0 -5" fill="none" stroke="#90A4AE" stroke-width="2" stroke-linecap="round"/>';
         return "";
+      }
+      function memeExtraPost(x){
+        if(x === "tear") return memeDrop(13, 33, 1) + memeDrop(51, 33, 1);
+        if(x === "sweat") return memeDrop(52, 15, 1.1);
+        if(x === "blush") return '<ellipse cx="16" cy="38" rx="4.5" ry="3" fill="#FF9EBB" opacity="0.85"/><ellipse cx="48" cy="38" rx="4.5" ry="3" fill="#FF9EBB" opacity="0.85"/>';
+        if(x === "blush2") return '<ellipse cx="16" cy="38" rx="5.5" ry="3.5" fill="#FF7A9E" opacity="0.85"/><ellipse cx="48" cy="38" rx="5.5" ry="3.5" fill="#FF7A9E" opacity="0.85"/>';
+        if(x === "zzz") return '<path d="M50 5 H58 L50 13 H58" fill="none" stroke="#262626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 2 H48 L42 8 H48" fill="none" stroke="#262626" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>';
+        if(x === "milk") return '<path d="M32 37 C27 33 21 33 19 37 C23 39 28 39.5 32 37 C36 39.5 41 39 45 37 C43 33 37 33 32 37 Z" fill="#fff" stroke="#262626" stroke-width="1.5" stroke-linejoin="round"/>';
+        if(x === "bags") return '<path d="M17 34 Q22 37 27 34" fill="none" stroke="#9E9E9E" stroke-width="2" stroke-linecap="round"/><path d="M37 34 Q42 37 47 34" fill="none" stroke="#9E9E9E" stroke-width="2" stroke-linecap="round"/>';
+        if(x === "drool") return memeDrop(38, 50, 0.9);
+        return "";
+      }
+      function memeSVG(key){
+        var f = MEME_FACE[key] || MEME_FACE.happy;
+        var s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="#FFD23F" stroke="#262626" stroke-width="2.5"/>';
+        (f.x || []).forEach(function(x){ s += memeExtraPre(x); });
+        s += memeEyes(f.e) + memeMouth(f.m);
+        (f.x || []).forEach(function(x){ s += memeExtraPost(x); });
+        return s + '</svg>';
+      }
+      function memeImg(key, cls){
+        return '<img src="data:image/svg+xml;charset=utf-8,' + encodeURIComponent(memeSVG(key)) + '" class="meme-sticker ' + (cls || "md") + '" alt="" draggable="false" aria-hidden="true">';
+      }
+      var SLEEP_QUALITY_EMOJI = { "很好":"beam", "一般":"meh", "不好":"sad" };
+      function sleepQualityEmoji(q){ return SLEEP_QUALITY_EMOJI[q] ? memeImg(SLEEP_QUALITY_EMOJI[q], "md") : ""; }
+      var QA_STICKERS = ["happy","laugh","crylaugh","love","think","awkward","sleepy","pump","run","lift","calm","eat","fresh","apple","milk","coffee","tired","peace","star","party"];
+      var QA_CHIP_EMOJI = { "跑步前要热身多久？":"run", "深蹲怎么做才标准？":"lift", "每天需要多少蛋白质？":"milk", "运动后吃什么好？":"eat", "减肥要少吃多少热量？":"fresh", "跑步膝盖疼怎么办？":"tired", "分析一下我的睡眠":"sleepy" };
+      function qaChipEmoji(q){
+        var k = "";
+        if(QA_CHIP_EMOJI[q]) k = QA_CHIP_EMOJI[q];
+        else if(q.indexOf("睡") >= 0) k = "sleepy";
+        else if(q.indexOf("跑步") >= 0) k = "run";
+        else if(q.indexOf("深蹲") >= 0 || q.indexOf("力量") >= 0 || q.indexOf("卧推") >= 0) k = "lift";
+        else if(q.indexOf("蛋白") >= 0) k = "milk";
+        else if(q.indexOf("吃") >= 0 || q.indexOf("热量") >= 0 || q.indexOf("餐") >= 0) k = "eat";
+        else if(q.indexOf("减肥") >= 0 || q.indexOf("体重") >= 0) k = "fresh";
+        else if(q.indexOf("膝盖") >= 0) k = "tired";
+        else if(q.indexOf("肌肉") >= 0 || q.indexOf("酸痛") >= 0) k = "tired";
+        else if(q.indexOf("呼吸") >= 0) k = "calm";
+        else if(q.indexOf("热身") >= 0) k = "run";
+        else if(q.indexOf("练") >= 0 || q.indexOf("运动") >= 0) k = "pump";
+        else k = "happy";
+        return memeImg(k, "sm");
       }
       function qaSend(text){
         var q = String(text || "").trim();
@@ -1387,6 +1529,22 @@
           ui.qaThinking = false;
           if(!Array.isArray(DB.qaChat)) DB.qaChat = [];
           DB.qaChat.push({ role:"bot", text:res.a, follow:qaFollowups(res.item), ts:Date.now() });
+          save();
+          if(current === "health"){ render(); scrollChatBottom(); }
+        }, 600);
+      }
+      /* v31 表情贴发送：点面板贴纸直接发一条贴纸消息，小助手回一张同类反应贴（不走问答库、不改回答内容） */
+      function qaSendSticker(key){
+        if(!MEME_FACE[key]) return;
+        if(!Array.isArray(DB.qaChat)) DB.qaChat = [];
+        DB.qaChat.push({ role:"user", sticker:key, text:"", ts:Date.now() });
+        ui.qaThinking = true;
+        save(); render();
+        var rk = MEME_REACT[key] || "happy";
+        setTimeout(function(){
+          ui.qaThinking = false;
+          if(!Array.isArray(DB.qaChat)) DB.qaChat = [];
+          DB.qaChat.push({ role:"bot", sticker:rk, text:"", ts:Date.now() });
           save();
           if(current === "health"){ render(); scrollChatBottom(); }
         }, 600);
@@ -1417,11 +1575,13 @@
         }).join("") + "</div></div>";
         h += '<div class="chat-log" id="chatLog">';
         if(!msgs.length && !ui.qaThinking){
-          h += '<div class="chat-row"><span class="chat-avatar sm" aria-hidden="true">' + qaAvatarImg() + '</span><div class="chat-bubble">你好，健身、吃饭、睡觉的事都可以问我。👋</div></div>';
+          h += '<div class="chat-row"><span class="chat-avatar sm" aria-hidden="true">' + qaAvatarImg() + '</span><div class="chat-bubble">你好，健身、吃饭、睡觉的事都可以问我。' + memeImg("happy", "md") + '</div></div>';
         }
         msgs.forEach(function(m){
           if(m.role === "user"){
-            h += '<div class="chat-row me"><div class="chat-bubble">' + esc(m.text) + "</div></div>";
+            h += '<div class="chat-row me"><div class="chat-bubble">' + (m.sticker ? memeImg(m.sticker, "lg") : esc(m.text)) + "</div></div>";
+          } else if(m.sticker){
+            h += '<div class="chat-row"><span class="chat-avatar sm" aria-hidden="true">' + qaAvatarImg() + '</span><div class="chat-bubble">' + memeImg(m.sticker, "lg") + "</div></div>";
           } else {
             var bp = qaShortParts(m.text);
             var expanded = ui.qaExpanded && ui.qaExpanded[m.ts];
@@ -1439,11 +1599,11 @@
         }
         h += "</div>";
         if(ui.qaEmojiOpen){
-          h += '<div class="chat-emoji-panel" id="qaEmojiPanel" role="group" aria-label="常用表情">' + QA_EMOJI.map(function(e){
-            return '<button type="button" class="emoji-btn" data-action="qa-emoji" data-e="' + e + '" aria-label="插入表情">' + e + "</button>";
+          h += '<div class="chat-emoji-panel" id="qaEmojiPanel" role="group" aria-label="常用表情">' + QA_STICKERS.map(function(k){
+            return '<button type="button" class="emoji-btn" data-action="qa-emoji" data-e="' + k + '" aria-label="发送表情">' + memeImg(k, "panel") + "</button>";
           }).join("") + "</div>";
         }
-        h += '<div class="chat-input"><button type="button" class="btn ghost emoji-toggle" data-action="qa-emoji-toggle" aria-label="打开表情面板" aria-expanded="' + (ui.qaEmojiOpen ? "true" : "false") + '">😊</button><input id="qa-chat-input" type="text" placeholder="问问运动、饮食或睡眠的事…" value="' + esc(ui.qaInput || "") + '" maxlength="100" /><button type="button" class="btn" data-action="qa-send">发送</button></div>';
+        h += '<div class="chat-input"><button type="button" class="btn ghost emoji-toggle" data-action="qa-emoji-toggle" aria-label="打开表情面板" aria-expanded="' + (ui.qaEmojiOpen ? "true" : "false") + '">' + memeImg("happy", "md") + '</button><input id="qa-chat-input" type="text" placeholder="问问运动、饮食或睡眠的事…" value="' + esc(ui.qaInput || "") + '" maxlength="100" /><button type="button" class="btn" data-action="qa-send">发送</button></div>';
         h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px"><span class="chat-foot">仅供参考，不是医疗建议。</span><button type="button" class="btn ghost sm" data-action="qa-clear">清空对话</button></div>';
         h += "</section>";
         return h;
@@ -1453,16 +1613,16 @@
          显示当前选中的形象（跟“换形象”走）；轻浮动＋偶尔摇摆；点头像打招呼，气泡里“去聊聊”跳到聊天卡片。
          不改问答库、聊天逻辑和范围卡死。
          v21（2026-12-06）：气泡常驻招呼语、头像右上角脉冲角标，提醒别人一眼看到小助手。 */
-      var QA_HERO_GREETS = ["你好呀！今天想练什么，还是想吃点啥？👋","饿了吗？问我吃什么好～🍚","动起来！先记一笔运动吧。💪","跑步前记得热身，问我怎么热身最合适。🏃","昨晚睡得好吗？问我怎么睡得更香～😴"];
-      var QA_HERO_INVITE = "健身、吃饭、睡觉的事都可以问我。💬";
+      var QA_HERO_GREETS = [["你好呀！今天想练什么，还是想吃点啥？","happy"],["饿了吗？问我吃什么好～","eat"],["动起来！先记一笔运动吧。","pump"],["跑步前记得热身，问我怎么热身最合适。","run"],["昨晚睡得好吗？问我怎么睡得更香～","sleepy"]];
+      var QA_HERO_INVITE = ["健身、吃饭、睡觉的事都可以问我。","think"];
       function qaHeroHTML(){
         var g = (ui.qaHeroGreet == null) ? -1 : ui.qaHeroGreet;
         var h = '<div class="qa-hero" data-test="qa-hero">';
         /* v21 常驻招呼：气泡一直显示在头像旁（圈出的空地）；打招呼时换招呼语，4.5 秒后回到招呼语。 */
         if(g >= 0){
-          h += '<div class="qa-hero-bubble"><span>' + esc(QA_HERO_GREETS[g]) + '</span><button type="button" class="text-btn qa-hero-chat" data-action="qa-hero-chat">去聊聊 →</button></div>';
+          h += '<div class="qa-hero-bubble"><span>' + esc(QA_HERO_GREETS[g][0]) + " " + memeImg(QA_HERO_GREETS[g][1], "md") + '</span><button type="button" class="text-btn qa-hero-chat" data-action="qa-hero-chat">去聊聊 →</button></div>';
         } else {
-          h += '<div class="qa-hero-bubble is-invite"><span>' + esc(QA_HERO_INVITE) + '</span><button type="button" class="text-btn qa-hero-chat" data-action="qa-hero-chat">去聊聊 →</button></div>';
+          h += '<div class="qa-hero-bubble is-invite"><span>' + esc(QA_HERO_INVITE[0]) + " " + memeImg(QA_HERO_INVITE[1], "md") + '</span><button type="button" class="text-btn qa-hero-chat" data-action="qa-hero-chat">去聊聊 →</button></div>';
         }
         h += '<span class="qa-hero-float"><button type="button" class="qa-hero-avatar" data-action="qa-hero-greet" aria-label="和小助手打招呼" aria-expanded="' + (g >= 0) + '">' + qaAvatarImg() + '<span class="qa-hero-dot" aria-hidden="true"></span></button></span></div>';
         return h;
@@ -1694,12 +1854,12 @@
           sText = (lastNight ? "昨晚睡了 " : "上次睡了 ") + fmtSleepMins(+sl.durationMin || 0);
         }
         function card(title, sum, action, btn, emoji){
-          return '<div class="trio-card" data-action="' + action + '"><h3>' + title + '</h3><div class="trio-sum"><span class="trio-emoji" aria-hidden="true">' + emoji + '</span>' + sum + '</div><button type="button" class="btn sm" data-action="' + action + '">' + btn + "</button></div>";
+          return '<div class="trio-card" data-action="' + action + '"><h3>' + title + '</h3><div class="trio-sum"><span class="trio-emoji" aria-hidden="true">' + memeImg(emoji, "md") + '</span>' + sum + '</div><button type="button" class="btn sm" data-action="' + action + '">' + btn + "</button></div>";
         }
         return '<section class="health-trio" data-test="health-trio" aria-label="运动饮食睡眠今日小结">' +
-          card("运动", wText, "workout-add", "＋ 记运动", wToday.length ? "💪" : "🏃") +
-          card("饮食", mText, "meal-add", "＋ 记一餐", mToday.length ? "🍱" : "🍽️") +
-          card("睡眠", sText, "sleep-add", "＋ 记睡眠", sl ? "🌙" : "😴") + "</section>";
+          card("运动", wText, "workout-add", "＋ 记运动", wToday.length ? "pump" : "lazy") +
+          card("饮食", mText, "meal-add", "＋ 记一餐", mToday.length ? "full" : "hungry") +
+          card("睡眠", sText, "sleep-add", "＋ 记睡眠", sl ? "zzz" : "awake") + "</section>";
       }
       function renderHealth(){
         var all = liveList("workouts");
@@ -2627,6 +2787,12 @@
           save(); render(); toast("已关闭说明，可在「数据与设置」里随时查看");
           return;
         }
+        if(action === "onboard-close"){
+          DB.settings = DB.settings || { theme: "sky" };
+          DB.settings.hideOnboard = true;
+          save(); render(); toast("已关闭新手引导");
+          return;
+        }
 
         if(action === "todo-toggle"){
           var t = DB.todos.filter(function(x){ return x.id === id; })[0];
@@ -2948,19 +3114,7 @@
           return;
         }
         if(action === "qa-emoji"){
-          var emQa = el.getAttribute("data-e") || "";
-          var qinpEm = document.getElementById("qa-chat-input");
-          if(qinpEm){
-            var ssEm = (qinpEm.selectionStart == null ? qinpEm.value.length : qinpEm.selectionStart);
-            var seEm = (qinpEm.selectionEnd == null ? qinpEm.value.length : qinpEm.selectionEnd);
-            qinpEm.value = qinpEm.value.slice(0, ssEm) + emQa + qinpEm.value.slice(seEm);
-            ui.qaInput = qinpEm.value;
-            qinpEm.focus();
-            var npEm = ssEm + emQa.length;
-            try{ qinpEm.setSelectionRange(npEm, npEm); }catch(e){}
-          } else {
-            ui.qaInput = (ui.qaInput || "") + emQa;
-          }
+          qaSendSticker(el.getAttribute("data-e") || "");
           return;
         }
         if(action === "qa-send"){

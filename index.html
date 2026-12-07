@@ -593,6 +593,25 @@
       .chat-emoji-panel[hidden]{ display:none; }
       .emoji-btn{ width:40px; height:40px; font-size:22px; line-height:1; border:0; background:transparent; cursor:pointer; border-radius:10px; }
       .chat-input .btn.emoji-toggle{ min-height:48px; padding:0 12px; font-size:20px; line-height:1; }
+      /* v31 梗图风贴纸：黄豆人手绘 SVG */
+      .meme-sticker{ display:inline-block; vertical-align:-4px; }
+      .meme-sticker.sm{ width:16px; height:16px; }
+      .meme-sticker.md{ width:20px; height:20px; }
+      .meme-sticker.lg{ width:64px; height:64px; vertical-align:middle; }
+      .meme-sticker.panel{ width:34px; height:34px; }
+      .chat-emoji-panel .emoji-btn{ display:flex; align-items:center; justify-content:center; }
+      /* v32 首页：自我介绍条＋新手引导卡（ui-ux-pro-max：P1 对比度用 --text 主色、P2 触摸 ≥44px） */
+      .home-intro{ margin-bottom:12px; padding:10px 14px; font-size:13px; line-height:1.6; color:var(--text); border-radius:14px; }
+      .home-intro .hi-mark{ color:var(--mc); margin-right:6px; }
+      .onboard{ margin-bottom:18px; }
+      .onboard-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:6px; }
+      .onboard-title{ font-size:16px; font-weight:700; }
+      .onboard-head .btn{ min-height:44px; }
+      .onboard-step{ display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:10px 2px; background:none; border:0; border-bottom:1px solid rgba(128,128,128,.18); color:var(--text); font-size:13.5px; line-height:1.55; min-height:44px; cursor:pointer; }
+      .onboard-step:last-child{ border-bottom:0; }
+      .onboard-num{ flex:0 0 auto; width:22px; height:22px; border-radius:50%; background:rgba(128,128,128,.16); color:var(--text); display:flex; align-items:center; justify-content:center; font-size:12.5px; font-weight:700; }
+      .onboard-txt{ flex:1 1 auto; min-width:0; }
+      .onboard-go{ flex:0 0 auto; color:var(--text2); font-size:12.5px; white-space:nowrap; }
       .chat-log{ display:flex; flex-direction:column; gap:10px; margin:8px 0 4px; max-height:240px; overflow-y:auto; padding-right:2px; }
       .chat-row{ display:flex; gap:8px; align-items:flex-start; }
       .chat-row.me{ justify-content:flex-end; }
@@ -1544,7 +1563,7 @@
       html[data-dark="1"] .cap, html[data-dark="1"] .sum-card, html[data-dark="1"] .quick-btn{ border-color:rgba(255,255,255,.08); }
     </style>
   <!-- GAME-ICONS-V2: 12 preset games, real icons now in icons.js (lazy, 80px) -->
-  <meta name="app-version" content="20261207-1858-v30emoji">
+  <meta name="app-version" content="20261207-2243-v32home">
   </head>
   <body>
     <div class="statusbar"><span class="save-status" id="saveStatus"><span class="dot" aria-hidden="true"></span><span id="saveStatusText">已保存 ✓</span><button type="button" id="saveRetry" hidden>重试</button></span></div>
