@@ -846,6 +846,7 @@
           capsulesHTML() +
           newsHTML() +
           todaySummaryHTML() +
+          weekSummaryHTML() +
           quickGridHTML() +
           '<div class="grid2">' +
             '<section class="glass card"><h2 class="card-h-ico"><span class="h-ico" aria-hidden="true">' + ICONS["plan"] + '</span>今日计划</h2><p class="hint">点方框就能打勾。</p><div id="homeTodos">' + homeTodayHTML() + "</div>" +
@@ -901,6 +902,7 @@
           '<button type="button" class="btn" data-action="todo-add">＋ 添加待办</button>');
         h += '<div class="stack">';
         h += '<section class="glass card">' + calendarHTML() + "</section>";
+        h += '<section class="glass card" data-test="fb-todo-card" style="margin-top:18px"><h2>本周反馈</h2><div class="ana-advice" style="margin-top:0" data-test="fb-todo">' + esc(todoFeedback()) + "</div></section>";
         if(overdue.length){
           h += '<section class="glass card"><h2>已过期未完成（置顶）</h2><p class="hint">之前没做完的，先处理或者删掉。</p>' +
             overdue.map(function(t){ return todoRow(t, true); }).join("") + "</section>";
@@ -947,6 +949,126 @@
         if(diff === 0) return "和上周一样";
         return diff > 0 ? "比上周多 " + diff + unit : "比上周少 " + (-diff) + unit;
       }
+      /* v26 每周反馈与总结（方案 C）：只读本地记录算本周（周一到周日，与 weekRange 一致），
+         不登录、不新增采集、不改数据结构；只陈述、不评判；上周没数据就不显示对比。 */
+      function cmpPart(cur, last, fmtDiff){
+        if(!last) return "";
+        var diff = cur - last;
+        if(diff === 0) return "，和上周一样";
+        return diff > 0 ? "，比上周多 " + fmtDiff(diff) : "，比上周少 " + fmtDiff(-diff);
+      }
+      function fmtAvgHours(mins){
+        var h = Math.round(mins / 6) / 10;
+        return (h % 1 === 0 ? h.toFixed(0) : h.toFixed(1)) + " 小时";
+      }
+      function fmtSleepDiff(mins){
+        var a = Math.abs(mins);
+        if(a === 30) return "半小时";
+        if(a >= 60) return fmtAvgHours(a);
+        return a + " 分钟";
+      }
+      function weekStats(){
+        var days = weekDates(0), lastDays = weekDates(-1);
+        function inD(ds, d){ return ds.indexOf(d) >= 0; }
+        var wk = liveList("workouts").filter(function(w){ return inD(days, w.date); });
+        var wkLast = liveList("workouts").filter(function(w){ return inD(lastDays, w.date); });
+        var wkMin = wk.reduce(function(s, w){ return s + (+w.duration || 0); }, 0);
+        var meals = liveList("meals").filter(function(m){ return inD(days, m.date); });
+        var mealsLast = liveList("meals").filter(function(m){ return inD(lastDays, m.date); });
+        var mealDays = {};
+        meals.forEach(function(m){ mealDays[m.date] = 1; });
+        var sleeps = (DB.sleeps || []).filter(function(s){ return !s.deleted_at && inD(days, s.date); });
+        var sleepsLast = (DB.sleeps || []).filter(function(s){ return !s.deleted_at && inD(lastDays, s.date); });
+        function avgMin(list){ return list.length ? list.reduce(function(s, x){ return s + (+x.durationMin || 0); }, 0) / list.length : null; }
+        var done = liveList("todos").filter(function(t){ return t.done && inD(days, t.date); });
+        var doneLast = liveList("todos").filter(function(t){ return t.done && inD(lastDays, t.date); });
+        var gameMin = 0, gameMinLast = 0;
+        var dayGame = {};
+        liveList("games").forEach(function(g){ (g.sessions || []).forEach(function(s){
+          if(inD(days, s.date)){ gameMin += (+s.minutes || 0); dayGame[s.date] = (dayGame[s.date] || 0) + 1; }
+          if(inD(lastDays, s.date)) gameMinLast += (+s.minutes || 0);
+        }); });
+        var perDay = days.map(function(ds){
+          var n = 0, kinds = [];
+          var w = wk.filter(function(x){ return x.date === ds; }).length; if(w){ n += w; kinds.push("运动"); }
+          var m = meals.filter(function(x){ return x.date === ds; }).length; if(m){ n += m; kinds.push("饮食"); }
+          var s = sleeps.filter(function(x){ return x.date === ds; }).length; if(s){ n += s; kinds.push("睡眠"); }
+          var t = done.filter(function(x){ return x.date === ds; }).length; if(t){ n += t; kinds.push("待办"); }
+          var g = dayGame[ds] || 0; if(g){ n += g; kinds.push("游戏"); }
+          return { date: ds, count: n, kinds: kinds };
+        });
+        var total = perDay.reduce(function(s, d){ return s + d.count; }, 0);
+        return { days: days, wkCnt: wk.length, wkMin: wkMin, wkCntLast: wkLast.length,
+          mealCnt: meals.length, mealDays: Object.keys(mealDays).length, mealCntLast: mealsLast.length,
+          sleepAvg: avgMin(sleeps), sleepAvgLast: avgMin(sleepsLast),
+          todoDone: done.length, todoDoneLast: doneLast.length,
+          gameMin: gameMin, gameMinLast: gameMinLast,
+          perDay: perDay, total: total };
+      }
+      function fitnessFeedback(){
+        var st = weekStats();
+        if(!st.wkCnt) return "这周还没运动" + (st.wkCntLast ? "，比上周少 " + st.wkCntLast + " 次。" : "。");
+        return "这周运动 " + st.wkCnt + " 次、共 " + fmtDur(st.wkMin) + cmpPart(st.wkCnt, st.wkCntLast, function(d){ return d + " 次"; }) + "。";
+      }
+      function foodFeedback(){
+        var st = weekStats();
+        if(!st.mealCnt) return "这周还没记三餐" + (st.mealCntLast ? "，比上周少 " + st.mealCntLast + " 顿。" : "。");
+        return "这周记了 " + st.mealCnt + " 顿三餐" + cmpPart(st.mealCnt, st.mealCntLast, function(d){ return d + " 顿"; }) + "。";
+      }
+      function sleepFeedback(){
+        var st = weekStats();
+        if(st.sleepAvg === null) return "这周还没记睡眠。";
+        var diff = Math.round(st.sleepAvg) - 420;
+        var s = "这周平均睡 " + fmtAvgHours(st.sleepAvg);
+        if(diff === 0) s += "，正好 7 小时";
+        else s += "，比 7 小时" + (diff > 0 ? "多 " : "少 ") + fmtSleepDiff(diff);
+        if(st.sleepAvgLast !== null){
+          var d2 = Math.round(st.sleepAvg - st.sleepAvgLast);
+          if(d2 === 0) s += "；和上周一样";
+          else s += "；比上周" + (d2 > 0 ? "多 " : "少 ") + fmtSleepDiff(d2);
+        }
+        return s + "。";
+      }
+      function todoFeedback(){
+        var st = weekStats();
+        if(!st.todoDone) return "这周还没完成待办" + (st.todoDoneLast ? "，比上周少 " + st.todoDoneLast + " 件。" : "。");
+        return "这周完成了 " + st.todoDone + " 件待办" + cmpPart(st.todoDone, st.todoDoneLast, function(d){ return d + " 件"; }) + "。";
+      }
+      function gameFeedback(){
+        var st = weekStats();
+        if(!st.gameMin) return "这周还没记游戏时长" + (st.gameMinLast ? "，比上周少 " + fmtDur(st.gameMinLast) + "。" : "。");
+        return "这周玩了 " + fmtDur(st.gameMin) + cmpPart(st.gameMin, st.gameMinLast, function(d){ return fmtDur(d); }) + "。";
+      }
+      function weekSummaryHTML(){
+        var st = weekStats();
+        var wr = weekRange();
+        var range = (wr.start.getMonth() + 1) + "月" + wr.start.getDate() + "日 – " + (wr.end.getMonth() + 1) + "月" + wr.end.getDate() + "日";
+        var h = '<section class="glass card" data-test="weekly-summary" style="margin-bottom:18px"><h2>本周总结</h2><p class="hint">' + esc(range) + ' · 周一到周日，只算你记下来的。</p>';
+        if(!st.total){
+          h += '<div class="empty" style="padding:12px">本周还没有记录</div></section>';
+          return h;
+        }
+        h += '<div style="display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13.5px;margin:12px 0 4px">' +
+          '<span>运动 <b>' + st.wkCnt + ' 次 · ' + esc(fmtDur(st.wkMin)) + '</b></span>' +
+          '<span>饮食 <b>' + st.mealDays + ' 天</b></span>' +
+          '<span>睡眠 <b>' + (st.sleepAvg === null ? "—" : "平均 " + esc(fmtAvgHours(st.sleepAvg))) + '</b></span>' +
+          '<span>待办 <b>完成 ' + st.todoDone + ' 件</b></span>' +
+          '<span>游戏 <b>' + esc(fmtDur(st.gameMin)) + '</b></span></div>';
+        var active = st.perDay.filter(function(d){ return d.count > 0; });
+        var best = active[0], worst = active[0];
+        active.forEach(function(d){ if(d.count > best.count) best = d; if(d.count <= worst.count) worst = d; });
+        var wd = ["周一","周二","周三","周四","周五","周六","周日"];
+        var bi = st.days.indexOf(best.date);
+        h += '<p style="margin:8px 0 0;font-size:13px;color:var(--text2)" data-test="weekly-best">最充实：' + wd[bi] + '（' + esc(fmtDate(best.date)) + '），' + esc(best.kinds.join("、")) + '一共记了 ' + best.count + ' 条。</p>';
+        if(active.length === 1){
+          h += '<p style="margin:6px 0 0;font-size:13px;color:var(--text2)" data-test="weekly-worst">其他 6 天还没有记录。</p>';
+        } else {
+          var wi = st.days.indexOf(worst.date);
+          h += '<p style="margin:6px 0 0;font-size:13px;color:var(--text2)" data-test="weekly-worst">最少：' + wd[wi] + '（' + esc(fmtDate(worst.date)) + '），只记了 ' + worst.count + ' 条。</p>';
+        }
+        h += '</section>';
+        return h;
+      }
       function fitnessAnaHTML(all){
         var days = weekDates(0), lastDays = weekDates(-1);
         function sumDays(ds){ return all.filter(function(w){ return ds.indexOf(w.date) >= 0; }).reduce(function(s,w){ return s + (+w.duration || 0); }, 0); }
@@ -965,7 +1087,8 @@
           (recent.length ? '<div style="margin-top:10px">' + recent.map(function(w){
             return '<div class="top3-row"><span>' + esc(w.type) + '</span><span style="color:var(--text2)">' + esc(fmtDate(w.date)) + " · " + (+w.duration || 0) + " 分钟</span></div>";
           }).join("") + "</div>" : '<div class="empty" style="padding:12px">还没有运动记录。</div>') +
-          '<div class="ana-advice">' + esc(advice) + "</div></section>";
+          '<div class="ana-advice">' + esc(advice) + '</div>' +
+          '<div class="ana-advice" data-test="fb-fitness">' + esc(fitnessFeedback()) + "</div></section>";
       }
       function foodAnaHTML(){
         var all = liveList("meals");
@@ -987,7 +1110,8 @@
           stackBarHTML(perDay) + stackLabHTML() +
           '<div style="margin-top:10px;font-size:13px;font-weight:700">本周最常吃 Top 3</div>' +
           (top.length ? top.map(function(x){ return '<div class="top3-row"><span>' + esc(x[0]) + '</span><span style="color:var(--text2)">' + x[1] + " 次</span></div>"; }).join("") : '<div class="empty" style="padding:12px">本周还没有饮食记录。</div>') +
-          '<div class="ana-advice">' + esc(advice) + "</div></section>";
+          '<div class="ana-advice">' + esc(advice) + '</div>' +
+          '<div class="ana-advice" data-test="fb-food">' + esc(foodFeedback()) + "</div></section>";
       }
       function gameAnaHTML(){
         var days = weekDates(0), lastDays = weekDates(-1);
@@ -1012,7 +1136,8 @@
           stackBarHTML(perDay) + stackLabHTML() +
           '<div style="margin-top:10px;font-size:13px;font-weight:700">最常玩 Top 3</div>' +
           (top.length ? top.map(function(x){ return '<div class="top3-row"><span class="top3-left">' + gameIconHTML(gameByName[x[0]] || { name: x[0] }, true) + "<span>" + esc(x[0]) + '</span></span><span style="color:var(--text2)">' + esc(fmtDur(x[1])) + "</span></div>"; }).join("") : '<div class="empty" style="padding:12px">本周还没有游戏时长记录。</div>') +
-          '<div class="ana-advice">' + esc(advice) + "</div></section>";
+          '<div class="ana-advice">' + esc(advice) + '</div>' +
+          '<div class="ana-advice" data-test="fb-game">' + esc(gameFeedback()) + "</div></section>";
       }
 
 
@@ -1390,7 +1515,8 @@
       function sleepCardHTML(){
         return '<section class="glass card" style="margin-top:18px" data-test="sleep-card"><h2>睡眠记录</h2><p class="hint">记下昨晚几点睡、几点起，睡了多久、睡得怎么样；会算进首页每日总结。</p>' +
           '<div style="margin-bottom:10px"><button type="button" class="btn" data-action="sleep-add">＋ 记录睡眠</button></div>' +
-          '<div id="sleepList">' + sleepListHTML() + "</div></section>";
+          '<div id="sleepList">' + sleepListHTML() + '</div>' +
+          '<div class="ana-advice" data-test="fb-sleep">' + esc(sleepFeedback()) + "</div></section>";
       }
       function renderHealth(){
         var all = liveList("workouts");
