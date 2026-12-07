@@ -15,6 +15,7 @@
         return {
           todos: [], memos: [], workouts: [], templates: [], meals: [], games: [],
           notes: [], infos: [], resources: [], moods: {},
+          news: [], sleeps: [],
           qaChat: [], qaAvatar: 0,
           settings: { theme: "sky", hideGuide: false, lastBackupAt: 0, mode: "auto" }
         };
@@ -1185,46 +1186,35 @@
         h += '<span class="qa-hero-float"><button type="button" class="qa-hero-avatar" data-action="qa-hero-greet" aria-label="和小助手打招呼" aria-expanded="' + (g >= 0) + '">' + qaAvatar() + '<span class="qa-hero-dot" aria-hidden="true"></span></button></span></div>';
         return h;
       }
-/* ================= 第二阶段：今日快讯 / 今日总结（首页顶部） =================
-         快讯：取信息平台最新内容——竞赛/考研/保研各取更新日期最新 1 条，视频取发布日期最新 2 条，
-         共 5 条；默认只显示 3 条，点“展开全部”看 5 条。今天有更新的排前面。
-         数据只读 DB.infos（内置种子 + data.json 每日更新合并进来的内容），不直调外部接口。
-         总结：只读当天 localStorage 记录（今日计划 / 运动 / 饮食 / 游戏），没数据就显示空状态，不编数字。 */
-      function newsDateOf(it){ return it.bvid ? (it.pubdate || it.updated || "") : (it.updated || ""); }
-      function latestNews(){
-        var today = todayStr();
-        var texts = liveList("infos").filter(function(i){ return !i.bvid; });
-        var videos = liveList("infos").filter(function(i){ return !!i.bvid; });
-        function latestByCat(cat){
-          var arr = texts.filter(function(i){ return i.category === cat; });
-          arr.sort(function(a,b){ var da = a.updated || "", db = b.updated || ""; if(da !== db) return da < db ? 1 : -1; return b.createdAt - a.createdAt; });
-          return arr[0] || null;
-        }
-        var picks = [];
-        ["竞赛","考研","保研"].forEach(function(c){ var it = latestByCat(c); if(it) picks.push(it); });
-        videos.sort(function(a,b){ var da = a.pubdate || "", db = b.pubdate || ""; if(da !== db) return da < db ? 1 : -1; return b.createdAt - a.createdAt; });
-        picks = picks.concat(videos.slice(0, 2));
-        picks.sort(function(a,b){
-          var ta = newsDateOf(a) === today ? 0 : 1, tb = newsDateOf(b) === today ? 0 : 1;
-          if(ta !== tb) return ta - tb;
-          var da = newsDateOf(a), db = newsDateOf(b);
-          return da < db ? 1 : (da > db ? -1 : 0);
-        });
-        return picks.slice(0, 5);
+      /* ================= 第二阶段：今日快讯 / 今日总结（首页顶部） ================= */
+      /* v25 首页每日快讯：只读 data.json 的 news 数组（当天国内外重大新闻，来源：每天 08:00 晨报）。
+         不再读 DB.infos 的竞赛/考研/保研/视频；news 为空显示“暂无今日重大新闻”，不许回退旧口径。 */
+      function todayNews(){
+        var t = todayStr();
+        return (DB.news || []).filter(function(n){ return n && n.date === t && n.title; });
       }
       function newsHTML(){
-        var items = latestNews();
+        var items = todayNews();
         var open = !!ui.newsOpen;
         var shown = open ? items : items.slice(0, 3);
-        var h = '<section class="glass card news-card" data-test="news"><div class="news-head"><h2>今日快讯</h2><span class="tag">最新 ' + items.length + ' 条</span>' +
-          (items.length > 3 ? '<button type="button" class="text-btn" data-action="news-toggle">' + (open ? "收起 ▴" : "展开全部 ▾") + '</button>' : "") + '</div>';
-        if(!items.length){ h += '<div class="empty" style="padding:10px">暂无资讯。</div>'; }
-        else h += shown.map(function(it){
-          return '<button type="button" class="news-row" data-action="news-open" data-id="' + it.id + '" data-test="news-item"><span class="nc">' + esc(it.bvid ? "视频" : it.category) + '</span><span class="nt">' + esc(it.title) + '</span><span class="nd">' + esc(newsDateOf(it) || "") + '</span></button>';
-        }).join("");
-        return h + '</section>';
+        var body = items.length ? shown.map(function(it){
+          return '<button type="button" class="news-row" data-action="news-open" data-id="' + it.id + '" data-test="news-item"><span class="nc">' + esc(it.source || "晨报") + '</span><span class="nt">' + esc(it.title) + '</span><span class="nd">' + esc(it.date || "") + '</span></button>';
+        }).join("") : '<p class="hint" data-test="news-empty">暂无今日重大新闻</p>';
+        return '<section class="glass card news-card" data-test="news"><div class="news-head"><h2>每日快讯</h2><span class="tag">当天重大新闻 · 晨报</span>' +
+          (items.length > 3 ? '<button type="button" class="text-btn" data-action="news-toggle">' + (open ? "收起 ▴" : "展开全部 ▾") + '</button>' : "") + '</div>' + body + '</section>';
       }
       function openNewsItem(id){
+        var n = (DB.news || []).filter(function(x){ return x.id === id; })[0];
+        if(n){
+          modalBox.innerHTML = '<div class="mhead"><h3 style="line-height:1.4">' + esc(n.title) + '</h3><button type="button" class="modal-x" id="mclose" aria-label="关闭">×</button></div>' +
+            '<p style="font-size:13px;color:var(--text2);margin:2px 0 10px">' + esc(n.date || "") + " · 来源：" + esc(n.source || "晨报") + '</p>' +
+            (n.summary ? '<p style="line-height:1.7">' + esc(n.summary) + '</p>' : "") +
+            '<div class="mfoot" style="margin-top:14px"><button type="button" class="btn" id="mok">知道了</button></div>';
+          overlay.classList.add("open"); document.documentElement.classList.add("modal-open");
+          document.getElementById("mclose").addEventListener("click", closeModal);
+          document.getElementById("mok").addEventListener("click", closeModal);
+          return;
+        }
         var it = findItem("infos", id);
         if(!it) return;
         if(it.bvid){ openInfoVideo(id); return; }
@@ -1238,6 +1228,52 @@
         document.getElementById("mclose").addEventListener("click", closeModal);
         document.getElementById("mgoinfo").addEventListener("click", function(){ closeModal(); go("info"); });
       }
+      /* v25 连续打卡：某天算打卡 = 当天有运动 / 饮食 / 睡眠 / 完成待办 / 玩游戏任一记录 */
+      function checkinDays(){
+        var days = {};
+        (DB.workouts || []).forEach(function(w){ if(w.date && !w.deleted_at) days[w.date] = 1; });
+        (DB.meals || []).forEach(function(m){ if(m.date && !m.deleted_at) days[m.date] = 1; });
+        (DB.sleeps || []).forEach(function(s){ if(s.date && !s.deleted_at) days[s.date] = 1; });
+        (DB.todos || []).forEach(function(t){ if(t.done && !t.deleted_at && t.date) days[t.date] = 1; });
+        (DB.games || []).forEach(function(g){ (g.sessions || []).forEach(function(s){ if(s.date) days[s.date] = 1; }); });
+        return days;
+      }
+      function checkinDoneToday(){ return !!checkinDays()[todayStr()]; }
+      function streakCount(){
+        var days = checkinDays(), d = new Date(), n = 0;
+        if(!days[dateStr(d)]) d.setDate(d.getDate() - 1); /* 今天还没打卡，就从昨天往前数 */
+        while(days[dateStr(d)]){ n++; d.setDate(d.getDate() - 1); }
+        return n;
+      }
+      function streakWord(n){
+        if(n <= 0) return "";
+        if(n === 1) return "第 1 天，开了个好头！";
+        if(n === 2) return "连续 2 天，继续保持！";
+        if(n === 3) return "连续 3 天，越打越顺！";
+        return "连续 " + n + " 天，太稳了！";
+      }
+      /* 记一条新纪录后调用：今天刚变成打卡日就报一句鼓励，否则报原来的提示 */
+      function toastAfterRecord(wasDone, normalMsg){
+        if(!wasDone && checkinDoneToday()){
+          var n = streakCount();
+          toast(n >= 2 ? "今日打卡完成！连续 " + n + " 天，再接再厉！" : "今日打卡完成！第 1 天，开了个好头！");
+          return;
+        }
+        toast(normalMsg);
+      }
+      /* v25 睡眠：就寝→起床算时长（跨夜自动 +24 小时）；日期记起床那天，早上记昨晚的睡眠，当天总结就能看到 */
+      function sleepMins(bed, wake){
+        function toM(s){ var p = String(s || "").split(":"); return (+p[0] || 0) * 60 + (+p[1] || 0); }
+        var d = toM(wake) - toM(bed);
+        if(d <= 0) d += 1440;
+        return d;
+      }
+      function fmtSleepMins(m){
+        m = +m || 0;
+        var h = Math.floor(m / 60), r = m % 60;
+        return h ? h + "小时" + (r ? r + "分" : "") : r + "分";
+      }
+      function sleepsToday(){ return (DB.sleeps || []).filter(function(s){ return s.date === todayStr() && !s.deleted_at; }); }
       function todaySummaryHTML(){
         var today = todayStr();
         var tList = todosFor(today);
@@ -1245,20 +1281,26 @@
         var tw = liveList("workouts").filter(function(w){ return w.date === today; });
         var twMin = tw.reduce(function(s,w){ return s + (+w.duration || 0); }, 0);
         var tm = liveList("meals").filter(function(m){ return m.date === today; });
+        var sl = sleepsToday();
+        var slMin = sl.reduce(function(s,x){ return s + (+x.durationMin || 0); }, 0);
         var gameMin = 0, gameCnt = 0;
         liveList("games").forEach(function(g){ (g.sessions || []).forEach(function(s){ if(s.date === today){ gameMin += (+s.minutes || 0); gameCnt++; } }); });
-        var hasAny = tList.length || tw.length || tm.length || gameCnt;
+        var hasAny = tList.length || tw.length || tm.length || sl.length || gameCnt;
+        var st = streakCount();
         var h = '<section class="glass card sum-strip" data-test="summary"><span class="ss-lab">今日总结</span>';
         if(!hasAny){ h += '<span class="ss-empty">今天还没有记录</span>'; }
         else {
           h += '<span>计划 <b>' + (tList.length ? done + "/" + tList.length : "—") + '</b></span>' +
             '<span>运动 <b>' + (tw.length ? esc(fmtDur(twMin)) + " · " + tw.length + " 次" : "—") + '</b></span>' +
             '<span>饮食 <b>' + (tm.length ? tm.length + " 条" : "—") + '</b></span>' +
+            '<span>睡眠 <b>' + (sl.length ? esc(fmtSleepMins(slMin)) + (sl[0].quality ? " · 睡得" + esc(sl[0].quality) : "") : "—") + '</b></span>' +
             '<span>游戏 <b>' + (gameCnt ? esc(fmtDur(gameMin)) : "—") + '</b></span>';
         }
-        return h + '</section>';
+        h += '<span class="sum-streak" data-test="streak">🔥 连续打卡 <b>' + st + '</b> 天</span>';
+        h += '</section>';
+        h += '<p class="sum-word" data-test="streak-word">' + esc(st > 0 ? streakWord(st) : "今天记一次运动、饮食或睡眠，就能点亮连续打卡") + '</p>';
+        return h;
       }
-
       /* ================= 健身计划 ================= */
       function workoutSetsText(w){
         if(!w.sets || !w.sets.length) return "";
@@ -1329,6 +1371,27 @@
         h += '<button type="button" class="btn ghost" data-action="meal-add">＋ 记一餐</button>';
         return h + "</div></section>";
       }
+      /* v25 睡眠记录：健身与饮食页内嵌，不新开导航页；数据存本地（DB.sleeps） */
+      function sleepListHTML(){
+        var list = (DB.sleeps || []).slice().sort(function(a,b){
+          if(a.date !== b.date) return a.date < b.date ? 1 : -1;
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        }).filter(function(s){ return !s.deleted_at; });
+        if(!list.length) return emptyHTML("还没记过睡眠，点「＋ 记录睡眠」记一晚。");
+        var recent = list.slice(0, 7);
+        var avg = Math.round(recent.reduce(function(a,s){ return a + (+s.durationMin || 0); }, 0) / recent.length);
+        var h = '<p class="hint">近 ' + recent.length + ' 次平均睡 ' + esc(fmtSleepMins(avg)) + '。</p>';
+        h += recent.map(function(s){
+          return '<div class="row-item" data-swipe="sleep-del" data-sid="' + s.id + '"><div class="main"><div class="title">' + esc(fmtDate(s.date)) + " · " + esc(s.bedtime || "") + " → " + esc(s.wakeTime || "") + '</div><div class="meta">睡了 ' + esc(fmtSleepMins(s.durationMin || 0)) + (s.quality ? " · 睡得" + esc(s.quality) : "") + "</div></div>" +
+            '<button type="button" class="icon-btn" data-action="sleep-del" data-id="' + s.id + '" aria-label="删除睡眠记录">×</button></div>';
+        }).join("");
+        return h;
+      }
+      function sleepCardHTML(){
+        return '<section class="glass card" style="margin-top:18px" data-test="sleep-card"><h2>睡眠记录</h2><p class="hint">记下昨晚几点睡、几点起，睡了多久、睡得怎么样；会算进首页每日总结。</p>' +
+          '<div style="margin-bottom:10px"><button type="button" class="btn" data-action="sleep-add">＋ 记录睡眠</button></div>' +
+          '<div id="sleepList">' + sleepListHTML() + "</div></section>";
+      }
       function renderHealth(){
         var all = liveList("workouts");
         var list = all.slice().sort(function(a,b){
@@ -1374,6 +1437,7 @@
           '<button type="button" class="btn ghost sm" data-action="meal-copy-yesterday">复制昨天</button>' +
           '<span style="font-size:14px;color:var(--text2)">' + esc(fmtDate(ui.mealDate)) + "（" + esc(ui.mealDate) + "）</span></div>" +
           '<div id="mealList">' + mealListHTML() + "</div></section>";
+        h += sleepCardHTML();
         if(future.length){
           h += foldSectionHTML("food-future", "已提前安排", future.length + " 餐", future.map(function(m){
             return '<div class="row-item"><div class="main"><div class="title">' + esc(m.meal) + " · " + esc(m.content) + '</div><div class="meta">' + esc(fmtDate(m.date)) + "（" + esc(m.date) + "）" + (m.eaten ? " · 已吃" : "") + "</div></div>" +
@@ -1594,6 +1658,8 @@
         var h = "";
         if(videos.length){
           h += '<div class="lib-head" id="videoLib"><span class="lib-title">取景框看世界 · 视频库</span><span class="tag">' + videos.length + ' 条视频</span></div>';
+          h += '<p class="hint" data-test="video-play-hint" style="margin:0 0 10px">点整行打开详情页，点封面或「▶ 播放视频」开始播；封面带 ▶ 的就是能播的视频。</p>';
+          h += '<div style="margin:0 0 12px"><button type="button" class="btn ghost sm" data-action="video-add-custom">＋ 添加自定义视频</button></div>';
           h += infoGroupsHTML(videos, "v", hasSearch, true);
         }
         if(texts.length){
@@ -1729,7 +1795,7 @@
             '</div>' +
             '<button type="button" class="up-enter" data-action="info-enter-videos">进入视频库 →</button>' +
           '</section>' +
-          '<section class="glass card" style="margin-bottom:20px"><div class="searchbar"><input type="search" id="infoSearch" placeholder="搜索标题、简介或来源…" value="' + esc(ui.infoQ) + '" /></div></section>' +
+          '<section class="glass card" style="margin-bottom:20px"><div class="searchbar"><input type="search" id="infoSearch" placeholder="搜索标题、简介或来源…" value="' + esc(ui.infoQ) + '" /></div><p class="hint" data-test="info-search-hint" style="margin:8px 2px 0">在上面输入关键词，就能搜竞赛、考研、保研信息和 B 站视频，结果会以卡片列出来。</p></section>' +
           '<div id="infosList">' + infosListHTML() + "</div>";
       }
 
@@ -2015,7 +2081,7 @@
         return h < 12 ? "上午" : (h < 18 ? "下午" : "晚上");
       }
       function doSoftDelete(action, id){
-        var map = { "todo-del":"todos", "memo-del":"memos", "workout-del":"workouts", "meal-del":"meals", "game-del":"games", "note-del":"notes", "info-del":"infos", "res-del":"resources" };
+        var map = { "todo-del":"todos", "memo-del":"memos", "workout-del":"workouts", "meal-del":"meals", "sleep-del":"sleeps", "game-del":"games", "note-del":"notes", "info-del":"infos", "res-del":"resources" };
         var key = map[action];
         if(!key) return;
         var it = findItem(key, id);
@@ -2254,7 +2320,8 @@
 
         if(action === "todo-toggle"){
           var t = DB.todos.filter(function(x){ return x.id === id; })[0];
-          if(t){ t.done = !t.done; save(); render(); if(t.done) toast("完成一条 ✓"); }
+          var wasCkT = checkinDoneToday();
+          if(t){ t.done = !t.done; save(); render(); if(t.done) toastAfterRecord(wasCkT, "完成一条 ✓"); }
           return;
         }
         if(action === "todo-del"){ doSoftDelete("todo-del", id); return; }
@@ -2285,17 +2352,19 @@
         if(action === "memo-del"){ doSoftDelete("memo-del", id); return; }
 
         if(action === "workout-add"){
+          var wasCkW = checkinDoneToday();
           openWorkoutForm({}, function(d){
             DB.workouts.push({ id: uid(), date: d.date, type: d.type, duration: d.duration, note: d.note, sets: d.sets, iconKey: d.iconKey || "", iconBg: d.iconBg || "", createdAt: Date.now() });
-            save(); render(); toast("已记录");
+            save(); render(); toastAfterRecord(wasCkW, "已记录");
           });
           return;
         }
         if(action === "workout-quick"){
           var qnm = el.getAttribute("data-type") || "跑步";
+          var wasCkQ = checkinDoneToday();
           var qp = workoutPresetByName(qnm);
           DB.workouts.push({ id: uid(), date: todayStr(), type: qnm, duration: 30, note: "", sets: [{ reps: 10, weight: 0 }, { reps: 10, weight: 0 }, { reps: 10, weight: 0 }], iconKey: qp ? qp.key : "", iconBg: "", createdAt: Date.now() });
-          save(); render(); toast("已记" + qnm + " 30 分钟");
+          save(); render(); toastAfterRecord(wasCkQ, "已记" + qnm + " 30 分钟");
           return;
         }
         if(action === "workout-edit"){
@@ -2324,6 +2393,7 @@
         }
         if(action === "template-start"){
           var tp = (DB.templates || []).filter(function(x){ return x.id === id; })[0];
+          var wasCkT2 = checkinDoneToday();
           if(!tp) return;
           var past = liveList("workouts").filter(function(x){ return x.type === tp.name; })
             .sort(function(a,b){ return b.createdAt - a.createdAt; })[0];
@@ -2331,7 +2401,7 @@
             ? past.sets.map(function(s){ return { reps: +s.reps || 0, weight: +s.weight || 0 }; })
             : [{ reps: 10, weight: 0 }, { reps: 10, weight: 0 }, { reps: 10, weight: 0 }];
           DB.workouts.push({ id: uid(), date: todayStr(), type: tp.name, duration: past ? (+past.duration || 0) : (+tp.duration || 0), note: "", sets: tsets, iconKey: tp.iconKey || "", iconBg: tp.iconBg || "", createdAt: Date.now() });
-          save(); render(); toast("已按「" + tp.name + "」生成今天的记录，点编辑可改次数和重量");
+          save(); render(); toastAfterRecord(wasCkT2, "已按「" + tp.name + "」生成今天的记录，点编辑可改次数和重量");
           return;
         }
         if(action === "template-del"){
@@ -2342,6 +2412,7 @@
         if(action === "meal-add" || action === "meal-add-slot" || action === "quick-meal"){
           var presetMeal = el.getAttribute("data-meal") || "午餐";
           if(action === "quick-meal") ui.mealDate = todayStr();
+          var wasCkM = checkinDoneToday();
           formModal("记录一餐", [
             { name:"date", label:"日期", type:"date", value: ui.mealDate, required:true, more:true },
             { name:"meal", label:"餐别", type:"select", options:["早餐","午餐","晚餐","加餐"], value: presetMeal },
@@ -2350,7 +2421,7 @@
             if(!d.content) return;
             DB.meals.push({ id: uid(), date: d.date || ui.mealDate, meal: d.meal, content: d.content, eaten: (d.date || ui.mealDate) < todayStr(), createdAt: Date.now() });
             ui.mealDate = d.date || ui.mealDate;
-            save(); render(); toast("已记录");
+            save(); render(); toastAfterRecord(wasCkM, "已记录");
           });
           return;
         }
@@ -2381,6 +2452,23 @@
           return;
         }
 
+        if(action === "sleep-add"){
+          var wasCkS = checkinDoneToday();
+          formModal("记录睡眠", [
+            { name:"date", label:"日期（起床那天）", type:"date", value: todayStr(), required:true },
+            { name:"bedtime", label:"就寝时间", type:"time", value:"23:00", required:true },
+            { name:"wakeTime", label:"起床时间", type:"time", value:"07:00", required:true },
+            { name:"quality", label:"睡得怎么样", type:"select", options:["很好","一般","不好"], value:"很好" }
+          ], "保存", function(d){
+            if(!d.bedtime || !d.wakeTime) return;
+            DB.sleeps = DB.sleeps || [];
+            var mins = sleepMins(d.bedtime, d.wakeTime);
+            DB.sleeps.push({ id: uid(), date: d.date || todayStr(), bedtime: d.bedtime, wakeTime: d.wakeTime, durationMin: mins, quality: d.quality || "一般", createdAt: Date.now() });
+            save(); render(); toastAfterRecord(wasCkS, "已记录睡眠 " + fmtSleepMins(mins));
+          });
+          return;
+        }
+        if(action === "sleep-del"){ doSoftDelete("sleep-del", id); return; }
         if(action === "game-fold"){
           var gst = el.getAttribute("data-st");
           ui.gameFolds[gst] = ui.gameFolds[gst] === false ? true : false;
@@ -2403,6 +2491,7 @@
         if(action === "game-log"){
           var g = DB.games.filter(function(x){ return x.id === id; })[0];
           if(!g) return;
+          var wasCkG = checkinDoneToday();
           formModal("记一次时长 · " + g.name, [
             { name:"date", label:"日期", type:"date", value: todayStr(), required:true },
             { name:"minutes", label:"这次玩了多少分钟", type:"number", min:1, required:true, placeholder:"60" }
@@ -2413,7 +2502,7 @@
             g.sessions.push({ date: d.date || todayStr(), minutes: mins });
             g.totalMinutes = (g.totalMinutes || 0) + mins;
             if(g.status === "想玩") g.status = "在玩";
-            save(); render(); toast("已记下 " + mins + " 分钟");
+            save(); render(); toastAfterRecord(wasCkG, "已记下 " + mins + " 分钟");
           });
           return;
         }
@@ -2454,6 +2543,20 @@
             if(!d.title) return;
             DB.infos.push({ id: uid(), title: d.title, category: d.category, deadline: d.deadline, source: d.source, link: d.link, note: d.note, status:"未看", createdAt: Date.now() });
             save(); render(); toast("已添加");
+          });
+          return;
+        }
+        if(action === "video-add-custom"){
+          formModal("添加自定义视频", [
+            { name:"title", label:"视频标题", required:true, placeholder:"比如：考研英语长难句精讲" },
+            { name:"bv", label:"B 站链接或 BV 号", required:true, placeholder:"比如：BV1wQ1ezvEkv 或 https://www.bilibili.com/video/BV1wQ1ezvEkv" }
+          ], "添加", function(d){
+            if(!d.title) return;
+            var m = String(d.bv || "").match(/(BV[0-9A-Za-z]{10})/);
+            if(!m){ toast("没找到 BV 号，粘贴 B 站视频链接或 BV 号再试"); return; }
+            var bv = m[1];
+            DB.infos.push({ id: uid(), video:true, bvid: bv, title: d.title, category:"我的收藏", deadline:"", source:"自己添加 · B站", link:"https://www.bilibili.com/video/" + bv, note:"", pubdate:"", dur:"", plays:"", desc:"", cover:"", status:"未看", createdAt: Date.now() });
+            save(); render(); toast("已添加，去视频库「我的收藏」里就能看到");
           });
           return;
         }
@@ -2958,7 +3061,7 @@
       /* ---- 种子懒加载（seeds.js 只有 data.json 拉不到且本地库缺种子时才加载） ---- */
       var SEED_EXPECTED = { infos: 36, videos: 151, resources: 154 }; /* 内置种子条数；种子增减时同步改 */
       function seedsNeeded(){
-        var cI = 0, cV = 0, cR = 0;
+        var cI = 0, cV = 0, cR = 0, cN = 0;
         (DB.infos || []).forEach(function(i){
           if(i.seed && !i.deleted_at){
             if(i.id.indexOf("seed-info-") === 0) cI++;
@@ -2966,7 +3069,8 @@
           }
         });
         (DB.resources || []).forEach(function(r){ if(r.seed && !r.deleted_at) cR++; });
-        return cI < SEED_EXPECTED.infos || cV < SEED_EXPECTED.videos || cR < SEED_EXPECTED.resources;
+        (DB.news || []).forEach(function(n){ if(n.id && n.id.indexOf("news-") === 0) cN++; });
+        return cI < SEED_EXPECTED.infos || cV < SEED_EXPECTED.videos || cR < SEED_EXPECTED.resources || cN < 6; /* v25：种子快讯 6 条 */
       }
       var __seedsPromise = null;
       function ensureSeeds(){
@@ -3045,6 +3149,19 @@
         });
         DB.settings.infoSeeded = true;
         save();
+        return added;
+      }
+      function seedNewsIfNeeded(){
+        if(typeof SEED_NEWS === "undefined") return 0;
+        if(!Array.isArray(DB.news)) DB.news = [];
+        var existing = {};
+        DB.news.forEach(function(n){ existing[n.id] = true; });
+        var added = 0;
+        SEED_NEWS.forEach(function(s){
+          if(existing[s.id]) return;
+          DB.news.push({ id: s.id, date: s.date, title: s.title, source: s.source, summary: s.summary });
+          added++;
+        });
         return added;
       }
       function missingSeedCount(){
@@ -3181,6 +3298,12 @@
               if(n > 0) changed++;
             });
           }
+          /* v25 每日快讯：data.json 的 news 数组整批替换 DB.news（快讯无用户状态，可整批换；空数组不覆盖，避免坏数据清空快讯） */
+          if(Array.isArray(data.news) && data.news.length){
+            var news = data.news.filter(function(x){ return x && typeof x.id === "string" && idOk.test(x.id) && x.title && x.date; })
+              .map(function(x){ return { id: String(x.id), date: String(x.date), title: String(x.title), source: String(x.source || ""), summary: String(x.summary || "") }; });
+            if(news.length && JSON.stringify(DB.news || []) !== JSON.stringify(news)){ DB.news = news; changed++; }
+          }
           return changed;
         }).catch(function(){ done(); return 0; });
       }
@@ -3212,7 +3335,7 @@
           __fetchP = fetchRemoteData().then(function(n){
             ui.infoChecking = false;
             ui.updateMsg = n > 0 ? "已更新 " + n + " 条" : "已是最新";
-            if(n > 0){ ensureSeeds().then(function(){ seedInfosIfNeeded(); seedResourcesIfNeeded(); save(); if(__bootRendered) render(); }); }
+            if(n > 0){ ensureSeeds().then(function(){ seedInfosIfNeeded(); seedResourcesIfNeeded(); seedNewsIfNeeded(); save(); if(__bootRendered) render(); }); }
             else if(current === "info") render();
           });
         } else {
@@ -3240,7 +3363,7 @@
           __ready = new Promise(function(res){
             var done = false;
             function fin(){ if(!done){ done = true; res(0); } }
-            ensureSeeds().then(function(){ var a = seedInfosIfNeeded(), b = seedResourcesIfNeeded(); if(a + b > 0){ save(); if(__bootRendered) render(); } fin(); });
+            ensureSeeds().then(function(){ var a = seedInfosIfNeeded(), b = seedResourcesIfNeeded(), c = seedNewsIfNeeded(); if(a + b + c > 0){ save(); if(__bootRendered) render(); } fin(); });
             if(__fetchP) __fetchP.then(function(){ fin(); });
             setTimeout(fin, 800);
           });
