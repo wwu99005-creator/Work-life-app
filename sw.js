@@ -1,8 +1,8 @@
-/* Work-life App Service Worker — 20261207-0830-v26weekly.
+/* Work-life App Service Worker — 20261207-0936-v27sleep.
    策略：导航（index.html）与 data.json 用 stale-while-revalidate（秒开 + 后台更新）；
    app.js / seeds.js / icons.js 同样 SWR；version.json 永远走网络。
    注意：推送新版后，用户下次打开先看到缓存旧版，version.json 比对会弹“发现新版本”横幅，点刷新即到新版。 */
-var SW_VERSION = "20261207-0830-v26weekly";
+var SW_VERSION = "20261207-0936-v27sleep";
 var CORE_CACHE = "wlapp-core-" + SW_VERSION;
 var DATA_CACHE = "wlapp-data-" + SW_VERSION;
 

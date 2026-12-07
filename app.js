@@ -364,7 +364,7 @@
         } else if(f.type === "textarea"){
           h += '<textarea id="mf-' + f.name + '" name="' + f.name + '" placeholder="' + esc(f.placeholder||"") + '"' + req + ">" + esc(v) + "</textarea>";
         } else {
-          h += '<input id="mf-' + f.name + '" name="' + f.name + '" type="' + (f.type||"text") + '" value="' + esc(v) + '" placeholder="' + esc(f.placeholder||"") + '"' + (f.min != null ? ' min="' + f.min + '"' : "") + req + " />";
+          h += '<input id="mf-' + f.name + '" name="' + f.name + '" type="' + (f.type||"text") + '" value="' + esc(v) + '" placeholder="' + esc(f.placeholder||"") + '"' + (f.min != null ? ' min="' + f.min + '"' : "") + (f.max != null ? ' max="' + f.max + '"' : "") + (f.step != null ? ' step="' + f.step + '"' : "") + req + " />";
           if(f.list && f.list.length){
             h += '<datalist id="dl-' + f.name + '">' + f.list.map(function(o){ return "<option value=\"" + esc(o) + "\">"; }).join("") + "</datalist>";
             h = h.replace('id="mf-' + f.name + '"', 'id="mf-' + f.name + '" list="dl-' + f.name + '"');
@@ -1141,12 +1141,12 @@
       }
 
 
-      /* ================= 聊天式问答小助手（健身 / 饮食，本地问答库，不联网） =================
+      /* ================= 聊天式问答小助手（健身 / 饮食 / 睡眠，本地问答库，不联网） =================
          微信风格：小助手消息在左带头像、自己的消息在右、底部输入框＋发送按钮。
-         范围卡死：只回答健身和饮食两方面的问题；别的问法匹配不到任何关键词时，
+         范围卡死：只回答健身、饮食和睡眠三方面的问题；别的问法匹配不到任何关键词时，
          统一回固定句 QA_REFUSE。内容只写通用知识，不给诊断、不开药方、不写医疗建议。
          形象：8 个预设 emoji 头像，存在 DB.qaAvatar；对话历史存在 DB.qaChat。 */
-      var QA_REFUSE = "我只回答健身和饮食方面的问题。";
+      var QA_REFUSE = "我只回答健身、饮食和睡眠方面的问题。";
       var FIT_QA = [
         { q:"运动前热身要做多久？", k:["热身"], a:"一般 5–10 分钟就够了，先把全身活动开：慢跑或原地踏步 3–5 分钟，再做几个动态拉伸，比如开合跳、手臂绕环、弓步走。热身不是越久越好，身体微微发热、出一点汗就可以了。" },
         { q:"跑步时怎么呼吸？", k:["跑步","呼吸"], a:"用鼻子吸气、嘴巴呼气，节奏跟着脚步走，比如跑三步吸气、跑两步呼气。刚开始跑觉得喘是正常的，把速度放慢到还能完整说一句话的程度，再慢慢提速。" },
@@ -1187,8 +1187,76 @@
         { q:"食堂怎么搭配一顿饭？", k:["食堂","搭配"], a:"食堂打饭可以按“一荤一素一半主食”来：一个肉菜、一个青菜、主食吃到七分饱。再加个鸡蛋或者一杯豆浆，蛋白质就差不多了。" },
         { q:"咖啡能天天喝吗？", k:["咖啡"], a:"每天 1–2 杯黑咖啡或拿铁一般没问题，别加太多糖和奶油。下午 3 点之后最好别喝，容易影响晚上睡觉；空腹喝胃不舒服就改成饭后喝。" }
       ];
+      /* v27 睡眠问答库（本地问答库，不联网）：只写通用知识，不给诊断、不开药方、不写医疗建议。
+         关键词避开通用词（不用“时长”“多长时间”，避免撞上运动时长那条）；每条都带“睡眠/睡”
+         相关词，芯片原样提问时靠整句匹配（+3 分）优先命中。 */
+      var SLEEP_QA = [
+        { q:"睡眠时长多少合适？", k:["睡眠","睡多久","睡几个小时","睡多长"], a:"一般成年人每天 7–9 小时比较合适，大学生 7–8 小时大多够用；白天不困、下午不犯迷糊就是够了，不用非得凑满 9 小时。长期不到 6 小时，白天容易犯困、注意力也差。" },
+        { q:"失眠怎么办？", k:["失眠","睡不着"], a:"偶尔睡不着先别焦虑，越想睡越睡不着；可以起来做点安静的事，比如看会儿书、听点轻音乐，等困了再躺回去；白天别补太多觉，晚上更容易困。连续两周以上睡不着、影响白天上课了，就去校医院看看。" },
+        { q:"午睡多久好？", k:["午睡"], a:"午睡 20–30 分钟最合适，醒了精神好、下午不困；睡超过 1 小时容易醒了更迷糊，还可能影响晚上入睡。别趴桌子上睡，脖子难受，找个地方躺着或者靠着睡。" },
+        { q:"睡前能不能运动？", k:["睡前","运动","跑步"], a:"睡前 1 小时内别做剧烈运动，心跳快了不容易睡着；睡前 2–3 小时运动完反而可能睡得更好。想睡前动一动，做点拉伸、散步这种轻的就行。" },
+        { q:"睡前能不能吃东西？", k:["睡前","吃东西","睡前进食"], a:"睡前饿了可以吃点清淡的，比如牛奶、鸡蛋、一点水果；别吃烧烤、泡面、炸鸡这些油腻的，吃完别马上躺下，隔半小时再睡。" },
+        { q:"熬夜后怎么补觉？", k:["熬夜","补觉"], a:"熬夜后第二天可以多睡 1–2 小时补回来，但别一觉睡到下午，那样晚上更睡不着；白天补个 30 分钟午觉，晚上按平时时间睡，第二天基本就缓过来了。别靠咖啡硬撑着熬。" }
+      ];
+      /* v27 睡眠分析：本地规则分析，不是真 AI 模型、没有后端、不联网。
+         只用本地已记的睡眠数据（DB.sleeps）：本周平均时长、与 7 小时目标的差、
+         与上周对比（上周有数据才比）、就寝时间规律不规律、连续达标天数，再给 1–2 条建议。
+         没数据不编数，回固定句。 */
+      function sleepAnalysisText(){
+        var all = (DB.sleeps || []).filter(function(s){ return !s.deleted_at && (+s.durationMin || 0) > 0; });
+        if(!all.length) return "还没有睡眠记录，先记几天再来分析。";
+        var st = weekStats();
+        var lines = [];
+        if(st.sleepAvg === null){
+          lines.push("这周还没记睡眠，不过之前一共记了 " + all.length + " 晚。");
+        } else {
+          var diff = Math.round(st.sleepAvg) - 420;
+          var s = "这周平均睡 " + fmtAvgHours(st.sleepAvg);
+          if(diff === 0) s += "，正好 7 小时";
+          else s += "，比 7 小时" + (diff > 0 ? "多 " : "少 ") + fmtSleepDiff(diff);
+          if(st.sleepAvgLast !== null){
+            var d2 = Math.round(st.sleepAvg - st.sleepAvgLast);
+            if(d2 === 0) s += "；和上周一样";
+            else s += "；比上周" + (d2 > 0 ? "多 " : "少 ") + fmtSleepDiff(d2);
+          }
+          lines.push(s + "。");
+        }
+        /* 就寝时间规律：取最近 7 条有就寝时间的记录，凌晨 0–3 点按 +24 小时算 */
+        var beds = all.filter(function(x){ return x.bedtime; }).slice().sort(function(a,b){ return a.date < b.date ? 1 : -1; }).slice(0, 7);
+        function bedMins(list){
+          return list.map(function(x){ var p = String(x.bedtime).split(":"); var m = (+p[0] || 0) * 60 + (+p[1] || 0); return m < 180 ? m + 1440 : m; });
+        }
+        var spread = null;
+        if(beds.length >= 2){
+          var bm = bedMins(beds);
+          spread = Math.max.apply(null, bm) - Math.min.apply(null, bm);
+          if(spread <= 60) lines.push("就寝时间比较规律，最近几次都在 1 小时以内。");
+          else if(spread <= 120) lines.push("就寝时间有点飘，最近几次前后差了约 " + fmtSleepDiff(spread) + "。");
+          else lines.push("就寝时间不太规律，最近几次前后差了 " + fmtSleepDiff(spread) + "。");
+        }
+        /* 连续达标天数：从今天（没记就从昨天）往回数，每天都睡够 7 小时 */
+        var byDate = {};
+        all.forEach(function(x){ byDate[x.date] = (byDate[x.date] || 0) + (+x.durationMin || 0); });
+        var d0 = new Date(); var cur = dateStr(d0);
+        if(!(byDate[cur] >= 420)){ d0.setDate(d0.getDate() - 1); cur = dateStr(d0); }
+        var streak = 0;
+        while(byDate[cur] >= 420){ streak++; d0.setDate(d0.getDate() - 1); cur = dateStr(d0); }
+        if(streak >= 2) lines.push("已经连续 " + streak + " 天睡够 7 小时了，继续保持。");
+        /* 建议 1–2 条 */
+        var adv = [];
+        if(st.sleepAvg !== null && st.sleepAvg < 420) adv.push("最近平均不到 7 小时，试着把就寝时间提前半小时，先坚持一周看看。");
+        else if(st.sleepAvg !== null && st.sleepAvg < 480) adv.push("平均在 7 小时上下，刚好达标；想白天更精神，可以再往 8 小时靠一靠。");
+        else if(st.sleepAvg !== null) adv.push("睡得挺足，继续保持这个节奏。");
+        if(spread !== null && spread > 60) adv.push("就寝时间忽早忽晚，固定一个上床时间，身体更容易形成困意。");
+        var badQ = all.slice().sort(function(a,b){ return a.date < b.date ? 1 : -1; }).slice(0, 7).filter(function(x){ return x.quality === "不好"; }).length;
+        if(badQ >= 2) adv.push("最近有几晚睡得不好，睡前一小时少看手机、别喝咖啡，试试看。");
+        if(adv.length) lines.push("建议：" + adv.slice(0, 2).join(""));
+        lines.push("这是按你本地记的睡眠数据算出来的，不是联网的 AI。");
+        return lines.join("");
+      }
       var QA_BANK = FIT_QA.map(function(it){ return { q: it.q, k: it.k, a: it.a, cat: "fit" }; })
-        .concat(FOOD_QA.map(function(it){ return { q: it.q, k: it.k, a: it.a, cat: "food" }; }));
+        .concat(FOOD_QA.map(function(it){ return { q: it.q, k: it.k, a: it.a, cat: "food" }; }))
+        .concat(SLEEP_QA.map(function(it){ return { q: it.q, k: it.k, a: it.a, cat: "sleep" }; }));
       var QA_AVATARS = ["🐶","🐱","🐼","🦊","🐰","🐸","🦁","🐷"];
       var QA_AVATAR_NAMES = ["小狗","小猫","熊猫","狐狸","兔子","青蛙","狮子","小猪"];
       function qaAvatar(){
@@ -1198,6 +1266,9 @@
       function qaAnswer(query){
         var q = String(query || "").trim();
         if(!q) return { a: "先输入问题，再点「发送」。", item: null };
+        if(q.indexOf("分析") >= 0 && (q.indexOf("睡眠") >= 0 || q.indexOf("睡觉") >= 0)){
+          return { a: sleepAnalysisText(), item: { q: "分析一下我的睡眠", k: ["分析", "睡眠"], cat: "sleep" } };
+        }
         var best = null, bestScore = 0;
         QA_BANK.forEach(function(it){
           var score = 0;
@@ -1222,7 +1293,7 @@
         }
         return out.slice(0, 3);
       }
-      var QA_QUICK = ["跑步前要热身多久？","深蹲怎么做才标准？","每天需要多少蛋白质？","运动后吃什么好？","减肥要少吃多少热量？","跑步膝盖疼怎么办？"];
+      var QA_QUICK = ["跑步前要热身多久？","深蹲怎么做才标准？","每天需要多少蛋白质？","运动后吃什么好？","减肥要少吃多少热量？","跑步膝盖疼怎么办？","分析一下我的睡眠"];
       function qaSend(text){
         var q = String(text || "").trim();
         if(!q) return;
@@ -1252,7 +1323,7 @@
       }
       function qaChatHTML(){
         var h = '<section class="glass card chat-card" style="margin-top:12px" data-test="qa-chat">';
-        h += '<div class="chat-head"><span class="chat-avatar" aria-hidden="true">' + qaAvatar() + '</span><div style="flex:1 1 auto;min-width:0"><div class="chat-name">小助手</div><div class="chat-sub">只回答健身和饮食方面的问题</div></div>' +
+        h += '<div class="chat-head"><span class="chat-avatar" aria-hidden="true">' + qaAvatar() + '</span><div style="flex:1 1 auto;min-width:0"><div class="chat-name">小助手</div><div class="chat-sub">只回答健身、饮食和睡眠方面的问题</div></div>' +
           '<button type="button" class="btn ghost sm chat-avatar-btn" style="white-space:nowrap" data-action="qa-avatar-toggle">' + (ui.qaAvatarOpen ? "收起形象" : "换形象") + "</button></div>";
         if(ui.qaAvatarOpen){
           h += '<div class="chat-pick">' + QA_AVATARS.map(function(av, i){
@@ -1260,13 +1331,13 @@
           }).join("") + "</div>";
         }
         var msgs = Array.isArray(DB.qaChat) ? DB.qaChat : [];
-        h += '<div class="chat-intro">健身、吃饭的事都能问，点下面就能问，不用打字。</div>';
+        h += '<div class="chat-intro">健身、吃饭、睡觉的事都能问，点下面就能问，不用打字。</div>';
         h += '<div class="chat-chips-top"><div class="chat-chips">' + QA_QUICK.map(function(q){
           return '<button type="button" class="chip" data-action="qa-chip" data-q="' + esc(q) + '">' + esc(q) + "</button>";
         }).join("") + "</div></div>";
         h += '<div class="chat-log" id="chatLog">';
         if(!msgs.length && !ui.qaThinking){
-          h += '<div class="chat-row"><span class="chat-avatar sm" aria-hidden="true">' + qaAvatar() + '</span><div class="chat-bubble">你好，健身、吃饭的事都可以问我。</div></div>';
+          h += '<div class="chat-row"><span class="chat-avatar sm" aria-hidden="true">' + qaAvatar() + '</span><div class="chat-bubble">你好，健身、吃饭、睡觉的事都可以问我。</div></div>';
         }
         msgs.forEach(function(m){
           if(m.role === "user"){
@@ -1287,7 +1358,7 @@
           h += '<div class="chat-row thinking"><span class="chat-avatar sm" aria-hidden="true">' + qaAvatar() + '</span><div class="chat-bubble">正在思考…</div></div>';
         }
         h += "</div>";
-        h += '<div class="chat-input"><input id="qa-chat-input" type="text" placeholder="问问运动或饮食的事…" value="' + esc(ui.qaInput || "") + '" maxlength="100" /><button type="button" class="btn" data-action="qa-send">发送</button></div>';
+        h += '<div class="chat-input"><input id="qa-chat-input" type="text" placeholder="问问运动、饮食或睡眠的事…" value="' + esc(ui.qaInput || "") + '" maxlength="100" /><button type="button" class="btn" data-action="qa-send">发送</button></div>';
         h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px"><span class="chat-foot">仅供参考，不是医疗建议。</span><button type="button" class="btn ghost sm" data-action="qa-clear">清空对话</button></div>';
         h += "</section>";
         return h;
@@ -1297,8 +1368,8 @@
          显示当前选中的形象（跟“换形象”走）；轻浮动＋偶尔摇摆；点头像打招呼，气泡里“去聊聊”跳到聊天卡片。
          不改问答库、聊天逻辑和范围卡死。
          v21（2026-12-06）：气泡常驻招呼语、头像右上角脉冲角标，提醒别人一眼看到小助手。 */
-      var QA_HERO_GREETS = ["你好呀！今天想练什么，还是想吃点啥？","饿了吗？问我吃什么好～","动起来！先记一笔运动吧。","跑步前记得热身，问我怎么热身最合适。"];
-      var QA_HERO_INVITE = "健身、吃饭的事都可以问我。";
+      var QA_HERO_GREETS = ["你好呀！今天想练什么，还是想吃点啥？","饿了吗？问我吃什么好～","动起来！先记一笔运动吧。","跑步前记得热身，问我怎么热身最合适。","昨晚睡得好吗？问我怎么睡得更香～"];
+      var QA_HERO_INVITE = "健身、吃饭、睡觉的事都可以问我。";
       function qaHeroHTML(){
         var g = (ui.qaHeroGreet == null) ? -1 : ui.qaHeroGreet;
         var h = '<div class="qa-hero" data-test="qa-hero">';
@@ -1507,14 +1578,14 @@
         var avg = Math.round(recent.reduce(function(a,s){ return a + (+s.durationMin || 0); }, 0) / recent.length);
         var h = '<p class="hint">近 ' + recent.length + ' 次平均睡 ' + esc(fmtSleepMins(avg)) + '。</p>';
         h += recent.map(function(s){
-          return '<div class="row-item" data-swipe="sleep-del" data-sid="' + s.id + '"><div class="main"><div class="title">' + esc(fmtDate(s.date)) + " · " + esc(s.bedtime || "") + " → " + esc(s.wakeTime || "") + '</div><div class="meta">睡了 ' + esc(fmtSleepMins(s.durationMin || 0)) + (s.quality ? " · 睡得" + esc(s.quality) : "") + "</div></div>" +
+          return '<div class="row-item" data-swipe="sleep-del" data-sid="' + s.id + '"><div class="main"><div class="title">' + esc(fmtDate(s.date)) + " · " + (s.bedtime && s.wakeTime ? esc(s.bedtime) + " → " + esc(s.wakeTime) : "直接记时长") + '</div><div class="meta">睡了 ' + esc(fmtSleepMins(s.durationMin || 0)) + (s.quality ? " · 睡得" + esc(s.quality) : "") + "</div></div>" +
             '<button type="button" class="icon-btn" data-action="sleep-del" data-id="' + s.id + '" aria-label="删除睡眠记录">×</button></div>';
         }).join("");
         return h;
       }
       function sleepCardHTML(){
-        return '<section class="glass card" style="margin-top:18px" data-test="sleep-card"><h2>睡眠记录</h2><p class="hint">记下昨晚几点睡、几点起，睡了多久、睡得怎么样；会算进首页每日总结。</p>' +
-          '<div style="margin-bottom:10px"><button type="button" class="btn" data-action="sleep-add">＋ 记录睡眠</button></div>' +
+        return '<section class="glass card" style="margin-top:18px" data-test="sleep-card"><h2>睡眠记录</h2><p class="hint">记下昨晚几点睡、几点起，或者直接填睡了几小时；会算进首页每日总结。</p>' +
+          '<div style="margin-bottom:10px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-action="sleep-add">＋ 记录睡眠</button><button type="button" class="btn ghost" data-action="sleep-analyze">分析一下我的睡眠</button></div>' +
           '<div id="sleepList">' + sleepListHTML() + '</div>' +
           '<div class="ana-advice" data-test="fb-sleep">' + esc(sleepFeedback()) + "</div></section>";
       }
@@ -2582,19 +2653,50 @@
           var wasCkS = checkinDoneToday();
           formModal("记录睡眠", [
             { name:"date", label:"日期（起床那天）", type:"date", value: todayStr(), required:true },
-            { name:"bedtime", label:"就寝时间", type:"time", value:"23:00", required:true },
-            { name:"wakeTime", label:"起床时间", type:"time", value:"07:00", required:true },
+            { name:"bedtime", label:"就寝时间", type:"time", value:"23:00" },
+            { name:"wakeTime", label:"起床时间", type:"time", value:"07:00" },
+            { name:"durationHours", label:"睡眠时长（小时，0.5 一档）", type:"number", min:0, max:24, step:0.5, placeholder:"比如 7.5，不填就按上面时间算" },
             { name:"quality", label:"睡得怎么样", type:"select", options:["很好","一般","不好"], value:"很好" }
           ], "保存", function(d){
-            if(!d.bedtime || !d.wakeTime) return;
+            var mins = null;
+            var dh = parseFloat(d.durationHours);
+            if(!isNaN(dh)){
+              dh = Math.max(0, Math.min(24, Math.round(dh * 2) / 2));
+              mins = Math.round(dh * 60);
+            } else if(d.bedtime && d.wakeTime){
+              mins = sleepMins(d.bedtime, d.wakeTime);
+            }
+            if(mins === null){ toast("没存上：填一下就寝和起床时间，或者直接填睡眠时长"); return; }
             DB.sleeps = DB.sleeps || [];
-            var mins = sleepMins(d.bedtime, d.wakeTime);
-            DB.sleeps.push({ id: uid(), date: d.date || todayStr(), bedtime: d.bedtime, wakeTime: d.wakeTime, durationMin: mins, quality: d.quality || "一般", createdAt: Date.now() });
+            DB.sleeps.push({ id: uid(), date: d.date || todayStr(), bedtime: d.bedtime || "", wakeTime: d.wakeTime || "", durationMin: mins, quality: d.quality || "一般", createdAt: Date.now() });
             save(); render(); toastAfterRecord(wasCkS, "已记录睡眠 " + fmtSleepMins(mins));
           });
+          /* 就寝/起床填了就自动算时长填进去；手动改过时长后不再自动覆盖 */
+          (function(){
+            var bedEl = document.getElementById("mf-bedtime"), wakeEl = document.getElementById("mf-wakeTime"), durEl = document.getElementById("mf-durationHours");
+            if(!bedEl || !wakeEl || !durEl) return;
+            var touched = false;
+            durEl.addEventListener("input", function(){ touched = true; });
+            function autoFill(){
+              if(touched) return;
+              if(!bedEl.value || !wakeEl.value) return;
+              var m = sleepMins(bedEl.value, wakeEl.value);
+              var h = Math.round(m / 30) / 2;
+              durEl.value = String(h);
+            }
+            bedEl.addEventListener("change", autoFill);
+            wakeEl.addEventListener("change", autoFill);
+            autoFill();
+          })();
           return;
         }
         if(action === "sleep-del"){ doSoftDelete("sleep-del", id); return; }
+        if(action === "sleep-analyze"){
+          qaSend("分析一下我的睡眠");
+          var qc = document.querySelector('[data-test="qa-chat"]');
+          if(qc) qc.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
         if(action === "game-fold"){
           var gst = el.getAttribute("data-st");
           ui.gameFolds[gst] = ui.gameFolds[gst] === false ? true : false;
