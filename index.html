@@ -547,6 +547,9 @@
       .chat-head{ display:flex; align-items:center; gap:12px; }
       .chat-avatar{ width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:30px; background:var(--card-strong); border:1px solid var(--stroke); flex:0 0 auto; }
       .chat-avatar.sm{ width:30px; height:30px; font-size:18px; }
+      .chat-avatar{ overflow:hidden; }
+      .qa-hero-avatar{ overflow:hidden; }
+      .chat-avatar img, .qa-hero-avatar img, .chat-pick button img{ width:100%; height:100%; object-fit:cover; border-radius:50%; display:block; }
       /* ---------- 小助手页顶头像（2026-12-06） ---------- */
       .qa-hero{ display:flex; justify-content:flex-end; align-items:center; gap:10px; margin:2px 2px 0; min-height:64px; }
       .qa-hero-float{ display:flex; animation:qa-hero-float 6s ease-in-out infinite; }
@@ -563,8 +566,15 @@
       .chat-name{ font-size:17px; font-weight:650; }
       .chat-sub{ font-size:13px; color:var(--text2); }
       .chat-pick{ display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 2px; }
-      .chat-pick button{ width:46px; height:46px; border-radius:50%; border:2px solid var(--stroke); background:var(--card); font-size:25px; cursor:pointer; padding:0; }
+      .chat-pick button{ width:46px; height:46px; border-radius:50%; border:2px solid var(--stroke); background:var(--card); cursor:pointer; padding:0; overflow:hidden; }
       .chat-pick button.on{ border-color:var(--honey); box-shadow:0 0 0 2px color-mix(in srgb, var(--honey) 35%, transparent); }
+      .chat-pick-item{ display:flex; flex-direction:column; align-items:center; gap:2px; }
+      .chat-pick-name{ font-size:11px; color:var(--text2); }
+      .health-trio{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin-top:12px; }
+      .trio-card{ background:var(--card); border:1px solid var(--stroke); border-radius:16px; padding:10px 8px; display:flex; flex-direction:column; gap:6px; min-width:0; }
+      .trio-card h3{ font-size:15px; margin:0; }
+      .trio-card .trio-sum{ font-size:12.5px; color:var(--text2); line-height:1.45; min-height:36px; }
+      .trio-card .btn{ width:100%; padding:7px 4px; font-size:13px; }
       .chat-log{ display:flex; flex-direction:column; gap:10px; margin:8px 0 4px; max-height:240px; overflow-y:auto; padding-right:2px; }
       .chat-row{ display:flex; gap:8px; align-items:flex-start; }
       .chat-row.me{ justify-content:flex-end; }
@@ -1516,7 +1526,7 @@
       html[data-dark="1"] .cap, html[data-dark="1"] .sum-card, html[data-dark="1"] .quick-btn{ border-color:rgba(255,255,255,.08); }
     </style>
   <!-- GAME-ICONS-V2: 12 preset games, real icons now in icons.js (lazy, 80px) -->
-  <meta name="app-version" content="20261207-0936-v27sleep">
+  <meta name="app-version" content="20261207-1523-v28people">
   </head>
   <body>
     <div class="statusbar"><span class="save-status" id="saveStatus"><span class="dot" aria-hidden="true"></span><span id="saveStatusText">已保存 ✓</span><button type="button" id="saveRetry" hidden>重试</button></span></div>
