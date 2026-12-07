@@ -355,6 +355,13 @@
               return '<button type="button" class="gi-swatch' + (i === 0 ? " on" : "") + '" data-gi-color="' + c + '" style="background:' + c + '" aria-label="选择颜色"></button>';
             }).join("") + "</div></div>" +
             '<input type="hidden" id="mf-iconBg" value="' + GAME_CUSTOM_COLORS[0] + '" />';
+        } else if(f.type === "picker"){
+          h += '<input type="hidden" id="mf-' + f.name + '" name="' + f.name + '" value="' + esc(v) + '" />' +
+            '<button type="button" class="pick-btn" id="mf-' + f.name + '-btn" aria-haspopup="listbox" aria-expanded="false"><span class="pick-val">' + (sleepQualityEmoji(v) ? sleepQualityEmoji(v) + " " : "") + esc(v) + '</span><span aria-hidden="true">▾</span></button>' +
+            '<div class="pick-list" id="mf-' + f.name + '-list" role="listbox" hidden>' +
+            f.options.map(function(o){
+              return '<button type="button" class="pick-opt' + (o === v ? " on" : "") + '" data-val="' + esc(o) + '" role="option" aria-selected="' + (o === v) + '"><span class="pick-label">' + (sleepQualityEmoji(o) ? '<span class="pick-emoji" aria-hidden="true">' + sleepQualityEmoji(o) + '</span>' : "") + esc(o) + '</span><span class="pick-check" aria-hidden="true">✓</span></button>';
+            }).join("") + "</div>";
         } else if(f.type === "select"){
           h += '<select id="mf-' + f.name + '" name="' + f.name + '"' + req + ">";
           f.options.forEach(function(o){
@@ -386,6 +393,7 @@
         document.getElementById("mcancel").addEventListener("click", closeModal);
         document.getElementById("mclose").addEventListener("click", closeModal);
         bindGameIconPicker();
+        bindPicker();
         var first = modalBox.querySelector('input:not([type="hidden"]),select,textarea');
         if(first) first.focus();
         document.getElementById("mform").addEventListener("submit", function(e){
@@ -445,6 +453,50 @@
         });
         if(nameInput) nameInput.addEventListener("input", syncCustomBox);
         syncCustomBox();
+      }
+      /* v29 自制选择器：点按钮展开/收起选项列表，点选项写值并收起；点列表外收起。
+         只用于睡眠“睡得怎么样”，其他原生 select 不动。 */
+      function bindPicker(){
+        var btns = modalBox.querySelectorAll(".pick-btn");
+        btns.forEach(function(btn){
+          var name = btn.id.replace(/^mf-/, "").replace(/-btn$/, "");
+          var hidden = document.getElementById("mf-" + name);
+          var list = document.getElementById("mf-" + name + "-list");
+          if(!hidden || !list) return;
+          function closeList(){ list.hidden = true; btn.setAttribute("aria-expanded", "false"); }
+          btn.addEventListener("click", function(e){
+            e.stopPropagation();
+            var willOpen = list.hidden;
+            modalBox.querySelectorAll(".pick-list").forEach(function(l){ l.hidden = true; });
+            modalBox.querySelectorAll(".pick-btn").forEach(function(b){ b.setAttribute("aria-expanded", "false"); });
+            list.hidden = !willOpen;
+            btn.setAttribute("aria-expanded", String(willOpen));
+          });
+          list.querySelectorAll(".pick-opt").forEach(function(opt){
+            opt.addEventListener("click", function(e){
+              e.stopPropagation();
+              var val = opt.getAttribute("data-val");
+              hidden.value = val;
+              var valSpan = btn.querySelector(".pick-val");
+              if(valSpan) valSpan.textContent = (sleepQualityEmoji(val) ? sleepQualityEmoji(val) + " " : "") + val;
+              list.querySelectorAll(".pick-opt").forEach(function(o){
+                var on = o === opt;
+                o.classList.toggle("on", on);
+                o.setAttribute("aria-selected", String(on));
+              });
+              closeList();
+            });
+          });
+        });
+        if(!modalBox.__pickerBound){
+          modalBox.__pickerBound = true;
+          modalBox.addEventListener("click", function(e){
+            if(!e.target.closest(".pick-btn") && !e.target.closest(".pick-list")){
+              modalBox.querySelectorAll(".pick-list").forEach(function(l){ l.hidden = true; });
+              modalBox.querySelectorAll(".pick-btn").forEach(function(b){ b.setAttribute("aria-expanded", "false"); });
+            }
+          });
+        }
       }
       function confirmModal(title, text, okText, danger, onOk){
         modalBox.innerHTML = '<div class="mhead"><h3>' + esc(title) + '</h3><button type="button" class="modal-x" id="mclose" aria-label="关闭">×</button></div><p>' + esc(text) + '</p>' +
@@ -1303,12 +1355,31 @@
         return out.slice(0, 3);
       }
       var QA_QUICK = ["跑步前要热身多久？","深蹲怎么做才标准？","每天需要多少蛋白质？","运动后吃什么好？","减肥要少吃多少热量？","跑步膝盖疼怎么办？","分析一下我的睡眠"];
+      /* v30 状态表情：只加 emoji，词一字不动 */
+      var SLEEP_QUALITY_EMOJI = { "很好":"😊", "一般":"😐", "不好":"😖" };
+      function sleepQualityEmoji(q){ return SLEEP_QUALITY_EMOJI[q] || ""; }
+      var QA_EMOJI = ["😊","😄","😂","🥰","🤔","😅","😴","💪","🏃","🏋️","🧘","🍚","🥗","🍎","🥛","☕","😫","😌","👍","🎉"];
+      var QA_CHIP_EMOJI = { "跑步前要热身多久？":"🏃", "深蹲怎么做才标准？":"🏋️", "每天需要多少蛋白质？":"🥩", "运动后吃什么好？":"🍚", "减肥要少吃多少热量？":"⚖️", "跑步膝盖疼怎么办？":"🦵", "分析一下我的睡眠":"😴" };
+      function qaChipEmoji(q){
+        if(QA_CHIP_EMOJI[q]) return QA_CHIP_EMOJI[q];
+        if(q.indexOf("睡") >= 0) return "😴";
+        if(q.indexOf("跑步") >= 0) return "🏃";
+        if(q.indexOf("深蹲") >= 0 || q.indexOf("力量") >= 0 || q.indexOf("卧推") >= 0) return "🏋️";
+        if(q.indexOf("蛋白") >= 0) return "🥩";
+        if(q.indexOf("吃") >= 0 || q.indexOf("热量") >= 0 || q.indexOf("餐") >= 0) return "🍚";
+        if(q.indexOf("减肥") >= 0 || q.indexOf("体重") >= 0) return "⚖️";
+        if(q.indexOf("膝盖") >= 0) return "🦵";
+        if(q.indexOf("热身") >= 0) return "🤸";
+        if(q.indexOf("运动") >= 0) return "💪";
+        return "";
+      }
       function qaSend(text){
         var q = String(text || "").trim();
         if(!q) return;
         if(!Array.isArray(DB.qaChat)) DB.qaChat = [];
         DB.qaChat.push({ role:"user", text:q, ts:Date.now() });
         ui.qaInput = "";
+        ui.qaEmojiOpen = false;
         ui.qaThinking = true;
         save(); render();
         var res = qaAnswer(q);
@@ -1342,11 +1413,11 @@
         var msgs = Array.isArray(DB.qaChat) ? DB.qaChat : [];
         h += '<div class="chat-intro">健身、吃饭、睡觉的事都能问，点下面就能问，不用打字。</div>';
         h += '<div class="chat-chips-top"><div class="chat-chips">' + QA_QUICK.map(function(q){
-          return '<button type="button" class="chip" data-action="qa-chip" data-q="' + esc(q) + '">' + esc(q) + "</button>";
+          return '<button type="button" class="chip" data-action="qa-chip" data-q="' + esc(q) + '">' + (qaChipEmoji(q) ? qaChipEmoji(q) + " " : "") + esc(q) + "</button>";
         }).join("") + "</div></div>";
         h += '<div class="chat-log" id="chatLog">';
         if(!msgs.length && !ui.qaThinking){
-          h += '<div class="chat-row"><span class="chat-avatar sm" aria-hidden="true">' + qaAvatarImg() + '</span><div class="chat-bubble">你好，健身、吃饭、睡觉的事都可以问我。</div></div>';
+          h += '<div class="chat-row"><span class="chat-avatar sm" aria-hidden="true">' + qaAvatarImg() + '</span><div class="chat-bubble">你好，健身、吃饭、睡觉的事都可以问我。👋</div></div>';
         }
         msgs.forEach(function(m){
           if(m.role === "user"){
@@ -1358,7 +1429,7 @@
             h += '<div class="chat-row"><span class="chat-avatar sm" aria-hidden="true">' + qaAvatarImg() + '</span><div class="chat-bubble">' + esc(showText) + (bp.rest ? ' <button type="button" class="text-btn chat-expand" data-action="qa-expand" data-ts="' + m.ts + '">' + (expanded ? "收起" : "展开") + "</button>" : "") + "</div></div>";
             if(m.follow && m.follow.length){
               h += '<div class="chat-follow">' + m.follow.map(function(f){
-                return '<button type="button" class="chip" data-action="qa-follow" data-q="' + esc(f) + '">' + esc(f) + "</button>";
+                return '<button type="button" class="chip" data-action="qa-follow" data-q="' + esc(f) + '">' + (qaChipEmoji(f) ? qaChipEmoji(f) + " " : "") + esc(f) + "</button>";
               }).join("") + "</div>";
             }
           }
@@ -1367,7 +1438,12 @@
           h += '<div class="chat-row thinking"><span class="chat-avatar sm" aria-hidden="true">' + qaAvatarImg() + '</span><div class="chat-bubble">正在思考…</div></div>';
         }
         h += "</div>";
-        h += '<div class="chat-input"><input id="qa-chat-input" type="text" placeholder="问问运动、饮食或睡眠的事…" value="' + esc(ui.qaInput || "") + '" maxlength="100" /><button type="button" class="btn" data-action="qa-send">发送</button></div>';
+        if(ui.qaEmojiOpen){
+          h += '<div class="chat-emoji-panel" id="qaEmojiPanel" role="group" aria-label="常用表情">' + QA_EMOJI.map(function(e){
+            return '<button type="button" class="emoji-btn" data-action="qa-emoji" data-e="' + e + '" aria-label="插入表情">' + e + "</button>";
+          }).join("") + "</div>";
+        }
+        h += '<div class="chat-input"><button type="button" class="btn ghost emoji-toggle" data-action="qa-emoji-toggle" aria-label="打开表情面板" aria-expanded="' + (ui.qaEmojiOpen ? "true" : "false") + '">😊</button><input id="qa-chat-input" type="text" placeholder="问问运动、饮食或睡眠的事…" value="' + esc(ui.qaInput || "") + '" maxlength="100" /><button type="button" class="btn" data-action="qa-send">发送</button></div>';
         h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px"><span class="chat-foot">仅供参考，不是医疗建议。</span><button type="button" class="btn ghost sm" data-action="qa-clear">清空对话</button></div>';
         h += "</section>";
         return h;
@@ -1377,8 +1453,8 @@
          显示当前选中的形象（跟“换形象”走）；轻浮动＋偶尔摇摆；点头像打招呼，气泡里“去聊聊”跳到聊天卡片。
          不改问答库、聊天逻辑和范围卡死。
          v21（2026-12-06）：气泡常驻招呼语、头像右上角脉冲角标，提醒别人一眼看到小助手。 */
-      var QA_HERO_GREETS = ["你好呀！今天想练什么，还是想吃点啥？","饿了吗？问我吃什么好～","动起来！先记一笔运动吧。","跑步前记得热身，问我怎么热身最合适。","昨晚睡得好吗？问我怎么睡得更香～"];
-      var QA_HERO_INVITE = "健身、吃饭、睡觉的事都可以问我。";
+      var QA_HERO_GREETS = ["你好呀！今天想练什么，还是想吃点啥？👋","饿了吗？问我吃什么好～🍚","动起来！先记一笔运动吧。💪","跑步前记得热身，问我怎么热身最合适。🏃","昨晚睡得好吗？问我怎么睡得更香～😴"];
+      var QA_HERO_INVITE = "健身、吃饭、睡觉的事都可以问我。💬";
       function qaHeroHTML(){
         var g = (ui.qaHeroGreet == null) ? -1 : ui.qaHeroGreet;
         var h = '<div class="qa-hero" data-test="qa-hero">';
@@ -1498,7 +1574,7 @@
           h += '<span>计划 <b>' + (tList.length ? done + "/" + tList.length : "—") + '</b></span>' +
             '<span>运动 <b>' + (tw.length ? esc(fmtDur(twMin)) + " · " + tw.length + " 次" : "—") + '</b></span>' +
             '<span>饮食 <b>' + (tm.length ? tm.length + " 条" : "—") + '</b></span>' +
-            '<span>睡眠 <b>' + (sl.length ? esc(fmtSleepMins(slMin)) + (sl[0].quality ? " · 睡得" + esc(sl[0].quality) : "") : "—") + '</b></span>' +
+            '<span>睡眠 <b>' + (sl.length ? esc(fmtSleepMins(slMin)) + (sl[0].quality ? " · 睡得" + esc(sl[0].quality) + (sleepQualityEmoji(sl[0].quality) ? " " + sleepQualityEmoji(sl[0].quality) : "") : "") : "—") + '</b></span>' +
             '<span>游戏 <b>' + (gameCnt ? esc(fmtDur(gameMin)) : "—") + '</b></span>';
         }
         h += '<span class="sum-streak" data-test="streak">🔥 连续打卡 <b>' + st + '</b> 天</span>';
@@ -1587,7 +1663,7 @@
         var avg = Math.round(recent.reduce(function(a,s){ return a + (+s.durationMin || 0); }, 0) / recent.length);
         var h = '<p class="hint">近 ' + recent.length + ' 次平均睡 ' + esc(fmtSleepMins(avg)) + '。</p>';
         h += recent.map(function(s){
-          return '<div class="row-item" data-swipe="sleep-del" data-sid="' + s.id + '"><div class="main"><div class="title">' + esc(fmtDate(s.date)) + " · " + (s.bedtime && s.wakeTime ? esc(s.bedtime) + " → " + esc(s.wakeTime) : "直接记时长") + '</div><div class="meta">睡了 ' + esc(fmtSleepMins(s.durationMin || 0)) + (s.quality ? " · 睡得" + esc(s.quality) : "") + "</div></div>" +
+          return '<div class="row-item" data-swipe="sleep-del" data-sid="' + s.id + '"><div class="main"><div class="title">' + esc(fmtDate(s.date)) + " · " + (s.bedtime && s.wakeTime ? esc(s.bedtime) + " → " + esc(s.wakeTime) : "直接记时长") + '</div><div class="meta">睡了 ' + esc(fmtSleepMins(s.durationMin || 0)) + (s.quality ? " · 睡得" + esc(s.quality) + (sleepQualityEmoji(s.quality) ? " " + sleepQualityEmoji(s.quality) : "") : "") + "</div></div>" +
             '<button type="button" class="icon-btn" data-action="sleep-del" data-id="' + s.id + '" aria-label="删除睡眠记录">×</button></div>';
         }).join("");
         return h;
@@ -1599,7 +1675,9 @@
           '<div class="ana-advice" data-test="fb-sleep">' + esc(sleepFeedback()) + "</div></section>";
       }
       /* v28 三卡并排条：运动/饮食/睡眠三张小卡一屏同时出现（390×844 内不用滚动就能全看到）。
-         每张带今日小结＋记一笔入口（点开对应记录表单）；下面的完整记录列表不动。 */
+         每张带今日小结＋记一笔入口（点开对应记录表单）；下面的完整记录列表不动。
+         v29：整张卡可点（与按钮同动作）；卡片禁双击缩放/选字——真机上多点两下曾把小结文字顶出视野，
+         根因是卡片是无手势保护的纯 div（按钮早有 touch-action:manipulation），且卡身点按无反应才让人反复点。 */
       function healthTrioHTML(){
         var t = todayStr();
         var wToday = liveList("workouts").filter(function(w){ return w.date === t; });
@@ -1615,13 +1693,13 @@
           var lastNight = (sl.date === t || sl.date === dateStr(y));
           sText = (lastNight ? "昨晚睡了 " : "上次睡了 ") + fmtSleepMins(+sl.durationMin || 0);
         }
-        function card(title, sum, action, btn){
-          return '<div class="trio-card"><h3>' + title + '</h3><div class="trio-sum">' + sum + '</div><button type="button" class="btn sm" data-action="' + action + '">' + btn + "</button></div>";
+        function card(title, sum, action, btn, emoji){
+          return '<div class="trio-card" data-action="' + action + '"><h3>' + title + '</h3><div class="trio-sum"><span class="trio-emoji" aria-hidden="true">' + emoji + '</span>' + sum + '</div><button type="button" class="btn sm" data-action="' + action + '">' + btn + "</button></div>";
         }
         return '<section class="health-trio" data-test="health-trio" aria-label="运动饮食睡眠今日小结">' +
-          card("运动", wText, "workout-add", "＋ 记运动") +
-          card("饮食", mText, "meal-add", "＋ 记一餐") +
-          card("睡眠", sText, "sleep-add", "＋ 记睡眠") + "</section>";
+          card("运动", wText, "workout-add", "＋ 记运动", wToday.length ? "💪" : "🏃") +
+          card("饮食", mText, "meal-add", "＋ 记一餐", mToday.length ? "🍱" : "🍽️") +
+          card("睡眠", sText, "sleep-add", "＋ 记睡眠", sl ? "🌙" : "😴") + "</section>";
       }
       function renderHealth(){
         var all = liveList("workouts");
@@ -2691,7 +2769,7 @@
             { name:"bedtime", label:"就寝时间", type:"time", value:"23:00" },
             { name:"wakeTime", label:"起床时间", type:"time", value:"07:00" },
             { name:"durationHours", label:"睡眠时长（小时，0.5 一档）", type:"number", min:0, max:24, step:0.5, placeholder:"比如 7.5，不填就按上面时间算" },
-            { name:"quality", label:"睡得怎么样", type:"select", options:["很好","一般","不好"], value:"很好" }
+            { name:"quality", label:"睡得怎么样", type:"picker", options:["很好","一般","不好"], value:"很好" }
           ], "保存", function(d){
             var mins = null;
             var dh = parseFloat(d.durationHours);
@@ -2863,6 +2941,28 @@
           render(); return;
         }
         if(action === "fit-cal-all"){ ui.fitSel = null; render(); return; }
+        if(action === "qa-emoji-toggle"){
+          ui.qaEmojiOpen = !ui.qaEmojiOpen; render();
+          var qiEm = document.getElementById("qa-chat-input");
+          if(qiEm){ qiEm.scrollIntoView({ block:"center" }); qiEm.focus(); }
+          return;
+        }
+        if(action === "qa-emoji"){
+          var emQa = el.getAttribute("data-e") || "";
+          var qinpEm = document.getElementById("qa-chat-input");
+          if(qinpEm){
+            var ssEm = (qinpEm.selectionStart == null ? qinpEm.value.length : qinpEm.selectionStart);
+            var seEm = (qinpEm.selectionEnd == null ? qinpEm.value.length : qinpEm.selectionEnd);
+            qinpEm.value = qinpEm.value.slice(0, ssEm) + emQa + qinpEm.value.slice(seEm);
+            ui.qaInput = qinpEm.value;
+            qinpEm.focus();
+            var npEm = ssEm + emQa.length;
+            try{ qinpEm.setSelectionRange(npEm, npEm); }catch(e){}
+          } else {
+            ui.qaInput = (ui.qaInput || "") + emQa;
+          }
+          return;
+        }
         if(action === "qa-send"){
           var qinp = document.getElementById("qa-chat-input");
           qaSend(qinp ? qinp.value : ui.qaInput); return;
