@@ -839,17 +839,38 @@
       function homeIntroHTML(){
         return '<div class="glass home-intro" data-test="home-intro"><span class="hi-mark" aria-hidden="true">✦</span>这是你的大学生日常管家：计划、运动、饮食、睡眠、游戏、学习资料都在这儿。数据只存你手机本地，不登录、不上传。</div>';
       }
-      /* v32 新手引导卡：三步上手，每步点一下跳到对应页；“知道了”关闭后记本地，不再出现 */
-      function onboardHTML(){
-        if(DB.settings && DB.settings.hideOnboard) return "";
-        return '<section class="glass card onboard" data-test="onboard" style="margin-bottom:18px">' +
-          '<div class="onboard-head"><span class="onboard-title">新手三步上手</span>' +
-          '<button type="button" class="btn ghost onboard-close" data-action="onboard-close">知道了</button></div>' +
-          '<div class="onboard-steps">' +
-          '<button type="button" class="onboard-step" data-action="goto" data-page="health"><span class="onboard-num" aria-hidden="true">1</span><span class="onboard-txt"><b>记一笔</b>：点「记训练」「记饮食」，运动、吃饭、睡眠随手记</span><span class="onboard-go" aria-hidden="true">去记 →</span></button>' +
-          '<button type="button" class="onboard-step" data-action="goto" data-page="plan"><span class="onboard-num" aria-hidden="true">2</span><span class="onboard-txt"><b>看今天</b>：今日计划打勾，快讯和总结一眼看完</span><span class="onboard-go" aria-hidden="true">去看 →</span></button>' +
-          '<button type="button" class="onboard-step" data-action="goto" data-page="resource"><span class="onboard-num" aria-hidden="true">3</span><span class="onboard-txt"><b>逛资料</b>：学习资料平台找考研、四六级、专业资料</span><span class="onboard-go" aria-hidden="true">去逛 →</span></button>' +
-          '</div></section>';
+      /* v34 新手引导改弹窗式：首次打开自动弹出遮罩弹窗（复用 modalBox/overlay，写法同 openNewsItem）；
+         × 与“知道了”点后记 hideOnboard、以后不再弹；点三步只跳转不记（下次打开还会弹，直到明确关闭）；
+         遮罩点按 / Esc 只关本次（openNewsItem 同款行为），不记 hideOnboard */
+      var __onboardShown = false;
+      function openOnboardModal(){
+        modalBox.innerHTML = '<div class="onboard-modal"><div class="mhead"><h3>新手三步上手</h3><button type="button" class="modal-x" id="mclose" aria-label="关闭">×</button></div>' +
+          '<div class="onboard-steps" data-test="onboard-modal">' +
+          '<button type="button" class="onboard-step" data-action="onboard-goto" data-page="health"><span class="onboard-num" aria-hidden="true">1</span><span class="onboard-txt"><b>记一笔</b>：点「记训练」「记饮食」，运动、吃饭、睡眠随手记</span><span class="onboard-go" aria-hidden="true">去记 →</span></button>' +
+          '<button type="button" class="onboard-step" data-action="onboard-goto" data-page="plan"><span class="onboard-num" aria-hidden="true">2</span><span class="onboard-txt"><b>看今天</b>：今日计划打勾，快讯和总结一眼看完</span><span class="onboard-go" aria-hidden="true">去看 →</span></button>' +
+          '<button type="button" class="onboard-step" data-action="onboard-goto" data-page="resource"><span class="onboard-num" aria-hidden="true">3</span><span class="onboard-txt"><b>逛资料</b>：学习资料平台找考研、四六级、专业资料</span><span class="onboard-go" aria-hidden="true">去逛 →</span></button>' +
+          '</div>' +
+          '<div class="mfoot" style="margin-top:14px"><button type="button" class="btn" id="mok">知道了</button></div></div>';
+        overlay.classList.add("open"); document.documentElement.classList.add("modal-open");
+        document.getElementById("mclose").addEventListener("click", closeOnboardModal);
+        document.getElementById("mok").addEventListener("click", closeOnboardModal);
+        modalBox.querySelectorAll('[data-action="onboard-goto"]').forEach(function(b){
+          b.addEventListener("click", function(){ closeModal(); go(b.getAttribute("data-page")); });
+        });
+      }
+      /* v34 × / 知道了：记 hideOnboard、关弹窗、toast（与 v32 卡片版同一句话） */
+      function closeOnboardModal(){
+        DB.settings = DB.settings || { theme: "sky" };
+        DB.settings.hideOnboard = true;
+        save(); closeModal(); toast("已关闭新手引导");
+      }
+      /* v34 首次打开自动弹一次（每加载只弹一次；已关过的不再弹；只在首页弹） */
+      function maybeOnboardModal(){
+        if(__onboardShown) return;
+        if(DB.settings && DB.settings.hideOnboard) return;
+        if(current !== "home") return;
+        __onboardShown = true;
+        openOnboardModal();
       }
       function renderHome(){
         var now = new Date();
@@ -911,7 +932,6 @@
         return '<section class="glass card home-hero"><div class="greet">世界很大，先照顾好自己。</div>' +
           '<div class="hero-date">' + esc(dateLine) + (overdue ? ' <span class="tag red">有 ' + overdue + ' 条待办已过期</span>' : "") + "</div></section>" +
           homeIntroHTML() +
-          onboardHTML() +
           capsulesHTML() +
           newsHTML() +
           todaySummaryHTML() +
@@ -2787,12 +2807,6 @@
           save(); render(); toast("已关闭说明，可在「数据与设置」里随时查看");
           return;
         }
-        if(action === "onboard-close"){
-          DB.settings = DB.settings || { theme: "sky" };
-          DB.settings.hideOnboard = true;
-          save(); render(); toast("已关闭新手引导");
-          return;
-        }
 
         if(action === "todo-toggle"){
           var t = DB.todos.filter(function(x){ return x.id === id; })[0];
@@ -3893,6 +3907,7 @@
           setSaveStatus(STORAGE_OK ? "saved" : "error");
           showStorageAlert();
           if(current === "home") go("home"); else render();
+          maybeOnboardModal();
           __bootRendered = true;
         });
       })();

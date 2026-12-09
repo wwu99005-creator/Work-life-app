@@ -600,13 +600,11 @@
       .meme-sticker.lg{ width:64px; height:64px; vertical-align:middle; }
       .meme-sticker.panel{ width:34px; height:34px; }
       .chat-emoji-panel .emoji-btn{ display:flex; align-items:center; justify-content:center; }
-      /* v32 首页：自我介绍条＋新手引导卡（ui-ux-pro-max：P1 对比度用 --text 主色、P2 触摸 ≥44px） */
+      /* v32 首页自我介绍条（ui-ux-pro-max：P1 对比度用 --text 主色、P2 触摸 ≥44px） */
       .home-intro{ margin-bottom:12px; padding:10px 14px; font-size:13px; line-height:1.6; color:var(--text); border-radius:14px; }
       .home-intro .hi-mark{ color:var(--mc); margin-right:6px; }
-      .onboard{ margin-bottom:18px; }
-      .onboard-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:6px; }
-      .onboard-title{ font-size:16px; font-weight:700; }
-      .onboard-head .btn{ min-height:44px; }
+      /* v34 新手引导改弹窗式：步骤行样式复用（卡片版已删，只剩弹窗里用）；× 按 44px 触摸目标，只改弹窗内这一个 */
+      .onboard-modal .modal-x{ flex:0 0 44px; width:44px; height:44px; min-height:44px; }
       .onboard-step{ display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:10px 2px; background:none; border:0; border-bottom:1px solid rgba(128,128,128,.18); color:var(--text); font-size:13.5px; line-height:1.55; min-height:44px; cursor:pointer; }
       .onboard-step:last-child{ border-bottom:0; }
       .onboard-num{ flex:0 0 auto; width:22px; height:22px; border-radius:50%; background:rgba(128,128,128,.16); color:var(--text); display:flex; align-items:center; justify-content:center; font-size:12.5px; font-weight:700; }
@@ -1563,7 +1561,7 @@
       html[data-dark="1"] .cap, html[data-dark="1"] .sum-card, html[data-dark="1"] .quick-btn{ border-color:rgba(255,255,255,.08); }
     </style>
   <!-- GAME-ICONS-V2: 12 preset games, real icons now in icons.js (lazy, 80px) -->
-  <meta name="app-version" content="20261208-0836-v33news">
+  <meta name="app-version" content="20261209-0836-v35news">
   </head>
   <body>
     <div class="statusbar"><span class="save-status" id="saveStatus"><span class="dot" aria-hidden="true"></span><span id="saveStatusText">已保存 ✓</span><button type="button" id="saveRetry" hidden>重试</button></span></div>
