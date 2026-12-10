@@ -34,6 +34,20 @@
         }catch(e){ return blankData(); }
       }
       var DB = loadData();
+      /* v36 保存回执：显示真实写入时间＋本地条目数，不再是写死的一句话 */
+      function savedCount(){
+        var n = 0;
+        ["todos","memos","workouts","meals","sleeps","games","notes"].forEach(function(k){ n += liveList(k).length; });
+        return n;
+      }
+      function savedAtText(){
+        try{
+          var v = localStorage.getItem("worklife.app.savedAt");
+          if(!v) return "";
+          var d = new Date(+v);
+          return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+        }catch(e){ return ""; }
+      }
       function setSaveStatus(state){
         var box = document.getElementById("saveStatus");
         if(!box) return;
@@ -42,7 +56,7 @@
         box.classList.remove("saving", "error");
         if(state === "saving"){ box.classList.add("saving"); txt.textContent = "保存中…"; retry.hidden = true; }
         else if(state === "error"){ box.classList.add("error"); txt.textContent = "没存上，点一下重试"; retry.hidden = false; }
-        else { txt.textContent = "已保存 ✓"; retry.hidden = true; }
+        else { var at = savedAtText(); txt.textContent = "已保存" + (at ? " " + at : " ✓") + " · " + savedCount() + " 条"; retry.hidden = true; }
       }
       function save(){
         setSaveStatus("saving");
@@ -52,7 +66,7 @@
           toast("当前浏览器无法保存数据，请到「数据与设置」导出备份");
           return;
         }
-        try{ localStorage.setItem(KEY, JSON.stringify(DB)); setSaveStatus("saved"); }
+        try{ localStorage.setItem(KEY, JSON.stringify(DB)); try{ localStorage.setItem("worklife.app.savedAt", String(Date.now())); }catch(e){} setSaveStatus("saved"); }
         catch(e){
           STORAGE_OK = false;
           setSaveStatus("error");
@@ -61,6 +75,22 @@
           if(current === "settings" || current === "mine") render();
         }
       }
+      /* v36 强制刷新：注销 SW、清掉 wlapp-* 缓存、再重载，保证新版真正落地（横幅「刷新」按钮共用） */
+      function hardRefresh(){
+        function reload(){ try{ location.reload(); }catch(e){} }
+        try{
+          var p = Promise.resolve();
+          if(navigator.serviceWorker && navigator.serviceWorker.getRegistrations){
+            p = p.then(function(){ return navigator.serviceWorker.getRegistrations(); }).then(function(rs){ return Promise.all(rs.map(function(r){ return r.unregister().catch(function(){}); })); }).catch(function(){});
+          }
+          if(window.caches && caches.keys){
+            p = p.then(function(){ return caches.keys(); }).then(function(ks){ return Promise.all(ks.filter(function(k){ return k.indexOf("wlapp-") === 0; }).map(function(k){ return caches.delete(k).catch(function(){}); })); }).catch(function(){});
+          }
+          p.then(function(){ setTimeout(reload, 50); });
+          setTimeout(reload, 3000);
+        }catch(e){ reload(); }
+      }
+      window.__hardRefresh = hardRefresh;
       /* ---------- 备份快照（独立存储键，避免快照套快照） ---------- */
       var SNAP_KEY = "worklife.app.snaps.v1";
       function loadSnaps(){
@@ -197,7 +227,7 @@
       /* ================= 弹窗 ================= */
       var overlay = document.getElementById("overlay");
       var modalBox = document.getElementById("modalBox");
-      function closeModal(){ overlay.classList.remove("open"); document.documentElement.classList.remove("modal-open"); modalBox.innerHTML = ""; }
+      function closeModal(){ overlay.classList.remove("open"); document.documentElement.classList.remove("modal-open"); modalBox.classList.remove("solid"); modalBox.innerHTML = ""; }
       overlay.addEventListener("click", function(e){ if(e.target === overlay) closeModal(); });
       document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeModal(); });
 
@@ -602,14 +632,20 @@
       }).join("");
       navEl.addEventListener("click", function(e){
         var b = e.target.closest("[data-nav]");
-        if(b) go(b.getAttribute("data-nav"));
+        if(b) go(b.getAttribute("data-nav"), { restore: true });
       });
-      function go(page){
+      /* v36 页面切换保留滚动位置：只对侧栏/底部导航的切换生效（卡片跳转仍回顶部再定位到目标） */
+      function go(page, opts){
+        closeModal(); /* v38 A1: 切页时关掉详情弹窗 */
+        ui.scrollPos = ui.scrollPos || {};
+        if(current && current !== page) ui.scrollPos[current] = window.scrollY || 0;
         current = page;
         var btns = navEl.querySelectorAll("[data-nav]");
         btns.forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-nav") === page); });
         render();
-        window.scrollTo({ top: 0 });
+        if(opts && opts.restore && ui.scrollPos[page]) window.scrollTo(0, ui.scrollPos[page]);
+        else window.scrollTo({ top: 0 });
+        if(page === "home") maybeCoreReminder();
       }
 
       /* ---------- 手机底部导航（5 个入口） ---------- */
@@ -628,9 +664,9 @@
         var b = e.target.closest("[data-tabgo]");
         if(!b) return;
         var t = b.getAttribute("data-tabgo");
-        if(t === "data") go("datahub");
-        else if(t === "mine") go("mine");
-        else go(t);
+        if(t === "data") go("datahub", { restore: true });
+        else if(t === "mine") go("mine", { restore: true });
+        else go(t, { restore: true });
       });
       function tabFor(page){
         if(page === "home") return "home";
@@ -752,8 +788,9 @@
         var items = attentionItems();
         var inner = items.length ? items.map(function(it){
           return '<button type="button" class="attn-row ' + (it.tone || "amber") + '" data-action="goto" data-page="' + it.page + '"><span class="attn-bar"></span><span style="flex:1 1 auto;min-width:0">' + esc(it.text) + '</span><span class="attn-go">去处理 →</span></button>';
-        }).join("") : '<div class="empty" style="padding:14px 10px">目前没有紧急事项 ✓</div>';
-        return '<section class="glass card" style="margin-bottom:18px"><h2>需要关注</h2><p class="hint">过期的、快截止的、今天还没做的，都在这里。</p>' + inner + "</section>";
+        }).join("") : "";
+        if(!items.length) return '<div class="glass attn-empty" data-test="attention-empty">需要关注：目前没有紧急事项 ✓</div>'; /* v36：空态收成一行，省约 120px */
+        return '<section class="glass card" style="margin-bottom:10px"><h2>需要关注</h2><p class="hint">过期的、快截止的、今天还没做的，都在这里。</p>' + inner + "</section>";
       }
       function homeTodayHTML(){
         var list = todosFor(todayStr());
@@ -837,7 +874,7 @@
       }
       /* v32 首页自我介绍（1–2 行大白话：平台是干嘛的、数据在哪） */
       function homeIntroHTML(){
-        return '<div class="glass home-intro" data-test="home-intro"><span class="hi-mark" aria-hidden="true">✦</span>这是你的大学生日常管家：计划、运动、饮食、睡眠、游戏、学习资料都在这儿。数据只存你手机本地，不登录、不上传。</div>';
+        return '<div class="glass home-intro" data-test="home-intro"><span class="hi-mark" aria-hidden="true">✦</span>计划、运动、饮食、睡眠、游戏、学习资料都在这儿，数据只存本地、不登录。</div>';
       }
       /* v34 新手引导改弹窗式：首次打开自动弹出遮罩弹窗（复用 modalBox/overlay，写法同 openNewsItem）；
          × 与“知道了”点后记 hideOnboard、以后不再弹；点三步只跳转不记（下次打开还会弹，直到明确关闭）；
@@ -871,6 +908,32 @@
         if(current !== "home") return;
         __onboardShown = true;
         openOnboardModal();
+      }
+      /* v37 首页核心定位提醒：进首页弹一次，直到点“不再提醒”记本地；
+         与 v34 新手导引不叠加——有弹窗正在显示、或新手导引还没弹过时，本次跳过，下次进首页再弹 */
+      var CORE_REMINDER_KEY = "worklife.app.coreReminderOff";
+      function coreReminderOff(){
+        try{ return localStorage.getItem(CORE_REMINDER_KEY) === "1"; }catch(e){ return false; }
+      }
+      function openCoreReminder(){
+        modalBox.classList.add("solid");
+        modalBox.innerHTML = '<div class="core-reminder" data-test="core-reminder-modal"><div class="mhead"><h3>提醒</h3><button type="button" class="modal-x" id="coreClose" aria-label="关闭">×</button></div>' +
+          '<p>本 App 的核心是信息与学习资料收集平台：竞赛、考研、保研资讯和学习资料都收在这儿；今日计划、健身饮食、游戏娱乐是辅助功能，帮你把学习和生活理顺。</p>' +
+          '<div class="mfoot"><button type="button" class="btn ghost" id="coreNever">不再提醒</button><button type="button" class="btn" id="coreOk">知道了</button></div></div>';
+        overlay.classList.add("open"); document.documentElement.classList.add("modal-open");
+        document.getElementById("coreClose").addEventListener("click", closeModal);
+        document.getElementById("coreOk").addEventListener("click", closeModal);
+        document.getElementById("coreNever").addEventListener("click", function(){
+          try{ localStorage.setItem(CORE_REMINDER_KEY, "1"); }catch(e){}
+          closeModal(); toast("已设置不再提醒");
+        });
+      }
+      function maybeCoreReminder(){
+        if(coreReminderOff()) return;
+        if(current !== "home") return;
+        if(overlay.classList.contains("open")) return;
+        if(!__onboardShown && !(DB.settings && DB.settings.hideOnboard)) return;
+        openCoreReminder();
       }
       function renderHome(){
         var now = new Date();
@@ -914,20 +977,6 @@
           ? '<div class="lines">' + recentRes.map(function(r){ return "· " + esc(r.title); }).join("<br>") + "</div>"
           : '<div class="lines"><span class="muted">还没有学习资料</span></div>';
 
-        var guideHTML = "";
-        if(!(DB.settings && DB.settings.hideGuide)){
-          var guideOpen = !!ui.folds["home-guide"];
-          guideHTML = '<section class="glass offline-guide' + (guideOpen ? "" : " guide-folded") + '" style="margin-bottom:8px" aria-label="离线使用说明">' +
-            '<button type="button" class="fold-head" data-action="fold-toggle" data-fold="home-guide" aria-expanded="' + guideOpen + '"><span class="fh-title">离线使用说明</span>' +
-            '<span class="fold-arrow">' + (guideOpen ? "▾" : "▸") + '</span></button>' +
-            (guideOpen ? '<div class="fold-body">' +
-            '<p>这个 App 不用登录、不用联网，下载到手机或电脑上、用浏览器打开就能离线使用。</p>' +
-            '<ul>' + offlineGuideListHTML() + '</ul>' +
-            '<div class="guide-foot"><button type="button" class="btn ghost sm" data-action="goto" data-page="settings">去数据与设置看存储状态</button>' +
-            '<button type="button" class="btn ghost sm" data-action="guide-close">关闭说明</button></div>' +
-            '</div>' : "") +
-            '</section>';
-        }
         /* E20 首页第一行就是问候语；E10 首屏只留胶囊＋心情卡＋今日计划，其余摘要收进「更多」 */
         return '<section class="glass card home-hero"><div class="greet">世界很大，先照顾好自己。</div>' +
           '<div class="hero-date">' + esc(dateLine) + (overdue ? ' <span class="tag red">有 ' + overdue + ' 条待办已过期</span>' : "") + "</div></section>" +
@@ -945,17 +994,17 @@
               '<div id="homeMemos" style="margin-top:8px">' + homeMemosHTML() + "</div></section>" +
           "</div>" +
           foldSectionHTML("home-theme", "外观主题", "当前：" + styleName(styleSetting()),
-            '<p class="hint">点一张卡片换一套风格，马上生效。</p><div class="style-row" data-test="style-hero">' + styleQuickHTML() + modeToggleBtnHTML() + "</div>", "margin-bottom:18px") +
+            '<p class="hint">点一张卡片换一套风格，马上生效。</p><div class="style-row" data-test="style-hero">' + styleQuickHTML() + modeToggleBtnHTML() + "</div>", "margin-bottom:10px;padding-top:12px;padding-bottom:12px") +
           foldSectionHTML("home-week", "本周总结", weekFoldText(),
-            '<div data-test="weekly-summary">' + weekSummaryHTML() + "</div>", "margin-bottom:18px") +
+            '<div data-test="weekly-summary">' + weekSummaryHTML() + "</div>", "margin-bottom:10px;padding-top:12px;padding-bottom:12px") +
           foldSectionHTML("home-more", "更多", "4 个模块摘要 · 今天的状态",
             '<div class="grid3 home-bento">' +
               sumCard("info", "radar", "最近的竞赛 / 考研信息", infoInner) +
               sumCard("health", "fit", "运动与饮食", healthInner) +
               sumCard("game", "game", "本周游戏时间", gameInner) +
               sumCard("resource", "cap", "最新学习资料", resInner) +
-            '</div><div style="margin-top:18px">' + moodCardHTML() + "</div>", "margin-top:6px") +
-          '<div style="margin-top:6px">' + attentionHTML() + "</div>" + guideHTML;
+            '</div><div style="margin-top:18px">' + moodCardHTML() + "</div>", "margin-top:6px;padding-top:12px;padding-bottom:12px") +
+          '<div style="margin-top:6px">' + attentionHTML() + "</div>";
       }
 
       /* ================= 今日计划（Phase 2） ================= */
@@ -1400,7 +1449,7 @@
         return out.slice(0, 3);
       }
       var QA_QUICK = ["跑步前要热身多久？","深蹲怎么做才标准？","每天需要多少蛋白质？","运动后吃什么好？","减肥要少吃多少热量？","跑步膝盖疼怎么办？","分析一下我的睡眠"];
-      /* v31 梗图风贴纸：黄豆人手绘风，内联 SVG 生成（不新增文件、不走 base64 图片）。
+      /* v36 梗图风贴纸：白底梗图脸＋狗头/熊猫头特画，内联 SVG 生成（不新增文件、不走 base64 图片）。
          memeImg(key, cls) 返回 <img data-uri>；词一字不动，贴纸只作状态配饰。
          眼睛 e：joy/dot/closed/squint/heart/think/fire/grit/xx/wide/droop/flat/half/star；
          嘴 m：smile/open/small/flat/frown/grin/teeth/soft/wavy/drool；
@@ -1433,9 +1482,11 @@
         tired:   { e:"xx",     m:"wavy" },
         peace:   { e:"closed", m:"soft",  x:["blush"] },
         star:    { e:"star",   m:"open" },
-        party:   { e:"joy",    m:"open",  x:["hat","confetti"] }
+        party:   { e:"joy",    m:"open",  x:["hat","confetti"] },
+        doge:    { e:"dot",    m:"smile" },
+        panda:   { e:"dot",    m:"smile" }
       };
-      var MEME_REACT = { happy:"happy", laugh:"laugh", crylaugh:"laugh", love:"love", think:"think", awkward:"awkward", sleepy:"peace", pump:"pump", run:"pump", lift:"pump", calm:"peace", eat:"happy", fresh:"happy", apple:"happy", milk:"happy", coffee:"peace", tired:"peace", peace:"peace", star:"star", party:"party", beam:"laugh", meh:"peace", sad:"peace", lazy:"peace", hungry:"eat", full:"happy", awake:"coffee", zzz:"peace" };
+      var MEME_REACT = { happy:"happy", laugh:"laugh", crylaugh:"laugh", love:"love", think:"think", awkward:"awkward", sleepy:"peace", pump:"pump", run:"pump", lift:"pump", calm:"peace", eat:"happy", fresh:"happy", apple:"happy", milk:"happy", coffee:"peace", tired:"peace", peace:"peace", star:"star", party:"party", doge:"doge", panda:"panda", beam:"laugh", meh:"peace", sad:"peace", lazy:"peace", hungry:"eat", full:"happy", awake:"coffee", zzz:"peace" };
       function memeHeart(cx, cy, s){
         return '<path d="M' + cx + ' ' + (cy + 4.5*s) + ' C ' + (cx - 8*s) + ' ' + (cy - s) + ' ' + (cx - 3.5*s) + ' ' + (cy - 6.5*s) + ' ' + cx + ' ' + (cy - 2*s) + ' C ' + (cx + 3.5*s) + ' ' + (cy - 6.5*s) + ' ' + (cx + 8*s) + ' ' + (cy - s) + ' ' + cx + ' ' + (cy + 4.5*s) + ' Z" fill="#FF5A5A"/>';
       }
@@ -1504,8 +1555,10 @@
         return "";
       }
       function memeSVG(key){
+        if(key === "doge") return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M12 20 L18 4 L28 16 Z" fill="#C98F3D" stroke="#262626" stroke-width="2.5" stroke-linejoin="round"/><path d="M52 20 L46 4 L36 16 Z" fill="#C98F3D" stroke="#262626" stroke-width="2.5" stroke-linejoin="round"/><circle cx="32" cy="34" r="26" fill="#EBC07A" stroke="#262626" stroke-width="2.5"/><ellipse cx="32" cy="44" rx="11" ry="8" fill="#F6DCA8" stroke="#262626" stroke-width="2"/><ellipse cx="32" cy="40" rx="4.5" ry="3.2" fill="#262626"/><path d="M32 43 Q32 48 27 48 M32 43 Q32 48 37 48" fill="none" stroke="#262626" stroke-width="2" stroke-linecap="round"/><circle cx="22" cy="30" r="3.2" fill="#262626"/><circle cx="42" cy="30" r="3.2" fill="#262626"/></svg>';
+        if(key === "panda") return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="14" cy="13" r="8" fill="#262626"/><circle cx="50" cy="13" r="8" fill="#262626"/><circle cx="32" cy="34" r="26" fill="#FFFDF6" stroke="#262626" stroke-width="3"/><ellipse cx="22" cy="30" rx="6" ry="8.5" fill="#262626" transform="rotate(20 22 30)"/><ellipse cx="42" cy="30" rx="6" ry="8.5" fill="#262626" transform="rotate(-20 42 30)"/><circle cx="23" cy="29" r="2.4" fill="#fff"/><circle cx="41" cy="29" r="2.4" fill="#fff"/><ellipse cx="32" cy="42" rx="4" ry="2.8" fill="#262626"/><path d="M32 45 Q32 49 28 49 M32 45 Q32 49 36 49" fill="none" stroke="#262626" stroke-width="2" stroke-linecap="round"/></svg>';
         var f = MEME_FACE[key] || MEME_FACE.happy;
-        var s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="#FFD23F" stroke="#262626" stroke-width="2.5"/>';
+        var s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="#FFFDF6" stroke="#262626" stroke-width="3"/>';
         (f.x || []).forEach(function(x){ s += memeExtraPre(x); });
         s += memeEyes(f.e) + memeMouth(f.m);
         (f.x || []).forEach(function(x){ s += memeExtraPost(x); });
@@ -1516,7 +1569,7 @@
       }
       var SLEEP_QUALITY_EMOJI = { "很好":"beam", "一般":"meh", "不好":"sad" };
       function sleepQualityEmoji(q){ return SLEEP_QUALITY_EMOJI[q] ? memeImg(SLEEP_QUALITY_EMOJI[q], "md") : ""; }
-      var QA_STICKERS = ["happy","laugh","crylaugh","love","think","awkward","sleepy","pump","run","lift","calm","eat","fresh","apple","milk","coffee","tired","peace","star","party"];
+      var QA_STICKERS = ["crylaugh","doge","panda","love","awkward","think"]; /* v36：20→6 个，只留热门梗图 */
       var QA_CHIP_EMOJI = { "跑步前要热身多久？":"run", "深蹲怎么做才标准？":"lift", "每天需要多少蛋白质？":"milk", "运动后吃什么好？":"eat", "减肥要少吃多少热量？":"fresh", "跑步膝盖疼怎么办？":"tired", "分析一下我的睡眠":"sleepy" };
       function qaChipEmoji(q){
         var k = "";
@@ -1591,7 +1644,7 @@
         var msgs = Array.isArray(DB.qaChat) ? DB.qaChat : [];
         h += '<div class="chat-intro">健身、吃饭、睡觉的事都能问，点下面就能问，不用打字。</div>';
         h += '<div class="chat-chips-top"><div class="chat-chips">' + QA_QUICK.map(function(q){
-          return '<button type="button" class="chip" data-action="qa-chip" data-q="' + esc(q) + '">' + (qaChipEmoji(q) ? qaChipEmoji(q) + " " : "") + esc(q) + "</button>";
+          return '<button type="button" class="chip" data-action="qa-chip" data-q="' + esc(q) + '">' + esc(q) + "</button>"; /* v36：快捷问题 chips 去贴纸，只留文字 */
         }).join("") + "</div></div>";
         h += '<div class="chat-log" id="chatLog">';
         if(!msgs.length && !ui.qaThinking){
@@ -1609,7 +1662,7 @@
             h += '<div class="chat-row"><span class="chat-avatar sm" aria-hidden="true">' + qaAvatarImg() + '</span><div class="chat-bubble">' + esc(showText) + (bp.rest ? ' <button type="button" class="text-btn chat-expand" data-action="qa-expand" data-ts="' + m.ts + '">' + (expanded ? "收起" : "展开") + "</button>" : "") + "</div></div>";
             if(m.follow && m.follow.length){
               h += '<div class="chat-follow">' + m.follow.map(function(f){
-                return '<button type="button" class="chip" data-action="qa-follow" data-q="' + esc(f) + '">' + (qaChipEmoji(f) ? qaChipEmoji(f) + " " : "") + esc(f) + "</button>";
+                return '<button type="button" class="chip" data-action="qa-follow" data-q="' + esc(f) + '">' + esc(f) + "</button>"; /* v36：追问 chips 去贴纸，只留文字 */
               }).join("") + "</div>";
             }
           }
@@ -1659,21 +1712,78 @@
         var open = !!ui.newsOpen;
         var shown = open ? items : items.slice(0, 3);
         var body = items.length ? shown.map(function(it){
-          return '<button type="button" class="news-row" data-action="news-open" data-id="' + it.id + '" data-test="news-item"><span class="nc">' + esc(it.source || "晨报") + '</span><span class="nt">' + esc(it.title) + '</span><span class="nd">' + esc(it.date || "") + '</span></button>';
+          return '<button type="button" class="news-row" data-action="news-open" data-id="' + it.id + '" data-test="news-item"><span class="nc">' + esc(it.source || "晨报") + '</span><span class="nt">' + esc(it.title) + '</span>' + (it.video ? '<span class="news-vbadge" data-test="news-video-badge">▶ 视频</span>' : "") + '<span class="nd">' + esc(it.date || "") + '</span></button>';
         }).join("") : '<p class="hint" data-test="news-empty">暂无今日重大新闻</p>';
         return '<section class="glass card news-card" data-test="news"><div class="news-head"><h2>每日快讯</h2><span class="tag">当天重大新闻 · 晨报</span>' +
           (items.length > 3 ? '<button type="button" class="text-btn" data-action="news-toggle">' + (open ? "收起 ▴" : "展开全部 ▾") + '</button>' : "") + '</div>' + body + '</section>';
       }
+      /* v36b 横屏返回兜底：全屏元素若是 B 站 iframe（旧入口），立即退出，避免横屏后回不来 */
+      document.addEventListener("fullscreenchange", function(){
+        var fe = document.fullscreenElement;
+        if(fe && fe.tagName === "IFRAME"){ try{ var p = document.exitFullscreen(); if(p && p.catch) p.catch(function(){}); }catch(e){} }
+      });
+      /* v36b 全屏播放：点“全屏播放”让视频容器全屏（容器内有常驻返回键）；点左上角“‹ 返回”退出全屏回 App */
+      function enterVideoFullscreen(){
+        var w = document.getElementById("videoWrap");
+        if(!w) return;
+        try{
+          var p = w.requestFullscreen ? w.requestFullscreen() : (w.webkitRequestFullscreen ? w.webkitRequestFullscreen() : null);
+          if(p && p.catch) p.catch(function(){ toast("当前浏览器不支持全屏播放"); });
+        }catch(e){ toast("当前浏览器不支持全屏播放"); }
+      }
+      function bindVideoFullscreen(){
+        var vfsBtn = document.getElementById("vfs");
+        if(vfsBtn) vfsBtn.addEventListener("click", enterVideoFullscreen);
+        var vfsEnter = document.getElementById("vfsEnter");
+        if(vfsEnter) vfsEnter.addEventListener("click", enterVideoFullscreen);
+        var vb = document.getElementById("vfsBack");
+        if(vb) vb.addEventListener("click", function(){
+          try{ var p = document.exitFullscreen ? document.exitFullscreen() : null; if(p && p.catch) p.catch(function(){}); }catch(e){}
+        });
+      }
+      /* v36b 快讯配视频：bvid 走 App 内嵌 B 站播放器（同信息平台，带横屏返回键）；url 走外部官方视频页 */
+      function newsVideoHTML(n){
+        var v = n.video || null;
+        if(!v) return "";
+        if(v.bvid){
+          return '<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="btn" id="nplay">▶ 播放视频</button><span style="font-size:12.5px;color:var(--text2)">来源：' + esc(v.source || "官方媒体") + '</span></div>';
+        }
+        if(v.url){
+          return '<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><a class="btn" href="' + esc(v.url) + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none">▶ 在' + esc(v.source || "官方站") + '打开视频</a><span style="font-size:12.5px;color:var(--text2)">在浏览器里打开官方视频页</span></div>';
+        }
+        return "";
+      }
+      function newsPlayerHTML(n){
+        var v = n.video || {};
+        return '<div class="video-stage" id="videoStage"><div class="video-wrap" id="videoWrap"><iframe src="https://player.bilibili.com/player.html?bvid=' + encodeURIComponent(v.bvid || "") + '&page=1" scrolling="no" title="B站视频播放器"></iframe><button type="button" class="vfs-back" id="vfsBack" aria-label="退出全屏">‹ 返回</button><button type="button" class="vfs-enter" id="vfsEnter" aria-label="全屏播放">⛶ 全屏</button></div>' +
+          '<div style="margin-top:10px;display:flex;gap:16px;align-items:center"><button type="button" class="text-btn" id="nback">‹ 返回快讯</button><button type="button" class="text-btn" id="vfs">全屏播放</button></div></div>' +
+          '<p style="font-size:12.5px;color:var(--text2);margin-top:8px">来源：' + esc(v.source || "官方媒体") + '</p>';
+      }
+      function bindNewsDetail(n){
+        var mc = document.getElementById("mclose"); if(mc) mc.addEventListener("click", closeModal);
+        var ok = document.getElementById("mok"); if(ok) ok.addEventListener("click", closeModal);
+        var np = document.getElementById("nplay");
+        if(np) np.addEventListener("click", function(){
+          var box = document.getElementById("newsDetail"); if(!box) return;
+          box.innerHTML = newsPlayerHTML(n);
+          bindNewsPlayer(n);
+        });
+      }
+      function bindNewsPlayer(n){
+        var back = document.getElementById("nback");
+        if(back) back.addEventListener("click", function(){ openNewsItem(n.id); });
+        bindVideoFullscreen();
+      }
       function openNewsItem(id){
         var n = (DB.news || []).filter(function(x){ return x.id === id; })[0];
         if(n){
-          modalBox.innerHTML = '<div class="mhead"><h3 style="line-height:1.4">' + esc(n.title) + '</h3><button type="button" class="modal-x" id="mclose" aria-label="关闭">×</button></div>' +
+          modalBox.innerHTML = '<div id="newsDetail"><div class="mhead"><h3 style="line-height:1.4">' + esc(n.title) + '</h3><button type="button" class="modal-x" id="mclose" aria-label="关闭">×</button></div>' +
             '<p style="font-size:13px;color:var(--text2);margin:2px 0 10px">' + esc(n.date || "") + " · 来源：" + esc(n.source || "晨报") + '</p>' +
             (n.summary ? '<p style="line-height:1.7">' + esc(n.summary) + '</p>' : "") +
+            newsVideoHTML(n) +
             '<div class="mfoot" style="margin-top:14px"><button type="button" class="btn" id="mok">知道了</button></div>';
           overlay.classList.add("open"); document.documentElement.classList.add("modal-open");
-          document.getElementById("mclose").addEventListener("click", closeModal);
-          document.getElementById("mok").addEventListener("click", closeModal);
+          bindNewsDetail(n);
           return;
         }
         var it = findItem("infos", id);
@@ -1712,6 +1822,20 @@
         if(n === 2) return "连续 2 天，继续保持！";
         if(n === 3) return "连续 3 天，越打越顺！";
         return "连续 " + n + " 天，太稳了！";
+      }
+      /* v36 每日动力句：按日期轮换 7 句原创短句，贴在今日总结下方（学习动力，不走网络） */
+      var DAILY_MOTTO = [
+        "先做 5 分钟，剩下的会自己跟上来。",
+        "今天记一笔，明天就轻松一点。",
+        "不用一次做完，先把第一步做了。",
+        "慢一点没关系，停下来才不行。",
+        "把大目标拆小，小步也算前进。",
+        "今天的 30 分钟，是给下周的自己存的。",
+        "累了就歇会儿，歇完再接着来。"
+      ];
+      function dailyMotto(){
+        var day = Math.floor(Date.now() / 86400000);
+        return DAILY_MOTTO[((day % 7) + 7) % 7];
       }
       /* 记一条新纪录后调用：今天刚变成打卡日就报一句鼓励，否则报原来的提示 */
       function toastAfterRecord(wasDone, normalMsg){
@@ -1760,6 +1884,7 @@
         h += '<span class="sum-streak" data-test="streak">🔥 连续打卡 <b>' + st + '</b> 天</span>';
         h += '</section>';
         h += '<p class="sum-word" data-test="streak-word">' + esc(st > 0 ? streakWord(st) : "今天记一次运动、饮食或睡眠，就能点亮连续打卡") + '</p>';
+        h += '<p class="sum-motto" data-test="daily-motto">✦ ' + esc(dailyMotto()) + '</p>';
         return h;
       }
       /* ================= 健身计划 ================= */
@@ -2167,6 +2292,7 @@
           var ph = img.parentNode ? img.parentNode.querySelector(".ph") : null;
           if(ph) ph.style.display = "none";
         });
+        img.decoding = "async";
         img.src = img.getAttribute("data-src");
         img.removeAttribute("data-src");
       }
@@ -2197,7 +2323,7 @@
         var link = hrefOf(it.link) || ("https://www.bilibili.com/video/" + it.bvid);
         function detailHTML(){
           return '<div class="video-stage" id="videoStage"><div class="vcover" id="videoCover" role="button" tabindex="0" title="点封面开始播放"><span class="ph">' + esc(it.title) + "</span>" +
-            (it.cover ? '<img src="' + esc(it.cover) + '" alt="" referrerpolicy="no-referrer" style="opacity:1" />' : "") +
+            (it.cover ? '<img src="' + esc(it.cover) + '" alt="" referrerpolicy="no-referrer" decoding="async" onerror="this.style.display=\'none\'" style="opacity:1" />' : "") +
             (it.dur ? '<span class="dur-badge">' + esc(it.dur) + "</span>" : "") +
             '<span class="play-badge">▶ 点击封面播放</span></div></div>' +
             '<div class="video-meta">' + esc("发布 " + (it.pubdate || "") + " · 时长 " + (it.dur || "") + " · 播放 " + (it.plays || "")) + "<br>来源：" + esc(it.source || "取景框看世界 · B站") + " · " + esc(it.bvid) + " · 更新 " + esc(it.updated || dataVersion()) + "</div>" +
@@ -2209,8 +2335,8 @@
             '<a class="btn ghost" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none">在 B 站打开</a></div>';
         }
         function playerHTML(){
-          return '<div class="video-stage" id="videoStage"><div class="video-wrap"><iframe src="https://player.bilibili.com/player.html?bvid=' + encodeURIComponent(it.bvid) + '&page=1" allowfullscreen="true" scrolling="no" title="B站视频播放器"></iframe></div>' +
-            '<div style="margin-top:10px"><button type="button" class="text-btn" id="vback">‹ 返回详情</button></div></div>';
+          return '<div class="video-stage" id="videoStage"><div class="video-wrap" id="videoWrap"><iframe src="https://player.bilibili.com/player.html?bvid=' + encodeURIComponent(it.bvid) + '&page=1" scrolling="no" title="B站视频播放器"></iframe><button type="button" class="vfs-back" id="vfsBack" aria-label="退出全屏">‹ 返回</button><button type="button" class="vfs-enter" id="vfsEnter" aria-label="全屏播放">⛶ 全屏</button></div>' +
+            '<div style="margin-top:10px;display:flex;gap:16px;align-items:center"><button type="button" class="text-btn" id="vback">‹ 返回详情</button><button type="button" class="text-btn" id="vfs">全屏播放</button></div></div>';
         }
         function bindDetail(){
           var cv = document.getElementById("videoCover");
@@ -2247,6 +2373,7 @@
             box2.innerHTML = detailHTML();
             bindDetail();
           });
+          bindVideoFullscreen();
         }
         modalBox.innerHTML = '<div class="mhead"><h3 style="line-height:1.4">' + esc(it.title) + '</h3><button type="button" class="modal-x" id="mclose" aria-label="关闭">×</button></div>' +
           '<div id="videoDetail">' + detailHTML() + "</div>" +
@@ -2449,7 +2576,8 @@
         var netCard = '<section class="glass card"><h2>内容更新与数据存放</h2>' +
           '<div class="kv"><span>内容文件：联网时自动更新，拉不到用内置数据</span></div>' +
           '<div class="kv"><span>个人数据：只存本机浏览器，不上传</span></div>' +
-          '<p class="hint" style="margin-top:10px">竞赛、考研保研、视频和学习资料属于内容文件；待办、健身、饮食、游戏、备忘和心情只存本机。</p></section>';
+          '<p class="hint" style="margin-top:10px">竞赛、考研保研、视频和学习资料属于内容文件；待办、健身、饮食、游戏、备忘和心情只存本机。</p>' +
+          '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px"><button type="button" class="btn ghost sm" data-action="hard-refresh">清除缓存并重载</button><span style="font-size:12.5px;color:var(--text2)">新版迟迟不显示时点一下：会注销旧缓存、重新拉最新版，本地记录不受影响。</span></div></section>';
         /* token 表里的色值一律从当前 token 实测读取（getComputedStyle），JS 源码不写死十六进制；
            原始色板中只有已有变量承载的 4 色能实测（蜂蜜黄/冷蓝/炭黑/深夜底），其余 8 色只存在于
            色板层说明与各 rgba token 的基色里、没有独立变量，只列色名不写值。 */
@@ -2862,7 +2990,7 @@
           if(!w0) return;
           openWorkoutForm(w0, function(d){
             w0.date = d.date; w0.type = d.type; w0.duration = d.duration; w0.note = d.note; w0.sets = d.sets; w0.iconKey = d.iconKey || ""; w0.iconBg = d.iconBg || "";
-            save(); render(); toast("已保存");
+            save(); render(); toast("已保存：" + d.type + (d.duration ? " " + d.duration + " 分钟" : ""));
           });
           return;
         }
@@ -3345,6 +3473,7 @@
         }
 
         if(action === "export"){ exportBackup(); return; }
+        if(action === "hard-refresh"){ hardRefresh(); return; }
         if(action === "import"){ importInput.click(); return; }
         if(action === "theme"){
           DB.settings = DB.settings || {};
@@ -3690,7 +3819,9 @@
         var added = 0;
         SEED_NEWS.forEach(function(s){
           if(existing[s.id]) return;
-          DB.news.push({ id: s.id, date: s.date, title: s.title, source: s.source, summary: s.summary });
+          var nn = { id: s.id, date: s.date, title: s.title, source: s.source, summary: s.summary };
+          if(s.video) nn.video = s.video;
+          DB.news.push(nn);
           added++;
         });
         return added;
@@ -3832,7 +3963,7 @@
           /* v25 每日快讯：data.json 的 news 数组整批替换 DB.news（快讯无用户状态，可整批换；空数组不覆盖，避免坏数据清空快讯） */
           if(Array.isArray(data.news) && data.news.length){
             var news = data.news.filter(function(x){ return x && typeof x.id === "string" && idOk.test(x.id) && x.title && x.date; })
-              .map(function(x){ return { id: String(x.id), date: String(x.date), title: String(x.title), source: String(x.source || ""), summary: String(x.summary || "") }; });
+              .map(function(x){ var o = { id: String(x.id), date: String(x.date), title: String(x.title), source: String(x.source || ""), summary: String(x.summary || "") }; if(x.video) o.video = x.video; return o; });
             if(news.length && JSON.stringify(DB.news || []) !== JSON.stringify(news)){ DB.news = news; changed++; }
           }
           return changed;
@@ -3886,6 +4017,17 @@
           if(STORAGE_OK) toast("已重新保存");
           if(current === "settings" || current === "mine") render();
         });
+      /* v36 小助手页滑动减卡顿：滚动时暂停头像浮动/脉冲动效，停 150ms 后恢复 */
+      (function(){
+        var t = null;
+        function onScroll(){
+          var h = document.documentElement;
+          if(!h.classList.contains("is-scrolling")) h.classList.add("is-scrolling");
+          if(t) clearTimeout(t);
+          t = setTimeout(function(){ h.classList.remove("is-scrolling"); }, 150);
+        }
+        window.addEventListener("scroll", onScroll, { passive: true });
+      })();
         /* 首屏渲染时机：本地已有完整数据就立即渲染；否则等种子或 data.json 任一就绪（最多等 800ms），先画首页再后台更新 */
         var __ready;
         if(!seedsNeeded()){
