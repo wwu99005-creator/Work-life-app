@@ -609,6 +609,16 @@
             return '<button type="button" class="sq-card' + (on ? " on" : "") + '" data-action="style-set" data-style-val="' + t[0] + '" aria-pressed="' + on + '">' + themePrevHTML("pv-" + t[0], on, false) + '<span class="sq-deco" aria-hidden="true">' + (STYLE_DECO[t[0]] || "") + '</span><span class="sq-name">' + t[1] + "</span></button>";
           }).join("") + "</span>";
       }
+      /* v41 首页常驻主题条：5 个紧凑胶囊，与设置页同一 style-set 入口、同一 DB.settings.style */
+      function themePillHTML(){
+        var cur = styleSetting();
+        return '<span class="hts-pills" role="group" aria-label="切换外观主题">' +
+          STYLE_LIST.map(function(t){
+            var on = cur === t[0];
+            return '<button type="button" class="hts-pill' + (on ? " on" : "") + '" data-action="style-set" data-style-val="' + t[0] + '" aria-pressed="' + on + '">' +
+              '<span class="hts-deco" aria-hidden="true">' + (STYLE_DECO[t[0]] || "") + '</span><span class="hts-name">' + t[1] + "</span></button>";
+          }).join("") + "</span>";
+      }
       function modeToggleBtnHTML(){
         var dark = isDark();
         return '<button type="button" class="btn ghost mode-toggle-btn" data-action="mode-toggle" aria-label="切换深夜模式">' +
@@ -1014,8 +1024,10 @@
               '<button type="button" class="btn" data-action="memo-add">记下</button></div>' +
               '<div id="homeMemos" style="margin-top:8px">' + homeMemosHTML() + "</div></section>" +
           "</div>" +
-          foldSectionHTML("home-theme", "外观主题", "当前：" + styleName(styleSetting()),
-            '<p class="hint">点一张卡片换一套风格，马上生效。</p><div class="style-row" data-test="style-hero">' + styleQuickHTML() + modeToggleBtnHTML() + "</div>", "margin-bottom:10px;padding-top:12px;padding-bottom:12px") +
+          '<section class="glass card home-theme-strip" data-test="home-theme-strip" style="margin-bottom:10px;padding-top:12px;padding-bottom:12px">' +
+            '<div class="hts-head"><span class="hts-title">外观主题</span><span class="hts-cur">当前：' + styleName(styleSetting()) + '</span></div>' +
+            themePillHTML() +
+          "</section>" +
           foldSectionHTML("home-week", "本周总结", weekFoldText(),
             '<div data-test="weekly-summary">' + weekSummaryHTML() + "</div>", "margin-bottom:10px;padding-top:12px;padding-bottom:12px") +
           foldSectionHTML("home-more", "更多", "4 个模块摘要 · 今天的状态",

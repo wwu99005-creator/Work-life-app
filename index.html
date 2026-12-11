@@ -889,6 +889,16 @@
       }
       .sq-name{ font-size:13.5px; font-weight:700; text-align:center; line-height:1.25; white-space:nowrap; }
       .sq-deco{ font-size:15px; text-align:center; line-height:1; }
+      /* v41 首页常驻主题条：标题行＋5 个紧凑胶囊，一行排下；复用 .glass 卡片，不新增毛玻璃层 */
+      .hts-head{ display:flex; align-items:baseline; gap:8px; margin-bottom:9px; }
+      .hts-title{ font-size:15px; font-weight:700; }
+      .hts-cur{ font-size:12.5px; color:var(--text2); }
+      .hts-pills{ display:flex; gap:6px; }
+      .hts-pill{ flex:0 1 auto; min-width:0; display:inline-flex; align-items:center; justify-content:center; gap:4px; min-height:34px; padding:5px 6px; border-radius:980px; border:1.5px solid var(--stroke); background:var(--hover); color:var(--text); font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap; overflow:hidden; }
+      .hts-pill .hts-name{ overflow:hidden; text-overflow:ellipsis; }
+      .hts-pill .hts-deco{ font-size:13px; line-height:1; }
+      .hts-pill.on{ border-color:var(--honey); background:color-mix(in srgb, var(--honey) 18%, transparent); font-weight:800; }
+      .hts-pill:active{ transform:scale(.975); }
       /* v13 首页主题专区卡片：描边更醒目，切换区单独成卡 */
       .style-hero{ margin-bottom:20px; border:2px solid color-mix(in srgb, var(--accent) 45%, transparent); }
       .style-hero .style-row{ display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
@@ -1634,7 +1644,7 @@
       }
     </style>
   <!-- GAME-ICONS-V2: 12 preset games, real icons now in icons.js (lazy, 80px) -->
-  <meta name="app-version" content="20261211-0914-v40">
+  <meta name="app-version" content="20261211-1024-v41">
   </head>
   <body>
     <div class="statusbar"><span class="save-status" id="saveStatus"><span class="dot" aria-hidden="true"></span><span id="saveStatusText">已保存 ✓</span><button type="button" id="saveRetry" hidden>重试</button></span></div>
