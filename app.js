@@ -716,6 +716,27 @@
       function headHTML(title, sub, btnHTML){
         return '<div class="page-head"><div><h1>' + esc(title) + '</h1><div class="sub">' + esc(sub) + "</div></div>" + (btnHTML || "") + "</div>";
       }
+      /* v39 模块介绍：一句话大白话说清每个模块是干什么的；饮食与学习资料平台标重点 */
+      var PAGE_INTRO = {
+        home: "计划、运动、饮食、睡眠、游戏、学习资料都在这儿，数据只存本地、不登录。",
+        plan: "今天要做的事都在这儿，做完打勾就行。",
+        health: "运动、吃饭、睡眠都记在这里，一周练了几次、吃了几顿一眼看清。",
+        game: "想玩、在玩、已玩分开放，玩了多久随手记一笔。",
+        info: "竞赛、考研、保研资讯和大学视频都在这里。",
+        resource: "考研、四六级、专业资料都在这里，点分类只看那一类。",
+        settings: "数据怎么存、怎么备份、长什么样，都在这里调。",
+        diet: "一日三餐吃什么、吃得怎么样，都记在这里。"
+      };
+      var PAGE_INTRO_KEY = { resource: true, diet: true };
+      function introHTML(page, test){
+        var badge = PAGE_INTRO_KEY[page] ? '<span class="tag key">重点</span>' : "";
+        var txt = badge ? "<span>" + esc(PAGE_INTRO[page]) + "</span>" : esc(PAGE_INTRO[page]);
+        return '<p class="page-intro" data-test="' + (test || "page-intro") + '" data-page="' + page + '">' + badge + txt + "</p>";
+      }
+      function homeIntroLine(page){
+        var badge = PAGE_INTRO_KEY[page] ? '<span class="tag key">重点</span> ' : "";
+        return '<span class="sc-intro" data-test="home-entry-intro" data-page="' + page + '">' + badge + esc(PAGE_INTRO[page]) + "</span>";
+      }
       function emptyHTML(text){ return '<div class="empty">' + esc(text) + "</div>"; }
       function emptyActionHTML(text, btnText, action){
         return '<div class="empty">' + esc(text) + '<div><button type="button" class="btn sm" data-action="' + action + '">' + esc(btnText) + "</button></div></div>";
@@ -869,12 +890,12 @@
       }
       function sumCard(page, icon, label, inner){
         return '<button type="button" class="glass sum-card" data-mc="' + page + '" data-action="goto" data-page="' + page + '">' +
-          '<span class="sc-head">' + ICONS[icon] + esc(label) + "</span>" + inner +
+          '<span class="sc-head">' + ICONS[icon] + esc(label) + "</span>" + homeIntroLine(page) + inner +
           '<span class="go">去看看 →</span></button>';
       }
       /* v32 首页自我介绍（1–2 行大白话：平台是干嘛的、数据在哪） */
       function homeIntroHTML(){
-        return '<div class="glass home-intro" data-test="home-intro"><span class="hi-mark" aria-hidden="true">✦</span>计划、运动、饮食、睡眠、游戏、学习资料都在这儿，数据只存本地、不登录。</div>';
+        return '<div class="glass home-intro" data-test="home-intro" data-page="home"><span class="hi-mark" aria-hidden="true">✦</span>' + esc(PAGE_INTRO.home) + '</div>';
       }
       /* v34 新手引导改弹窗式：首次打开自动弹出遮罩弹窗（复用 modalBox/overlay，写法同 openNewsItem）；
          × 与“知道了”点后记 hideOnboard、以后不再弹；点三步只跳转不记（下次打开还会弹，直到明确关闭）；
@@ -986,7 +1007,7 @@
           todaySummaryHTML() +
           quickGridHTML() +
           '<div class="grid2">' +
-            '<section class="glass card"><h2 class="card-h-ico"><span class="h-ico" aria-hidden="true">' + ICONS["plan"] + '</span>今日计划</h2><p class="hint">点方框就能打勾。</p><div id="homeTodos">' + homeTodayHTML() + "</div>" +
+            '<section class="glass card"><h2 class="card-h-ico"><span class="h-ico" aria-hidden="true">' + ICONS["plan"] + '</span>今日计划</h2>' + introHTML("plan", "home-entry-intro") + '<div id="homeTodos">' + homeTodayHTML() + "</div>" +
               '<div style="margin-top:12px"><button type="button" class="btn ghost sm" data-action="goto" data-page="plan">管理今日计划</button></div></section>' +
             '<section class="glass card"><h2 class="card-h-ico"><span class="h-ico" aria-hidden="true">' + ICONS["pen"] + '</span>快速备忘</h2><p class="hint">随手记一句。</p>' +
               '<div class="memo-row"><input id="memoInput" type="text" placeholder="比如：下午去打印资料" maxlength="200" />' +
@@ -1040,7 +1061,7 @@
         var future = DB.todos.filter(function(t){ return !t.deleted_at && t.date > today; })
           .sort(function(a,b){ return a.date < b.date ? -1 : 1; });
         var h = headHTML("今日计划", "点日期只看当天，待办可以跨天改期。",
-          '<button type="button" class="btn" data-action="todo-add">＋ 添加待办</button>');
+          '<button type="button" class="btn" data-action="todo-add">＋ 添加待办</button>') + introHTML("plan");
         h += '<div class="stack">';
         h += '<section class="glass card">' + calendarHTML() + "</section>";
         h += '<section class="glass card" data-test="fb-todo-card" style="margin-top:18px"><h2>本周反馈</h2><div class="ana-advice" style="margin-top:0" data-test="fb-todo">' + esc(todoFeedback()) + "</div></section>";
@@ -2014,7 +2035,7 @@
         });
         if(ui.fitSel) list = list.filter(function(w){ return w.date === ui.fitSel; });
         var h = headHTML("健身与饮食", "运动和吃饭都记在这里，一周练了几次、吃了几顿一眼看清。",
-          '<button type="button" class="btn" data-action="workout-add">＋ 添加运动记录</button>');
+          '<button type="button" class="btn" data-action="workout-add">＋ 添加运动记录</button>') + introHTML("health");
         h += qaHeroHTML();
         h += healthTrioHTML();
         h += quickHealthHTML();
@@ -2042,7 +2063,7 @@
         h += "</section>";
         var future = DB.meals.filter(function(m){ return !m.deleted_at && m.date > todayStr(); })
           .sort(function(a,b){ return a.date < b.date ? -1 : 1; });
-        h += '<section class="glass card" style="margin-top:18px"><h2>饮食记录</h2><p class="hint">一天三餐记下来。</p>' +
+        h += '<section class="glass card" style="margin-top:18px"><h2>饮食记录</h2>' + introHTML("diet") + '<p class="hint">一天三餐记下来。</p>' +
           '<div style="margin-bottom:10px"><button type="button" class="btn" data-action="meal-add">＋ 记录一餐</button></div>' +
           '<div class="date-nav" style="margin-bottom:8px">' +
           '<button type="button" class="btn ghost sm" data-action="meal-prev">← 前一天</button>' +
@@ -2098,7 +2119,7 @@
         var wr = weekRange(), weekMin = 0;
         liveList("games").forEach(function(g){ (g.sessions || []).forEach(function(s){ var d = parseD(s.date); if(d >= wr.start && d <= wr.end) weekMin += (+s.minutes || 0); }); });
         var h = headHTML("游戏娱乐", "想玩、在玩、已玩分开放，玩了多久随手记一笔。本周已玩 " + fmtDur(weekMin) + "。",
-          '<button type="button" class="btn" data-action="game-add">＋ 添加游戏</button>');
+          '<button type="button" class="btn" data-action="game-add">＋ 添加游戏</button>') + introHTML("game");
         h += gamePoolHTML();
         h += gameAnaHTML();
         h += '<div class="game-grid">';
@@ -2392,7 +2413,7 @@
         var headBtns = '<span style="display:inline-flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn" data-action="info-add">＋ 添加信息</button>' +
           (missing ? '<button type="button" class="btn ghost" data-action="info-restore-seeds">恢复内置信息（缺 ' + missing + " 条）</button>" : "") + "</span>";
         return headHTML("信息搜集平台", "竞赛、考研、视频都在这里。",
-          headBtns) +
+          headBtns) + introHTML("info") +
           titleCardHTML("info", "radar", "信息搜集平台", "已收录 " + total + " 条 · 来源已核实 · 截止时间以官网为准") +
           '<div class="update-bar"><span class="daily-badge">每日更新</span><span style="font-size:12px">最后更新：' + upd + '</span>' +
           '<button type="button" class="btn refresh" data-action="info-refresh">刷新</button>' +
@@ -2408,7 +2429,7 @@
             '<div class="up-stats">' +
               '<div class="up-stat"><b>406.4 万</b><span>粉丝</span></div>' +
               '<div class="up-stat"><b>2023</b><span>百大 UP 主</span></div>' +
-              '<div class="up-stat"><b>151 条</b><span>视频总数</span></div>' +
+              '<div class="up-stat"><b>152 条</b><span>视频总数</span></div>' +
             '</div>' +
             '<button type="button" class="up-enter" data-action="info-enter-videos">进入视频库 →</button>' +
           '</section>' +
@@ -2506,7 +2527,7 @@
         var missingRes = (typeof SEED_RESOURCES === "undefined" ? 0 : SEED_RESOURCES.length) - liveList("resources").filter(function(r){ return r.seed; }).length;
         return headHTML("学习资料平台", "内置 154 条已核实资料，点分类只看那一类。",
           '<span style="display:inline-flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn" data-action="res-add">＋ 添加资料</button>' +
-          (missingRes > 0 ? '<button type="button" class="btn ghost" data-action="res-restore-seeds">恢复内置资料（缺 ' + missingRes + " 条）</button>" : "") + "</span>") +
+          (missingRes > 0 ? '<button type="button" class="btn ghost" data-action="res-restore-seeds">恢复内置资料（缺 ' + missingRes + " 条）</button>" : "") + "</span>") + introHTML("resource") +
           titleCardHTML("resource", "cap", "学习资料平台", "共 " + total + " 条 · 本地保存") +
           '<section class="glass card"><div class="searchbar"><input type="search" id="resSearch" placeholder="搜索标题、科目、备注或来源…" value="' + esc(ui.resQ) + '" />' +
           '<div class="chips">' + cats.map(function(c){
@@ -2591,7 +2612,7 @@
           '原始色板：' + palLine + '<br>' +
           '语义角色：--g1~g4 背景 · --card · --card-strong · --glass-clear · --glass-regular · --stroke · --text · --text2 · --text3 · --accent · --accent-ink · --accent-soft · --honey · --honey-deep · --sel-bg · --sel-fg · --danger · --danger-bg · --warn · --warn-bg · --ok · --ok-bg · --input · --hover · --note-bg · --icon-bg · --shadow · --shadow-sm · --bar<br>' +
           '组件变量：--r-card · --r-panel · --gap-card · --pad-card · --btn-h · --input-h · --nav-h 等，随 data-style 切换。</p>', "");
-        return headHTML("数据与设置", "备份、恢复、回收站、清空和外观设置都在这里。") +
+        return headHTML("数据与设置", "备份、恢复、回收站、清空和外观设置都在这里。") + introHTML("settings") +
           '<div class="stack">' + modeCard + styleCard + reduceCard + netCard + tokenCard +
           '<section class="glass card"><h2>备份与恢复</h2><p class="hint">导出成一个文件；换设备或清了数据，用导入恢复。</p>' +
             '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="btn big" data-action="export">导出备份</button>' +
@@ -3364,7 +3385,7 @@
         }
         if(action === "info-check-update"){
           modalBox.innerHTML = '<div class="mhead"><h3>检查更新</h3><button type="button" class="modal-x" id="mclose" aria-label="关闭">×</button></div>' +
-            '<p>当前数据版本：<b>' + dataVersion() + '</b>，共 36 条竞赛 / 考研 / 保研信息 + 151 条「取景框看世界」视频 + 154 条学习资料，每条都标了更新日期。</p>' +
+            '<p>当前数据版本：<b>' + dataVersion() + '</b>，共 36 条竞赛 / 考研 / 保研信息 + 152 条「取景框看世界」视频 + 154 条学习资料，每条都标了更新日期。</p>' +
             '<p>联网时 App 打开会自动拉同目录的更新数据文件，拉不到就用内置数据；顶部「刷新」按钮可以手动再检查一次。个人数据（待办、健身、饮食、游戏、备忘）只存本机浏览器，不上传。</p>' +
             '<div class="mfoot"><button type="button" class="btn ghost" id="mcancel">关闭</button>' +
             '<button type="button" class="btn" id="mrefresh">刷新页面</button></div>';
@@ -3700,7 +3721,7 @@
       });
 
       /* ================= 信息平台种子数据（助手搜集，2026-12-04 核实） =================
-         规则：36 条文字信息（seed-info-序号）+ 151 条「取景框看世界」视频（seed-video-序号）
+         规则：36 条文字信息（seed-info-序号）+ 152 条「取景框看世界」视频（seed-video-序号）
          都是内置参考内容，按固定 id 管理，共用同一套自动补齐 / 永久删除不复活机制。
          每次打开、清空数据、导入备份、恢复快照后都会自动补齐缺失的内置条目，
          不再用一次性标记拦截——旧逻辑只要标记被写上、数据却被清空/导入/恢复弄丢，
@@ -3709,17 +3730,17 @@
          settings.seedInfoDismissed，不自动复活，信息页有「恢复内置信息」可一键找回。
          所有条目截止时间一律留空，时间只写在简介里并注明以官网通知为准。 */
       /* SEED_INFOS 已拆到 seeds.js（懒加载） */
-      /* 「取景框看世界」视频种子（B站 UID 40427625，2026-12-03 逐条核实为本人投稿，共 151 条；
+      /* 「取景框看世界」视频种子（B站 UID 40427625，2026-12-03 逐条核实为本人投稿，共 151 条；2026-12-11 追加 1 条（BV1yPCJzWEcv，view 接口核对作者），共 152 条；
          c=分类 t=标题 bv=BV号 d=发布日期 dur=时长 p=播放量 desc=简介（截前120字，空=UP主未填） cover=封面图地址。
          前 45 条保持旧版顺序不变（老用户已有条目不错位），其余 106 条按搜集文件顺序追加在后。） */
       /* SEED_VIDEOS 已拆到 seeds.js（懒加载） */
-      /* 数据版本：种子内容（36 条文字信息 + 151 条视频）的发布日期，随每日重新发布一起更新 */
+      /* 数据版本：种子内容（36 条文字信息 + 152 条视频）的发布日期，随每日重新发布一起更新 */
       /* 学习资料平台种子：154 条资料（考研真题 21 / 考研电子书 1 / 四六级真题 32 / 英语学习 4 / 名校期中期末试卷 22 / 专业试卷 48 / 大学资料 2 / 考证备考 6 / PPT模板 4 / 竞赛活动 3 / 求职就业 2 / 中学高考 3 / 纪录片 1 / 效率工具 5；PDF 直链 110、网页版 6、仓库/目录入口 3、网站 5、Word 直链 4、网盘 26），2026-12-04 逐条核实；夸克 26 条 2026-12-06 真机浏览器逐条验活 */
       /* SEED_RESOURCES 已拆到 seeds.js（懒加载） */
       /* 数据版本 已拆到 seeds.js（懒加载） */
 
       /* ---- 种子懒加载（seeds.js 只有 data.json 拉不到且本地库缺种子时才加载） ---- */
-      var SEED_EXPECTED = { infos: 36, videos: 151, resources: 154 }; /* 内置种子条数；种子增减时同步改 */
+      var SEED_EXPECTED = { infos: 36, videos: 152, resources: 154 }; /* 内置种子条数；种子增减时同步改 */
       function seedsNeeded(){
         var cI = 0, cV = 0, cR = 0, cN = 0;
         (DB.infos || []).forEach(function(i){
@@ -4017,7 +4038,7 @@
           if(STORAGE_OK) toast("已重新保存");
           if(current === "settings" || current === "mine") render();
         });
-      /* v36 小助手页滑动减卡顿：滚动时暂停头像浮动/脉冲动效，停 150ms 后恢复 */
+      /* v39 滚动时临时关毛玻璃：任意滚动容器（window / .chat-log / .modal）滚动时都加 is-scrolling，停 150ms 后恢复；v36 只监听 window，嵌套容器滚不动它 */
       (function(){
         var t = null;
         function onScroll(){
@@ -4027,6 +4048,7 @@
           t = setTimeout(function(){ h.classList.remove("is-scrolling"); }, 150);
         }
         window.addEventListener("scroll", onScroll, { passive: true });
+        document.addEventListener("scroll", onScroll, { capture: true, passive: true });
       })();
         /* 首屏渲染时机：本地已有完整数据就立即渲染；否则等种子或 data.json 任一就绪（最多等 800ms），先画首页再后台更新 */
         var __ready;
