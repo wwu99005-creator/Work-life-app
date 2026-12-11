@@ -173,8 +173,11 @@
       /* v39 模块介绍行 + 重点徽章（蜂蜜强调色沿用 App 已有用法：.tabbar button.active / .status-pill.hot 同款配色） */
       .page-intro{ margin:0 0 14px; font-size:12.5px; line-height:1.6; color:var(--text2); display:flex; align-items:flex-start; gap:8px; }
       .page-intro>span:last-child{ flex:1 1 auto; min-width:0; }
-      .tag.key{ background:var(--honey); color:var(--honey-ink); font-size:13px; font-weight:800; min-height:24px; padding:4px 12px; box-shadow:0 3px 10px color-mix(in srgb, var(--honey) 35%, transparent); }
+      .tag.key{ background:var(--honey); color:var(--honey-ink); font-size:15px; font-weight:900; min-height:30px; padding:6px 14px; box-shadow:0 4px 14px color-mix(in srgb, var(--honey) 45%, transparent); }
       .sum-card .sc-intro{ display:block; font-size:12.5px; line-height:1.6; color:var(--text2); margin:0 0 10px; text-align:left; }
+      /* v40 重点介绍行整行蜂蜜底 tint：徽章之外整行也一眼可辨；只用已有 --honey，不另起视觉语言 */
+      .page-intro.has-key{ background:color-mix(in srgb, var(--honey) 13%, transparent); border:1px solid color-mix(in srgb, var(--honey) 50%, transparent); border-radius:14px; padding:8px 12px; }
+      .sum-card .sc-intro.has-key{ background:color-mix(in srgb, var(--honey) 13%, transparent); border:1px solid color-mix(in srgb, var(--honey) 50%, transparent); border-radius:14px; padding:8px 12px; }
       .tag.orange{ background:var(--warn-bg); color:var(--warn); }
       .tag.green{ background:var(--ok-bg); color:var(--ok); }
       .tag.blue{ background:color-mix(in srgb, var(--accent) 13%, transparent); color:var(--accent-ink); }
@@ -1542,8 +1545,11 @@
         background:var(--card-strong);
       }
       html[data-reduce="1"] body::before, html[data-reduce="1"] body::after{ animation:none !important; }
-      /* v39 滚动时临时关毛玻璃：滚动期间所有 backdrop-filter 关掉（只关模糊，半透明底色保留），停 150ms 后恢复；静止时外观与原来完全一致 */
-      html.is-scrolling *, html.is-scrolling *::before, html.is-scrolling *::after{
+      /* v40 滚动时临时关毛玻璃（窄化版）：只关真正带 backdrop-filter 的 12 类元素，不再用 html.is-scrolling * 全局通配（v39 通配选择器每次开关都逼整树重算样式，实测单次可达 60ms+）；只关模糊，半透明底色保留；静止时外观与原来完全一致 */
+      html.is-scrolling .sidebar, html.is-scrolling .glass, html.is-scrolling .game-dropbar,
+      html.is-scrolling .overlay, html.is-scrolling .modal, html.is-scrolling #toast,
+      html.is-scrolling .save-status, html.is-scrolling .quick-btn, html.is-scrolling .hub-tabs button,
+      html.is-scrolling .tabbar, html.is-scrolling .cap, html.is-scrolling .info-card{
         backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
       }
       html.is-scrolling body::before, html.is-scrolling body::after{ filter:none !important; }
@@ -1592,7 +1598,8 @@
       /* Bento：更多区摘要卡，信息卡跨 2 列，其余 1 列；手机下网格用 minmax(0,1fr) 兜底，内容再宽也不撑出横向滚动（桌面 4 列不受影响） */
       .home-bento{ gap:16px; }
       @media (max-width:860px){ .caps{ grid-template-columns:repeat(2, minmax(0, 1fr)); } }
-      .home-bento .sum-card:first-child{ grid-column:span 2; }
+      /* v40 首页“更多”折叠排版旧问题：<=860px 单列网格下首卡 span 2 会挤出隐式列（实测 42px 274px，两张卡只剩 42px 宽、文字竖排），故只在 >=861px 保留跨列 */
+      @media (min-width:861px){ .home-bento .sum-card:first-child{ grid-column:span 2; } }
       /* 摘要卡按压反馈显式化（高特异度，盖过原 460 行 :hover 与 1261 行 :active 的顺序之争） */
       .home-bento .sum-card:hover{ transform:translateY(-4px); }
       .home-bento .sum-card:active{ transform:scale(.975); }
@@ -1627,7 +1634,7 @@
       }
     </style>
   <!-- GAME-ICONS-V2: 12 preset games, real icons now in icons.js (lazy, 80px) -->
-  <meta name="app-version" content="20261211-0844-v39">
+  <meta name="app-version" content="20261211-0914-v40">
   </head>
   <body>
     <div class="statusbar"><span class="save-status" id="saveStatus"><span class="dot" aria-hidden="true"></span><span id="saveStatusText">已保存 ✓</span><button type="button" id="saveRetry" hidden>重试</button></span></div>

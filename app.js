@@ -729,13 +729,13 @@
       };
       var PAGE_INTRO_KEY = { resource: true, diet: true };
       function introHTML(page, test){
-        var badge = PAGE_INTRO_KEY[page] ? '<span class="tag key">重点</span>' : "";
+        var badge = PAGE_INTRO_KEY[page] ? '<span class="tag key">★ 重点</span>' : "";
         var txt = badge ? "<span>" + esc(PAGE_INTRO[page]) + "</span>" : esc(PAGE_INTRO[page]);
-        return '<p class="page-intro" data-test="' + (test || "page-intro") + '" data-page="' + page + '">' + badge + txt + "</p>";
+        return '<p class="page-intro' + (badge ? " has-key" : "") + '" data-test="' + (test || "page-intro") + '" data-page="' + page + '">' + badge + txt + "</p>";
       }
       function homeIntroLine(page){
-        var badge = PAGE_INTRO_KEY[page] ? '<span class="tag key">重点</span> ' : "";
-        return '<span class="sc-intro" data-test="home-entry-intro" data-page="' + page + '">' + badge + esc(PAGE_INTRO[page]) + "</span>";
+        var badge = PAGE_INTRO_KEY[page] ? '<span class="tag key">★ 重点</span> ' : "";
+        return '<span class="sc-intro' + (badge ? " has-key" : "") + '" data-test="home-entry-intro" data-page="' + page + '">' + badge + esc(PAGE_INTRO[page]) + "</span>";
       }
       function emptyHTML(text){ return '<div class="empty">' + esc(text) + "</div>"; }
       function emptyActionHTML(text, btnText, action){
@@ -4038,17 +4038,23 @@
           if(STORAGE_OK) toast("已重新保存");
           if(current === "settings" || current === "mine") render();
         });
-      /* v39 滚动时临时关毛玻璃：任意滚动容器（window / .chat-log / .modal）滚动时都加 is-scrolling，停 150ms 后恢复；v36 只监听 window，嵌套容器滚不动它 */
+      /* v40 滚动时临时关毛玻璃：任意滚动容器滚动时加 is-scrolling；恢复只在真正停下时——scrollend 事件（惯性滑动结束才触发）为主，400ms 无滚动事件的兜底定时器为辅；v39 的 150ms 定时器会在滚动事件间隔 >150ms 时中途误恢复、随即又关，造成滑动中卡一下 */
       (function(){
         var t = null;
         function onScroll(){
           var h = document.documentElement;
           if(!h.classList.contains("is-scrolling")) h.classList.add("is-scrolling");
           if(t) clearTimeout(t);
-          t = setTimeout(function(){ h.classList.remove("is-scrolling"); }, 150);
+          t = setTimeout(function(){ h.classList.remove("is-scrolling"); t = null; }, 400);
+        }
+        function onScrollEnd(){
+          if(t){ clearTimeout(t); t = null; }
+          document.documentElement.classList.remove("is-scrolling");
         }
         window.addEventListener("scroll", onScroll, { passive: true });
         document.addEventListener("scroll", onScroll, { capture: true, passive: true });
+        window.addEventListener("scrollend", onScrollEnd, { passive: true });
+        document.addEventListener("scrollend", onScrollEnd, { capture: true, passive: true });
       })();
         /* 首屏渲染时机：本地已有完整数据就立即渲染；否则等种子或 data.json 任一就绪（最多等 800ms），先画首页再后台更新 */
         var __ready;
