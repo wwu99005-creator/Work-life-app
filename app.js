@@ -626,11 +626,11 @@
       }
       var PAGES = [
         { id:"home",     name:"首页总览",     icon:"home" },
+        { id:"resource", name:"学习资料平台", icon:"cap" },
         { id:"info",     name:"信息搜集平台", icon:"radar" },
         { id:"plan",     name:"今日计划",     icon:"plan" },
         { id:"health",   name:"健身与饮食",   icon:"fit" },
         { id:"game",     name:"游戏娱乐",     icon:"game" },
-        { id:"resource", name:"学习资料平台", icon:"cap" },
         { id:"settings", name:"数据与设置",   icon:"gear" }
       ];
       var current = "home";
@@ -2182,7 +2182,7 @@
       }
 
       /* ================= 信息搜集平台 ================= */
-      var INFO_CATS = ["竞赛","考研","保研","考公","期末考试","青年大学习","大学生活","职业与赚钱","专业与选科","学习方法与资源","考研复试","面试","其他"];
+      var INFO_CATS = ["竞赛","考研","保研","科研学术","AI 工具","考公","期末考试","青年大学习","大学生活","职业与赚钱","专业与选科","学习方法与资源","考研复试","面试","其他"];
       function infoDeadlineTag(i){
         if(!i.deadline) return "";
         var dl = daysLeft(i.deadline);
@@ -2241,7 +2241,7 @@
         return '<div class="info-card" style="--bar:' + bar + '" data-swipe="info-del" data-sid="' + i.id + '">' + cover + head + meta + body + actions + "</div>";
       }
       /* 信息平台：按分类折叠分组，每组每页 10 条分页；默认只展开第一组，搜索时自动展开有结果的组 */
-      var INFO_GROUP_ORDER = ["竞赛","考研","保研","考公","期末考试","青年大学习","大学生活","职业与赚钱","专业与选科","学习方法与资源","考研复试","面试","其他"];
+      var INFO_GROUP_ORDER = ["竞赛","考研","保研","科研学术","AI 工具","考公","期末考试","青年大学习","大学生活","职业与赚钱","专业与选科","学习方法与资源","考研复试","面试","其他"];
       var INFO_PAGE_SIZE = 10;
       /* v23 视频列表改横向行：缩略图＋标题＋一行元数据；状态/转事项/删除移到详情弹窗 */
       function videoRowHTML(i){
@@ -2299,13 +2299,13 @@
           if(q && (i.title + " " + (i.note||"") + " " + (i.desc||"") + " " + (i.source||"") + " " + (i.bvid||"")).toLowerCase().indexOf(q) < 0) return false;
           return true;
         });
-        if(!list.length) return liveList("infos").length ? emptyHTML("没有符合条件的信息，换个关键词试试。") : '<div class="empty">这里暂时是空的。内置的竞赛 / 考研 / 保研信息和「取景框看世界」的视频如果不见了，点下面按钮就能全部找回。<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn sm" data-action="info-restore-seeds">恢复内置信息</button><button type="button" class="btn ghost sm" data-action="info-add">＋ 添加信息</button></div></div>';
+        if(!list.length) return liveList("infos").length ? emptyHTML("没有符合条件的信息，换个关键词试试。") : '<div class="empty">这里暂时是空的。内置的竞赛 / 考研 / 保研信息和「取景框看世界」「依问三不知」的视频如果不见了，点下面按钮就能全部找回。<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn sm" data-action="info-restore-seeds">恢复内置信息</button><button type="button" class="btn ghost sm" data-action="info-add">＋ 添加信息</button></div></div>';
         var hasSearch = !!q;
         var videos = list.filter(function(i){ return !!i.bvid; });
         var texts = list.filter(function(i){ return !i.bvid; });
         var h = "";
         if(videos.length){
-          h += '<div class="lib-head" id="videoLib"><span class="lib-title">取景框看世界 · 视频库</span><span class="tag">' + videos.length + ' 条视频</span></div>';
+          h += '<div class="lib-head" id="videoLib"><span class="lib-title">B 站视频库</span><span class="tag">' + videos.length + ' 条视频</span></div>';
           h += '<p class="hint" data-test="video-play-hint" style="margin:0 0 10px">点整行打开详情页，点封面或「▶ 播放视频」开始播；封面带 ▶ 的就是能播的视频。</p>';
           h += '<div style="margin:0 0 12px"><button type="button" class="btn ghost sm" data-action="video-add-custom">＋ 添加自定义视频</button></div>';
           h += infoGroupsHTML(videos, "v", hasSearch, true);
@@ -2442,6 +2442,18 @@
               '<div class="up-stat"><b>406.4 万</b><span>粉丝</span></div>' +
               '<div class="up-stat"><b>2023</b><span>百大 UP 主</span></div>' +
               '<div class="up-stat"><b>152 条</b><span>视频总数</span></div>' +
+            '</div>' +
+            '<button type="button" class="up-enter" data-action="info-enter-videos">进入视频库 →</button>' +
+          '</section>' +
+          '<section class="up-hero">' +
+            '<div class="up-top"><span class="up-avatar" aria-hidden="true">依</span><div>' +
+            '<div class="up-kicker">B 站 UP 主 · 视频库入口</div>' +
+            '<div class="up-name" style="font-size:20px">依问三不知</div>' +
+            '<div class="up-lines">浙大控制 · 竺院创业强化班</div>' +
+            '</div></div>' +
+            '<div class="up-stats">' +
+              '<div class="up-stat"><b>6304</b><span>粉丝</span></div>' +
+              '<div class="up-stat"><b>29 条</b><span>视频总数</span></div>' +
             '</div>' +
             '<button type="button" class="up-enter" data-action="info-enter-videos">进入视频库 →</button>' +
           '</section>' +
@@ -3397,7 +3409,7 @@
         }
         if(action === "info-check-update"){
           modalBox.innerHTML = '<div class="mhead"><h3>检查更新</h3><button type="button" class="modal-x" id="mclose" aria-label="关闭">×</button></div>' +
-            '<p>当前数据版本：<b>' + dataVersion() + '</b>，共 36 条竞赛 / 考研 / 保研信息 + 152 条「取景框看世界」视频 + 154 条学习资料，每条都标了更新日期。</p>' +
+            '<p>当前数据版本：<b>' + dataVersion() + '</b>，共 36 条竞赛 / 考研 / 保研信息 + 181 条 B 站视频（取景框看世界 152 条＋依问三不知 29 条）+ 154 条学习资料，每条都标了更新日期。</p>' +
             '<p>联网时 App 打开会自动拉同目录的更新数据文件，拉不到就用内置数据；顶部「刷新」按钮可以手动再检查一次。个人数据（待办、健身、饮食、游戏、备忘）只存本机浏览器，不上传。</p>' +
             '<div class="mfoot"><button type="button" class="btn ghost" id="mcancel">关闭</button>' +
             '<button type="button" class="btn" id="mrefresh">刷新页面</button></div>';
@@ -3413,7 +3425,7 @@
           DB.infos.forEach(function(i){ if(i.seed) delete i.deleted_at; });
           ensureSeeds().then(function(){ seedInfosIfNeeded(); seedResourcesIfNeeded();
           ui.infoCat = "全部"; ui.infoQ = ""; ui.infoOpen = {}; ui.infoPages = {};
-          save(); render(); toast("内置信息已全部恢复（竞赛 / 考研 / 保研 + 取景框看世界视频）"); });
+          save(); render(); toast("内置信息已全部恢复（竞赛 / 考研 / 保研 + 两位 UP 主视频）"); });
           return;
         }
 
@@ -3733,7 +3745,7 @@
       });
 
       /* ================= 信息平台种子数据（助手搜集，2026-12-04 核实） =================
-         规则：36 条文字信息（seed-info-序号）+ 152 条「取景框看世界」视频（seed-video-序号）
+         规则：36 条文字信息（seed-info-序号）+ 181 条 B 站视频（取景框看世界 152 条＋依问三不知 29 条，seed-video-序号）
          都是内置参考内容，按固定 id 管理，共用同一套自动补齐 / 永久删除不复活机制。
          每次打开、清空数据、导入备份、恢复快照后都会自动补齐缺失的内置条目，
          不再用一次性标记拦截——旧逻辑只要标记被写上、数据却被清空/导入/恢复弄丢，
@@ -3745,14 +3757,15 @@
       /* 「取景框看世界」视频种子（B站 UID 40427625，2026-12-03 逐条核实为本人投稿，共 151 条；2026-12-11 追加 1 条（BV1yPCJzWEcv，view 接口核对作者），共 152 条；
          c=分类 t=标题 bv=BV号 d=发布日期 dur=时长 p=播放量 desc=简介（截前120字，空=UP主未填） cover=封面图地址。
          前 45 条保持旧版顺序不变（老用户已有条目不错位），其余 106 条按搜集文件顺序追加在后。） */
+      /* 「依问三不知」视频种子（B站 mid 286115614，2026-12-11 空间接口逐条核对作者，共 29 条；与取景框 152 条放一起、按分类分组；种子条目带 src 字段，合并时来源写“依问三不知 · B站”。） */
       /* SEED_VIDEOS 已拆到 seeds.js（懒加载） */
-      /* 数据版本：种子内容（36 条文字信息 + 152 条视频）的发布日期，随每日重新发布一起更新 */
+      /* 数据版本：种子内容（36 条文字信息 + 181 条视频）的发布日期，随每日重新发布一起更新 */
       /* 学习资料平台种子：154 条资料（考研真题 21 / 考研电子书 1 / 四六级真题 32 / 英语学习 4 / 名校期中期末试卷 22 / 专业试卷 48 / 大学资料 2 / 考证备考 6 / PPT模板 4 / 竞赛活动 3 / 求职就业 2 / 中学高考 3 / 纪录片 1 / 效率工具 5；PDF 直链 110、网页版 6、仓库/目录入口 3、网站 5、Word 直链 4、网盘 26），2026-12-04 逐条核实；夸克 26 条 2026-12-06 真机浏览器逐条验活 */
       /* SEED_RESOURCES 已拆到 seeds.js（懒加载） */
       /* 数据版本 已拆到 seeds.js（懒加载） */
 
       /* ---- 种子懒加载（seeds.js 只有 data.json 拉不到且本地库缺种子时才加载） ---- */
-      var SEED_EXPECTED = { infos: 36, videos: 152, resources: 154 }; /* 内置种子条数；种子增减时同步改 */
+      var SEED_EXPECTED = { infos: 36, videos: 181, resources: 154 }; /* 内置种子条数；种子增减时同步改 */
       function seedsNeeded(){
         var cI = 0, cV = 0, cR = 0, cN = 0;
         (DB.infos || []).forEach(function(i){
@@ -3820,7 +3833,7 @@
           DB.infos.push({
             id: id, seed: true, video: true, bvid: s.bv,
             title: s.t, category: s.c, deadline: "",
-            source: "取景框看世界 · B站",
+            source: (s.src ? s.src + " · B站" : "取景框看世界 · B站"),
             link: "https://www.bilibili.com/video/" + s.bv,
             note: "", pubdate: s.d, dur: s.dur, plays: s.p,
             desc: s.desc, cover: s.cover,
