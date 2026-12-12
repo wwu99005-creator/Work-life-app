@@ -9,7 +9,7 @@
     <style>
       :root{
         --g1:#bcd9ff; --g2:#ffd9e8; --g3:#ffedbe; --g4:#c9f2dd;
-        --card:rgba(255,252,245,.58);
+        --card:rgba(255,252,245,.8);
         --card-strong:rgba(255,253,248,.8);
         /* 玻璃三档：clear 最透（顶/底悬浮栏）· regular（侧栏/弹窗）· frosted = --card（内容卡，最实） */
         --glass-clear:rgba(255,253,247,.44);
@@ -34,7 +34,7 @@
       html[data-dark="1"]{
         color-scheme:dark;
         --g1:#101c30; --g2:#241a33; --g3:#2b2113; --g4:#0e2a22;
-        --card:rgba(28,30,40,.58);
+        --card:rgba(28,30,40,.82);
         --card-strong:rgba(36,38,50,.88);
         --glass-clear:rgba(30,32,44,.44);
         --glass-regular:rgba(34,36,50,.8);
@@ -52,20 +52,22 @@
       }
       *{ box-sizing:border-box; }
       html,body{ height:100%; }
+      /* v49 背景渐变放 html 画布（只画一次），body 不再 fixed 附着 */
+      html{ background:linear-gradient(125deg,var(--g1) 0%,var(--g2) 38%,var(--g3) 72%,var(--g4) 100%); }
       body{
         margin:0; color:var(--text);
         font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
-        background:linear-gradient(125deg,var(--g1) 0%,var(--g2) 38%,var(--g3) 72%,var(--g4) 100%);
-        background-attachment:fixed;
+        background:transparent;
         -webkit-font-smoothing:antialiased;
       }
+      /* v49 光晕改径向渐变软边，不再整层模糊重绘 */
       body::before, body::after{
-        content:""; position:fixed; border-radius:50%; filter:blur(70px); z-index:0; pointer-events:none;
+        content:""; position:fixed; border-radius:50%; z-index:0; pointer-events:none;
       }
-      body::before{ width:480px;height:480px; background:color-mix(in srgb, var(--c-white) 35%, transparent); top:-140px; right:-100px; }
-      body::after{ width:420px;height:420px; background:color-mix(in srgb, var(--accent) 14%, transparent); bottom:-160px; left:12%; }
-      html[data-dark="1"] body::before{ background:color-mix(in srgb, var(--c-white) 5%, transparent); }
-      html[data-dark="1"] body::after{ background:color-mix(in srgb, var(--accent) 13%, transparent); }
+      body::before{ width:640px;height:640px; background:radial-gradient(circle, color-mix(in srgb, var(--c-white) 32%, transparent) 0%, transparent 68%); top:-220px; right:-180px; }
+      body::after{ width:560px;height:560px; background:radial-gradient(circle, color-mix(in srgb, var(--accent) 13%, transparent) 0%, transparent 68%); bottom:-240px; left:4%; }
+      html[data-dark="1"] body::before{ background:radial-gradient(circle, color-mix(in srgb, var(--c-white) 5%, transparent) 0%, transparent 68%); }
+      html[data-dark="1"] body::after{ background:radial-gradient(circle, color-mix(in srgb, var(--accent) 12%, transparent) 0%, transparent 68%); }
       button,[role="button"],select,input:not([type="checkbox"]){ min-height:2.25rem; }
       button{ font:inherit; cursor:pointer; }
       input,select,textarea{ font:inherit; color:var(--text); }
@@ -77,7 +79,7 @@
       .sidebar{
         position:sticky; top:20px; flex:0 0 248px; width:248px;
         background:var(--glass-regular); border:1px solid var(--stroke); border-radius:24px;
-        backdrop-filter:blur(38px) saturate(160%); -webkit-backdrop-filter:blur(38px) saturate(160%);
+        backdrop-filter:blur(24px) saturate(160%); -webkit-backdrop-filter:blur(24px) saturate(160%);
         box-shadow:inset 0 1.5px 0 color-mix(in srgb, var(--c-white) 60%, transparent), inset 0 -1px 0 var(--honey-deep), var(--shadow); padding:20px 14px 16px;
       }
       html[data-dark="1"] .sidebar{ box-shadow:inset 0 1.5px 0 color-mix(in srgb, var(--c-white) 14%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--c-ink) 35%, transparent), var(--shadow); }
@@ -104,7 +106,6 @@
       .page-head .sub{ margin-top:5px; font-size:14px; color:var(--text2); }
       .glass{
         background:var(--card); border:1px solid var(--stroke); border-radius:22px;
-        backdrop-filter:blur(22px) saturate(170%); -webkit-backdrop-filter:blur(22px) saturate(170%);
         box-shadow:var(--shadow-sm);
       }
       .card{ padding:26px; }
@@ -415,7 +416,7 @@
       .game-drag-handle:active{ cursor:grabbing; }
       .game-grid section.drop-on{ outline:2px dashed var(--honey); outline-offset:5px; border-radius:16px; background:color-mix(in srgb, var(--honey) 8%, transparent); }
       /* 游戏拖拽 v14（2026-12-05）：悬浮投放条——平时不出现、不挡内容；开始拖才贴着视口底部出现（fixed，不随页面滚，底边在底部 tabbar 上方） */
-      .game-dropbar{ display:none; position:fixed; left:10px; right:10px; bottom:calc(86px + env(safe-area-inset-bottom)); z-index:70; gap:8px; padding:8px; background:var(--glass-clear, var(--card)); border:1px solid var(--stroke); border-radius:20px; backdrop-filter:blur(26px) saturate(160%); -webkit-backdrop-filter:blur(26px) saturate(160%); box-shadow:var(--shadow); align-items:stretch; }
+      .game-dropbar{ display:none; position:fixed; left:10px; right:10px; bottom:calc(86px + env(safe-area-inset-bottom)); z-index:70; gap:8px; padding:8px; background:var(--glass-clear, var(--card)); border:1px solid var(--stroke); border-radius:20px; backdrop-filter:blur(18px) saturate(160%); -webkit-backdrop-filter:blur(18px) saturate(160%); box-shadow:var(--shadow); align-items:stretch; }
       body.dragging-game .game-dropbar{ display:flex; }
       .game-dropbar .gdb-label{ flex:0 0 auto; align-self:center; font-size:12.5px; font-weight:700; color:var(--text2); padding:0 2px 0 6px; white-space:nowrap; }
       .game-dropbar button{ flex:1 1 0; min-height:44px; border:2px solid var(--stroke); border-radius:14px; background:var(--card); color:var(--text); font:inherit; font-size:14.5px; font-weight:700; }
@@ -490,7 +491,7 @@
       .modal{
         width:min(500px,94vw); max-height:88vh; overflow:auto; padding:24px;
         background:var(--glass-regular); border:1px solid var(--stroke); border-radius:24px;
-        backdrop-filter:blur(38px) saturate(160%); -webkit-backdrop-filter:blur(38px) saturate(160%);
+        backdrop-filter:blur(24px) saturate(160%); -webkit-backdrop-filter:blur(24px) saturate(160%);
         box-shadow:inset 0 1.5px 0 color-mix(in srgb, var(--c-white) 55%, transparent), 0 24px 60px color-mix(in srgb, var(--c-ink) 25%, transparent);
       }
       .modal h3{ margin:0 0 16px; font-size:19px; font-weight:700; }
@@ -525,14 +526,14 @@
 
       /* ---------- save status / quick actions / attention ---------- */
       .statusbar{ position:relative; z-index:2; max-width:1360px; margin:0 auto; padding:14px 20px 0; display:flex; justify-content:flex-end; }
-      .save-status{ display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:var(--text2); background:var(--glass-clear); border:1px solid var(--stroke); border-radius:980px; padding:6px 8px 6px 14px; backdrop-filter:blur(26px) saturate(160%); -webkit-backdrop-filter:blur(26px) saturate(160%); box-shadow:inset 0 1.5px 0 color-mix(in srgb, var(--c-white) 60%, transparent), var(--shadow-sm); }
+      .save-status{ display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:var(--text2); background:var(--glass-clear); border:1px solid var(--stroke); border-radius:980px; padding:6px 8px 6px 14px; backdrop-filter:blur(18px) saturate(160%); -webkit-backdrop-filter:blur(18px) saturate(160%); box-shadow:inset 0 1.5px 0 color-mix(in srgb, var(--c-white) 60%, transparent), var(--shadow-sm); }
       .save-status .dot{ flex:0 0 8px; width:8px; height:8px; border-radius:50%; background:var(--ok); }
       .save-status.saving .dot{ background:var(--warn); }
       .save-status.error{ color:var(--danger); }
       .save-status.error .dot{ background:var(--danger); }
       .save-status button{ border:0; background:var(--danger); color:var(--c-white); border-radius:980px; padding:4px 13px; font-size:12.5px; font-weight:700; min-height:1.8rem; }
       .quick-grid{ display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:18px; }
-      .quick-btn{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; min-height:78px; padding:14px 8px; border:1px solid var(--stroke); border-radius:18px; background:var(--card); backdrop-filter:blur(22px) saturate(170%); -webkit-backdrop-filter:blur(22px) saturate(170%); box-shadow:var(--shadow-sm); font-size:15px; font-weight:650; color:var(--text); }
+      .quick-btn{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; min-height:78px; padding:14px 8px; border:1px solid var(--stroke); border-radius:18px; background:var(--card); box-shadow:var(--shadow-sm); font-size:15px; font-weight:650; color:var(--text); }
       .quick-btn svg{ width:24px; height:24px; stroke:var(--accent); }
       .quick-btn:active{ transform:scale(.97); }
       .attn-row{ display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:11px 10px; border:0; background:transparent; border-radius:12px; font-size:15px; color:var(--text); }
@@ -543,7 +544,7 @@
       .empty .btn{ margin-top:10px; }
       .btn.big{ padding:14px 28px; font-size:16.5px; min-height:54px; }
       .hub-tabs{ display:flex; gap:8px; margin:2px 0 16px; }
-      .hub-tabs button{ flex:1 1 0; min-height:48px; padding:8px 6px; border:1px solid var(--stroke); background:var(--card); border-radius:14px; font-size:14.5px; font-weight:650; color:var(--text2); backdrop-filter:blur(18px) saturate(170%); -webkit-backdrop-filter:blur(18px) saturate(170%); }
+      .hub-tabs button{ flex:1 1 0; min-height:48px; padding:8px 6px; border:1px solid var(--stroke); background:var(--card); border-radius:14px; font-size:14.5px; font-weight:650; color:var(--text2); }
       .hub-tabs button.on{ background:var(--honey); color:var(--honey-ink); border-color:var(--honey); box-shadow:0 5px 14px color-mix(in srgb, var(--honey) 32%, transparent); }
       .modal .mhead{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:16px; }
       .modal .mhead h3{ margin:0; }
@@ -563,7 +564,7 @@
         .sidebar{ display:none; }
         .quick-grid{ grid-template-columns:1fr 1fr; }
         .quick-btn{ min-height:64px; flex-direction:row; font-size:15.5px; }
-        .tabbar{ display:flex; position:fixed; left:10px; right:10px; bottom:calc(10px + env(safe-area-inset-bottom)); z-index:60; gap:4px; padding:6px; background:color-mix(in srgb, var(--glass-clear) 5%, var(--g1)); border:1px solid var(--stroke); border-radius:26px; backdrop-filter:blur(26px) saturate(160%); -webkit-backdrop-filter:blur(26px) saturate(160%); box-shadow:inset 0 1.5px 0 color-mix(in srgb, var(--c-white) 60%, transparent), 0 18px 40px -12px var(--pad-card); }
+        .tabbar{ display:flex; position:fixed; left:10px; right:10px; bottom:calc(10px + env(safe-area-inset-bottom)); z-index:60; gap:4px; padding:6px; background:color-mix(in srgb, var(--glass-clear) 5%, var(--g1)); border:1px solid var(--stroke); border-radius:26px; backdrop-filter:blur(18px) saturate(160%); -webkit-backdrop-filter:blur(18px) saturate(160%); box-shadow:inset 0 1.5px 0 color-mix(in srgb, var(--c-white) 60%, transparent), 0 18px 40px -12px var(--pad-card); }
         html[data-dark="1"] .tabbar{ box-shadow:inset 0 1.5px 0 color-mix(in srgb, var(--c-white) 14%, transparent), 0 18px 40px -12px color-mix(in srgb, var(--c-ink) 55%, transparent); }
         .tabbar button{ flex:1 1 0; min-height:52px; border:0; background:transparent; border-radius:20px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; font-size:12px; font-weight:600; color:var(--text2); padding:4px 2px; }
         .tabbar button svg{ width:22px; height:22px; stroke:currentColor; }
@@ -699,7 +700,6 @@
         display:flex; align-items:center; gap:10px; min-height:58px; padding:12px 18px;
         border:1px solid var(--stroke); border-radius:999px; text-align:left; cursor:pointer;
         background:linear-gradient(150deg, color-mix(in srgb, var(--c-white) 30%, transparent), color-mix(in srgb, var(--c-white) 4%, transparent) 55%), var(--card);
-        backdrop-filter:blur(18px) saturate(150%); -webkit-backdrop-filter:blur(18px) saturate(150%);
         box-shadow:inset 0 1.5px 0 color-mix(in srgb, var(--c-white) 65%, transparent), var(--shadow-sm);
         transition:transform .15s cubic-bezier(.22,1,.36,1), box-shadow .18s ease;
       }
@@ -838,7 +838,6 @@
         position:relative; padding:20px 20px 18px; margin-bottom:18px; border-radius:18px;
         border:1px solid var(--stroke);
         background:linear-gradient(150deg, color-mix(in srgb, var(--c-white) 30%, transparent), color-mix(in srgb, var(--c-white) 4%, transparent) 55%), var(--card);
-        backdrop-filter:blur(18px) saturate(150%); -webkit-backdrop-filter:blur(18px) saturate(150%);
         box-shadow:inset 0 1.5px 0 color-mix(in srgb, var(--c-white) 60%, transparent), var(--shadow-sm);
       }
       html[data-dark="1"] .info-card{ box-shadow:inset 0 1.5px 0 color-mix(in srgb, var(--c-white) 13%, transparent), var(--shadow-sm); }
@@ -1348,7 +1347,7 @@
       }
       html[data-style="tech"] .page-head{ position:relative; padding-bottom:14px; }
       html[data-style="tech"] .page-head::after{ content:""; position:absolute; left:2px; right:2px; bottom:0; height:2px; border-radius:2px; background:repeating-linear-gradient(90deg, var(--c-neon) 0 26px, transparent 26px 52px); background-size:104px 100%; animation:tech-scan 3.2s linear infinite; opacity:.75; }
-      html[data-style="tech"] .glass{ animation:tech-glow 5s ease-in-out infinite; }
+      html[data-style="tech"] .glass{ box-shadow:var(--shadow-sm), 0 0 12px color-mix(in srgb, var(--c-neon) 18%, transparent); }
       /* 卡通：角落小狗/小猫贴纸轻微摇摆；卡标题、问候语后的爪印轻弹 */
       html[data-style="cartoon"] body::before{ animation:cartoon-bob 3.4s ease-in-out infinite; }
       html[data-style="cartoon"] body::after{ animation:cartoon-bob 3.8s ease-in-out infinite reverse; }
@@ -1381,13 +1380,12 @@
       /* 玻璃：卡片顶部高光缓慢流光；背景磨砂光斑缓慢漂移；页标题星星轻闪；磨砂层次拉开 */
       html[data-style="glass"] body::before{ animation:glass-drift 18s ease-in-out infinite alternate; }
       html[data-style="glass"] body::after{ animation:glass-drift 22s ease-in-out infinite alternate-reverse; }
+      /* v49 玻璃主题卡片：静态高光（原 glass-sheen 每卡无限动画逐帧重绘，停用）；毛玻璃只留悬浮栏 */
       html[data-style="glass"] .glass{
-        backdrop-filter:blur(28px) saturate(190%); -webkit-backdrop-filter:blur(28px) saturate(190%);
         background-image:linear-gradient(105deg, transparent 42%, color-mix(in srgb, var(--c-white) 13%, transparent) 50%, transparent 58%);
-        background-size:250% 100%;
-        animation:glass-sheen 9s linear infinite;
+        background-size:250% 100%; background-position:85% 0;
       }
-      html[data-style="glass"] .sidebar{ backdrop-filter:blur(44px) saturate(180%); -webkit-backdrop-filter:blur(44px) saturate(180%); }
+      html[data-style="glass"] .sidebar{ backdrop-filter:blur(28px) saturate(180%); -webkit-backdrop-filter:blur(28px) saturate(180%); }
       html[data-style="glass"] .page-head h1::after{ display:inline-block; animation:glass-spark 3s ease-in-out infinite; }
       /* 减弱动效偏好：全部新动画停掉，静态样式保留 */
       @media (prefers-reduced-motion: reduce){
@@ -1484,7 +1482,7 @@
       /* E03 玻璃三档：clear .54 / regular .69 / frosted blur 18 */
       :root{ --glass-clear:rgba(255,253,247,.54); }
       .modal{ background:rgb(from var(--glass-regular) r g b / .69); }
-      .glass{ backdrop-filter:blur(18px) saturate(170%); -webkit-backdrop-filter:blur(18px) saturate(170%); }
+      /* v49 E03 frosted 档取消：内容卡不再用毛玻璃，底色 --card 已提高不透明度 */
       /* E05 手机阴影再收小一档 */
       @media (max-width:860px){
         :root{
@@ -1691,14 +1689,14 @@
         background:var(--card-strong);
       }
       html[data-reduce="1"] body::before, html[data-reduce="1"] body::after{ animation:none !important; }
-      /* v40 滚动时临时关毛玻璃（窄化版）：只关真正带 backdrop-filter 的 12 类元素，不再用 html.is-scrolling * 全局通配（v39 通配选择器每次开关都逼整树重算样式，实测单次可达 60ms+）；只关模糊，半透明底色保留；静止时外观与原来完全一致 */
-      html.is-scrolling .sidebar, html.is-scrolling .glass, html.is-scrolling .game-dropbar,
-      html.is-scrolling .overlay, html.is-scrolling .modal, html.is-scrolling #toast,
-      html.is-scrolling .save-status, html.is-scrolling .quick-btn, html.is-scrolling .hub-tabs button,
-      html.is-scrolling .tabbar, html.is-scrolling .cap, html.is-scrolling .info-card{
-        backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
+      /* v49 滚动治理：内容卡已无毛玻璃、每卡无限动画已停；滚动时只暂停装饰动画，
+         不再开关毛玻璃（v40 开关切换本身逼整树重绘，是滑动卡一下的来源之一） */
+      html.is-scrolling body::before, html.is-scrolling body::after,
+      html.is-scrolling .page-head h1::before, html.is-scrolling .page-head h1::after,
+      html.is-scrolling .page-head::after, html.is-scrolling .card h2::after,
+      html.is-scrolling .greet::after, html.is-scrolling .qa-hero-dot::after{
+        animation-play-state:paused !important;
       }
-      html.is-scrolling body::before, html.is-scrolling body::after{ filter:none !important; }
       @media (prefers-reduced-motion: reduce){
         body::before, body::after{ animation:none !important; }
       }
@@ -1780,7 +1778,7 @@
       }
     </style>
   <!-- GAME-ICONS-V2: 12 preset games, real icons now in icons.js (lazy, 80px) -->
-  <meta name="app-version" content="20261212-1858-v48">
+  <meta name="app-version" content="20261212-2234-v49">
   </head>
   <body>
     <div class="statusbar"><span class="save-status" id="saveStatus"><span class="dot" aria-hidden="true"></span><span id="saveStatusText">已保存 ✓</span><button type="button" id="saveRetry" hidden>重试</button></span></div>

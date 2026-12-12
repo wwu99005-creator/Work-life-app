@@ -318,7 +318,7 @@
       function gameIconHTML(g, small){
         var ic = gameIcon(g);
         var inner;
-        if(ic.img) inner = '<img class="gic' + (small ? " gic-sm" : "") + '" src="' + ic.img + '" alt="' + esc((g && g.name) || "") + '图标" />';
+        if(ic.img) inner = '<img class="gic' + (small ? " gic-sm" : "") + '" loading="lazy" decoding="async" src="' + ic.img + '" alt="' + esc((g && g.name) || "") + '图标" />';
         else inner = '<span class="gic' + (small ? " gic-sm" : "") + '" style="background:' + ic.bg + '" aria-hidden="true">' + esc(ic.initial) + "</span>";
         return inner;
       }
@@ -2405,7 +2405,7 @@
           h += '<div class="cal-group-h"><span>' + meal + '</span><span>小计 ' + sub + ' 千卡</span></div>';
           rows.forEach(function(x){
             h += '<div class="row-item" data-swipe="cal-del" data-sid="' + x.id + '">' +
-              (x.photo ? '<img class="cal-thumb" src="' + x.photo + '" alt="配图" data-action="cal-view-photo" data-id="' + x.id + '" />' : "") +
+              (x.photo ? '<img class="cal-thumb" loading="lazy" decoding="async" src="' + x.photo + '" alt="配图" data-action="cal-view-photo" data-id="' + x.id + '" />' : "") +
               '<div class="main"><div class="title">' + esc(x.name) + '</div><div class="meta">' + esc(String(x.amount)) + " " + (x.unit === "100克" ? "克" : "份") + " · 约 " + (+x.totalKcal || 0) + " 千卡</div></div>" +
               '<button type="button" class="btn ghost sm" data-action="cal-edit" data-id="' + x.id + '">编辑</button>' +
               '<button type="button" class="icon-btn" data-action="cal-del" data-id="' + x.id + '" aria-label="删除">×</button></div>';
@@ -2503,6 +2503,7 @@
         if(ui.fitSel) list = list.filter(function(w){ return w.date === ui.fitSel; });
         var h = headHTML("健身与饮食", "运动和吃饭都记在这里，一周练了几次、吃了几顿一眼看清。",
           '<button type="button" class="btn" data-action="workout-add">＋ 添加运动记录</button>') + introHTML("health");
+        h += calCardHTML();
         h += qaHeroHTML();
         h += healthTrioHTML();
         h += quickHealthHTML();
@@ -2540,7 +2541,6 @@
           '<button type="button" class="btn ghost sm" data-action="meal-copy-yesterday">复制昨天</button>' +
           '<span style="font-size:14px;color:var(--text2)">' + esc(fmtDate(ui.mealDate)) + "（" + esc(ui.mealDate) + "）</span></div>" +
           '<div id="mealList">' + mealListHTML() + "</div></section>";
-        h += calCardHTML();
         h += sleepCardHTML();
         h += moodLogCardHTML();
         if(future.length){
@@ -3352,7 +3352,7 @@
         });
         return '<section class="glass card game-pool"><h2>可选游戏</h2><p class="hint">点一下就能加入，也能按住拖。</p>' +
           '<div class="game-pool-grid">' + items.map(function(it){
-            var inner = it.img ? '<img src="' + it.img + '" alt="" draggable="false" />' : esc(it.initial);
+            var inner = it.img ? '<img loading="lazy" decoding="async" src="' + it.img + '" alt="" draggable="false" />' : esc(it.initial);
             return '<div class="gi-tile game-pool-item" data-drag="pool" data-key="' + esc(it.key) + '" data-id="' + esc(it.id) + '" data-name="' + esc(it.name) + '" role="button" tabindex="0" aria-label="拖动' + esc(it.name) + '"><span class="gi-box" style="background:' + it.bg + '">' + inner + '</span><span class="gi-name">' + esc(it.name) + '</span>' +
               (it.status ? '<span class="pool-tag">' + esc(it.status) + '</span>' : "") + "</div>";
           }).join("") + "</div></section>";
@@ -3362,8 +3362,8 @@
         liveList("games").forEach(function(g){ (g.sessions || []).forEach(function(s){ var d = parseD(s.date); if(d >= wr.start && d <= wr.end) weekMin += (+s.minutes || 0); }); });
         var h = headHTML("游戏娱乐", "想玩、在玩、已玩分开放，玩了多久随手记一笔。本周已玩 " + fmtDur(weekMin) + "。",
           '<button type="button" class="btn" data-action="game-add">＋ 添加游戏</button>') + introHTML("game");
-        h += gamePoolHTML();
         h += wheelCardHTML();
+        h += gamePoolHTML();
         h += gameAnaHTML();
         h += '<div class="game-grid">';
         ["想玩","在玩","已玩"].forEach(function(st){
@@ -3441,7 +3441,7 @@
         var cover = "";
         if(isVideo){
           cover = '<div class="vcover" data-action="info-play" data-id="' + i.id + '" role="button" title="点开看视频详情"><span class="ph">' + esc(i.title) + "</span>" +
-            (i.cover ? '<img data-src="' + esc(i.cover) + '" alt="" referrerpolicy="no-referrer" />' : "") +
+            (i.cover ? '<img data-src="' + esc(i.cover) + '" alt="" referrerpolicy="no-referrer" decoding="async" />' : "") +
             (i.dur ? '<span class="dur-badge">' + esc(i.dur) + "</span>" : "") + "</div>";
         }
         var head = '<div class="ic-head"><div class="ic-title' + (isVideo ? " playable" : "") + '"' +
@@ -3479,7 +3479,7 @@
         var seen = (i.status === "已看" || i.status === "已报名");
         return '<div class="vrow' + (seen ? " seen" : "") + '" data-action="info-play" data-id="' + i.id + '" data-swipe="info-del" data-sid="' + i.id + '" role="button" title="点开看视频详情">' +
           '<div class="vthumb"><span class="vplay" aria-hidden="true">▶</span>' +
-          (i.cover ? '<img data-src="' + esc(i.cover) + '" alt="" referrerpolicy="no-referrer" />' : "") +
+          (i.cover ? '<img data-src="' + esc(i.cover) + '" alt="" referrerpolicy="no-referrer" decoding="async" />' : "") +
           (i.dur ? '<span class="dur-badge">' + esc(i.dur) + "</span>" : "") + "</div>" +
           '<div class="vbody"><div class="vrow-title">' + esc(i.title) + "</div>" +
           '<div class="vrow-meta">▶ ' + esc(i.plays || "") + " · " + esc(i.pubdate || "") + "</div></div></div>";
@@ -5565,14 +5565,19 @@
           if(STORAGE_OK) toast("已重新保存");
           if(current === "settings" || current === "mine") render();
         });
-      /* v40 滚动时临时关毛玻璃：任意滚动容器滚动时加 is-scrolling；恢复只在真正停下时——scrollend 事件（惯性滑动结束才触发）为主，400ms 无滚动事件的兜底定时器为辅；v39 的 150ms 定时器会在滚动事件间隔 >150ms 时中途误恢复、随即又关，造成滑动中卡一下 */
+      /* v49 滚动时暂停装饰动画：is-scrolling 只停光晕漂移/星星等装饰无限动画，不再开关毛玻璃；
+         恢复只在真正停下时——scrollend 为主，400ms 无滚动事件兜底为辅；监听 rAF 节流 */
       (function(){
-        var t = null;
+        var t = null, raf = 0;
         function onScroll(){
-          var h = document.documentElement;
-          if(!h.classList.contains("is-scrolling")) h.classList.add("is-scrolling");
-          if(t) clearTimeout(t);
-          t = setTimeout(function(){ h.classList.remove("is-scrolling"); t = null; }, 400);
+          if(raf) return;
+          raf = requestAnimationFrame(function(){
+            raf = 0;
+            var h = document.documentElement;
+            if(!h.classList.contains("is-scrolling")) h.classList.add("is-scrolling");
+            if(t) clearTimeout(t);
+            t = setTimeout(function(){ h.classList.remove("is-scrolling"); t = null; }, 400);
+          });
         }
         function onScrollEnd(){
           if(t){ clearTimeout(t); t = null; }
