@@ -17,7 +17,7 @@
           notes: [], infos: [], resources: [], moods: {},
           news: [], sleeps: [],
           qaChat: [], qaAvatar: 0,
-          settings: { theme: "sky", hideGuide: false, lastBackupAt: 0, mode: "auto" }
+          settings: { theme: "sky", hideGuide: false, lastBackupAt: 0, mode: "auto", focusGoals: { termHours: 0, dayMin: 0, weekMin: 0 } }
         };
       }
       function loadData(){
@@ -1039,7 +1039,7 @@
               '<div id="homeMemos" style="margin-top:8px">' + homeMemosHTML() + "</div></section>" +
           "</div>" +
           foldSectionHTML("home-week", "本周总结", weekFoldText(),
-            '<div data-test="weekly-summary">' + weekSummaryHTML() + "</div>", "margin-bottom:10px;padding-top:12px;padding-bottom:12px") +
+            '<div data-test="weekly-summary">' + weekSummaryHTML() + portraitHTML() + "</div>", "margin-bottom:10px;padding-top:12px;padding-bottom:12px") +
           foldSectionHTML("home-more", "更多", "4 个模块摘要 · 今天的状态",
             '<div class="grid3 home-bento">' +
               sumCard("info", "radar", "最近的竞赛 / 考研信息", infoInner) +
@@ -1087,6 +1087,8 @@
         h += '<div class="stack">';
         h += '<section class="glass card">' + calendarHTML() + "</section>";
         h += pomoCardHTML();
+        h += focusStatsCardHTML();
+        h += goalCardHTML();
         h += '<section class="glass card" data-test="fb-todo-card" style="margin-top:18px"><h2>本周反馈</h2><div class="ana-advice" style="margin-top:0" data-test="fb-todo">' + esc(todoFeedback()) + "</div></section>";
         if(overdue.length){
           h += '<section class="glass card"><h2>已过期未完成（置顶）</h2><p class="hint">之前没做完的，先处理或者删掉。</p>' +
@@ -2611,6 +2613,7 @@
         }
         var ph = document.getElementById("pomoPhase");
         if(ph) ph.textContent = pomoPhaseText() + " · 第 " + pomo.round + " 轮" + (pomo.taskTitle ? " · " + pomo.taskTitle : "");
+        immTick();
       }
       function pomoStopLoop(){
         if(pomoTimer){ clearInterval(pomoTimer); pomoTimer = null; }
@@ -2776,6 +2779,7 @@
           '<div class="pomo-bar"><i id="pomoBarFill" style="width:' + pct.toFixed(1) + '%"></i></div></div>' +
           '<div class="pomo-ops">' + mainBtn +
           (pomo.phase === "rest" ? '<button type="button" class="btn ghost" data-action="pomo-skip-rest">跳过休息</button>' : "") +
+          '<button type="button" class="btn ghost" data-action="pomo-immersive">沉浸专注</button>' +
           '<button type="button" class="btn ghost" data-action="pomo-reset">重置</button></div>' +
           '<div class="pomo-stats" data-test="pomo-stats">今日专注 <b>' + totalMin + " 分钟</b> · 完成 <b>" + logs.length + " 轮</b></div>" +
           pomoWeekHTML();
@@ -2894,6 +2898,433 @@
         toast(rec ? "今日打卡已更新" : "今日打卡已保存");
       }
 
+
+      /* ================= v48 游戏转盘（游戏娱乐页） =================
+         12 个预设游戏分段，勾选参与、缓动旋转出结果；配色自制深色段＋白字。
+         「就玩它」复用记时长弹窗：无记录先建在玩记录。减动效下瞬时出结果。 */
+      var WHEEL_COLORS = ["#8a5a00","#2f6b2a","#1d5fa8","#b02a5b","#17457e","#4a3a7a","#3f6b1e","#374151","#a81f28","#0f5c36","#9a4a08","#1e4f9e"];
+      var WHEEL_SHORT = { wzry:"王者", hpjy:"和平", yuanshen:"原神", danzai:"蛋仔", lolm:"英雄", dwrg:"第五", mc:"我的", codm:"使命", valorant:"无畏", fcmobile:"FC", ow:"守望", cr:"皇室" };
+      var wheel = { off: {}, angle: 0, spinning: false, resultKey: "", resultName: "" };
+      function wheelItems(){
+        return GAME_ICON_PRESETS.filter(function(p){ return !wheel.off[p.key]; }).map(function(p){
+          return { key: p.key, name: p.name, short: WHEEL_SHORT[p.key] || p.name.slice(0, 2),
+            color: WHEEL_COLORS[GAME_ICON_PRESETS.indexOf(p) % WHEEL_COLORS.length] };
+        });
+      }
+      function wheelPt(cx, cy, r, deg){
+        var a = deg * Math.PI / 180;
+        return [cx + r * Math.sin(a), cy - r * Math.cos(a)];
+      }
+      function wheelSVG(items){
+        var cx = 130, cy = 130, r = 122, n = items.length, seg = 360 / Math.max(1, n);
+        var paths = items.map(function(it, i){
+          var a0 = i * seg - seg / 2, a1 = i * seg + seg / 2;
+          var p0 = wheelPt(cx, cy, r, a0), p1 = wheelPt(cx, cy, r, a1);
+          var large = seg > 180 ? 1 : 0;
+          var d = "M" + cx + " " + cy + " L" + p0[0].toFixed(1) + " " + p0[1].toFixed(1) +
+            " A" + r + " " + r + " 0 " + large + " 1 " + p1[0].toFixed(1) + " " + p1[1].toFixed(1) + " Z";
+          var mid = i * seg, lp = wheelPt(cx, cy, 86, mid);
+          var rot = (mid > 90 && mid < 270) ? mid + 180 : mid;
+          return '<path d="' + d + '" fill="' + it.color + '" stroke="rgba(255,255,255,.85)" stroke-width="2"/>' +
+            '<text x="' + lp[0].toFixed(1) + '" y="' + lp[1].toFixed(1) + '" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="middle" transform="rotate(' + rot.toFixed(1) + " " + lp[0].toFixed(1) + " " + lp[1].toFixed(1) + ')">' + esc(it.short) + "</text>";
+        }).join("");
+        return '<svg class="wheel-svg" viewBox="0 0 260 268" role="img" aria-label="随机选游戏转盘">' +
+          '<polygon points="130,0 117,24 143,24" fill="#e8a93d" stroke="#33270a" stroke-width="2"/>' +
+          '<g id="wheelG" style="transform:rotate(' + wheel.angle + 'deg);transform-origin:130px 134px">' +
+          '<g transform="translate(0,4)">' + paths + "</g></g>" +
+          '<circle cx="130" cy="134" r="34" fill="var(--card-strong)" stroke="var(--stroke)" stroke-width="2"/>' +
+          '<text x="130" y="134" fill="var(--text)" font-size="15" font-weight="800" text-anchor="middle" dominant-baseline="middle">转盘</text></svg>';
+      }
+      function wheelCardHTML(){
+        var items = wheelItems();
+        var h = '<section class="glass card" data-test="wheel-card"><h2>随机选游戏</h2>' +
+          '<p class="hint">纠结玩什么就转一下。点游戏名可以取消勾选，不参与这次转盘。</p>' +
+          '<div class="wheel-wrap">' + wheelSVG(items) +
+          '<div class="wheel-chips">' + GAME_ICON_PRESETS.map(function(p){
+            var off = !!wheel.off[p.key];
+            return '<button type="button" class="wheel-chip' + (off ? " off" : "") + '" data-action="wheel-toggle" data-key="' + p.key + '" aria-pressed="' + (!off) + '">' + esc(p.name) + "</button>";
+          }).join("") + "</div>" +
+          '<div class="wheel-result" data-test="wheel-result">' +
+          (wheel.resultName ? "转到：" + esc(wheel.resultName) : "还没转，点下面开始") + "</div>" +
+          '<div class="wheel-ops"><button type="button" class="btn" data-action="wheel-spin"' + (wheel.spinning ? " disabled" : "") + ">" +
+          (wheel.resultName ? "再转一次" : "开始转") + "</button>" +
+          (wheel.resultKey ? '<button type="button" class="btn ghost" data-action="wheel-play" data-key="' + wheel.resultKey + '">就玩它，记时长</button>' : "") +
+          "</div></div></section>";
+        return h;
+      }
+      function wheelSpin(){
+        if(wheel.spinning) return;
+        var items = wheelItems();
+        if(items.length < 2){ toast("至少勾选 2 个游戏再转"); return; }
+        var idx = Math.floor(Math.random() * items.length);
+        var seg = 360 / items.length, center = idx * seg;
+        var reduce = !!((DB.settings && DB.settings.reduceMotion) ||
+          (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches));
+        var cur = wheel.angle;
+        var target = Math.ceil((cur + 1440) / 360) * 360 + ((360 - center) % 360);
+        if(target <= cur + 720) target += 360;
+        wheel.spinning = true; wheel.resultKey = ""; wheel.resultName = "";
+        var g = document.getElementById("wheelG");
+        var btn = document.querySelector('[data-action="wheel-spin"]');
+        if(btn) btn.disabled = true;
+        var res = document.querySelector('[data-test="wheel-result"]');
+        if(res) res.textContent = "转起来了…";
+        if(g){
+          g.style.transition = reduce ? "none" : "transform 3.6s cubic-bezier(.12,.75,.08,1)";
+          requestAnimationFrame(function(){ g.style.transform = "rotate(" + target + "deg)"; });
+        }
+        wheel.angle = target;
+        setTimeout(function(){
+          wheel.spinning = false;
+          wheel.resultKey = items[idx].key;
+          wheel.resultName = items[idx].name;
+          render();
+          toast("转到：" + items[idx].name);
+        }, reduce ? 60 : 3750);
+      }
+      function openGameLog(g){
+        var wasCkG = checkinDoneToday();
+        formModal("记一次时长 · " + g.name, [
+          { name:"date", label:"日期", type:"date", value: todayStr(), required:true },
+          { name:"minutes", label:"这次玩了多少分钟", type:"number", min:1, required:true, placeholder:"60" }
+        ], "记下", function(d){
+          var mins = +d.minutes;
+          if(!(mins > 0)){ toast("时长要大于 0"); return; }
+          g.sessions = g.sessions || [];
+          g.sessions.push({ date: d.date || todayStr(), minutes: mins });
+          g.totalMinutes = (g.totalMinutes || 0) + mins;
+          if(g.status === "想玩") g.status = "在玩";
+          save(); render(); toastAfterRecord(wasCkG, "已记下 " + mins + " 分钟");
+        });
+      }
+      function wheelPlay(key){
+        var p = gamePresetByKey(key);
+        if(!p) return;
+        var g = DB.games.filter(function(x){
+          if(x.deleted_at) return false;
+          if(x.iconKey === key) return true;
+          var pr = gamePresetByName(x.name);
+          return !!(pr && pr.key === key);
+        })[0];
+        if(!g){
+          g = { id: uid(), name: p.name, status: "在玩", iconKey: key, iconBg: "", totalMinutes: 0, sessions: [], createdAt: Date.now() };
+          DB.games.push(g); save();
+        }
+        openGameLog(g);
+      }
+
+      /* ================= v48 一周生活画像（首页本周总结折叠内） =================
+         近 7 天本地记录汇总，数据不足如实显示还没记；canvas 绘制导出 PNG。 */
+      function last7Dates(){
+        var out = [];
+        for(var i = 6; i >= 0; i--){
+          var d = new Date(); d.setDate(d.getDate() - i);
+          out.push(dateStr(d));
+        }
+        return out;
+      }
+      function portraitStats(){
+        var days = last7Dates();
+        function inR(d){ return days.indexOf(d) >= 0; }
+        var todos = liveList("todos").filter(function(t){ return inR(t.date); });
+        var done = todos.filter(function(t){ return t.done; }).length;
+        var wk = liveList("workouts").filter(function(w){ return inR(w.date); });
+        var wkMin = wk.reduce(function(s, w){ return s + (+w.duration || 0); }, 0);
+        var sleeps = (DB.sleeps || []).filter(function(s){ return !s.deleted_at && inR(s.date) && (+s.durationMin || 0) > 0; });
+        var sleepAvg = sleeps.length ? sleeps.reduce(function(s, x){ return s + (+x.durationMin || 0); }, 0) / sleeps.length : null;
+        var moods = (DB.moodLogs || []).filter(function(m){ return !m.deleted_at && inR(m.date) && (+m.mood || 0) > 0; });
+        var moodAvg = moods.length ? moods.reduce(function(s, x){ return s + (+x.mood || 0); }, 0) / moods.length : null;
+        var focusMin = (DB.focusLogs || []).filter(function(f){ return !f.deleted_at && inR(f.date); })
+          .reduce(function(s, f){ return s + (+f.minutes || 0); }, 0);
+        var gameMin = 0;
+        liveList("games").forEach(function(g){ (g.sessions || []).forEach(function(s){ if(inR(s.date)) gameMin += (+s.minutes || 0); }); });
+        var mealDaySet = {};
+        liveList("meals").forEach(function(m){ if(inR(m.date)) mealDaySet[m.date] = 1; });
+        (DB.calLogs || []).forEach(function(c){ if(!c.deleted_at && inR(c.date)) mealDaySet[c.date] = 1; });
+        return { days: days,
+          plan: todos.length ? { done: done, total: todos.length, pct: Math.round(done / todos.length * 100) } : null,
+          workout: wk.length ? { cnt: wk.length, min: wkMin } : null,
+          sleepAvg: sleepAvg, moodAvg: moodAvg,
+          focusMin: focusMin > 0 ? focusMin : null,
+          gameMin: gameMin > 0 ? gameMin : null,
+          mealDays: Object.keys(mealDaySet).length || null };
+      }
+      function portraitRows(st){
+        return [
+          ["plan", "计划完成率", st.plan ? st.plan.pct + "%（" + st.plan.done + "/" + st.plan.total + "）" : null],
+          ["workout", "运动", st.workout ? st.workout.cnt + " 次 · " + st.workout.min + " 分钟" : null],
+          ["sleep", "睡眠均值", st.sleepAvg === null ? null : (Math.round(st.sleepAvg / 6) / 10) + " 小时"],
+          ["mood", "心情均值", st.moodAvg === null ? null : st.moodAvg.toFixed(1) + " / 5"],
+          ["focus", "专注", st.focusMin === null ? null : st.focusMin + " 分钟"],
+          ["game", "游戏", st.gameMin === null ? null : fmtDur(st.gameMin)],
+          ["meal", "饮食记录", st.mealDays === null ? null : st.mealDays + " 天"]
+        ];
+      }
+      function portraitHTML(){
+        var st = portraitStats();
+        var range = st.days[0].slice(5).replace("-", "月") + "日 – " + st.days[6].slice(5).replace("-", "月") + "日";
+        return '<div class="portrait" data-test="portrait-card"><h3>一周生活画像</h3>' +
+          '<p class="hint" style="margin-bottom:0">近 7 天（' + esc(range) + '），只算你记下来的。</p>' +
+          '<div class="portrait-grid">' + portraitRows(st).map(function(r){
+            return '<div class="portrait-item" data-test="portrait-item" data-k="' + r[0] + '"><div class="portrait-lab">' + r[1] + "</div>" +
+              '<div class="portrait-val' + (r[2] === null ? " none" : "") + '">' + (r[2] === null ? "还没记" : esc(r[2])) + "</div></div>";
+          }).join("") + "</div>" +
+          '<div style="margin-top:12px"><button type="button" class="btn ghost sm" data-action="portrait-save">保存为图片</button></div></div>';
+      }
+      function portraitSave(){
+        try{
+          var st = portraitStats(), rows = portraitRows(st);
+          var cv = document.createElement("canvas");
+          cv.width = 780; cv.height = 1080;
+          var ctx = cv.getContext("2d");
+          var grad = ctx.createLinearGradient(0, 0, 780, 1080);
+          grad.addColorStop(0, "#fff7ea"); grad.addColorStop(0.55, "#ffeef4"); grad.addColorStop(1, "#eaf6ff");
+          ctx.fillStyle = grad; ctx.fillRect(0, 0, 780, 1080);
+          ctx.fillStyle = "#1d1d1f";
+          ctx.font = "800 52px sans-serif";
+          ctx.fillText("一周生活画像", 56, 104);
+          ctx.font = "600 30px sans-serif"; ctx.fillStyle = "#5f5f66";
+          ctx.fillText("近 7 天 · " + st.days[0] + " 至 " + st.days[6], 56, 156);
+          var y = 236;
+          rows.forEach(function(r){
+            ctx.font = "650 32px sans-serif"; ctx.fillStyle = "#5f5f66";
+            ctx.fillText(r[1], 56, y);
+            ctx.font = "800 38px sans-serif"; ctx.fillStyle = r[2] === null ? "#8a8a92" : "#1d1d1f";
+            var val = r[2] === null ? "还没记" : r[2];
+            ctx.fillText(val, 724 - ctx.measureText(val).width, y);
+            ctx.strokeStyle = "rgba(29,29,31,.12)"; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(56, y + 30); ctx.lineTo(724, y + 30); ctx.stroke();
+            y += 104;
+          });
+          ctx.font = "600 26px sans-serif"; ctx.fillStyle = "#5f5f66";
+          ctx.fillText("工作生活专属 App · 数据只存本地", 56, 1016);
+          var fname = "一周生活画像-" + todayStr() + ".png";
+          function dl(url){
+            var a = document.createElement("a");
+            a.href = url; a.download = fname;
+            document.body.appendChild(a); a.click(); a.remove();
+            toast("画像图片已保存");
+          }
+          if(cv.toBlob){
+            cv.toBlob(function(blob){
+              if(blob){ var u = URL.createObjectURL(blob); dl(u); setTimeout(function(){ URL.revokeObjectURL(u); }, 2000); }
+              else dl(cv.toDataURL("image/png"));
+            }, "image/png");
+          } else dl(cv.toDataURL("image/png"));
+        }catch(e){ toast("图片导出失败，换个浏览器再试"); }
+      }
+
+      /* ================= v48 沉浸式专注页 =================
+         全屏大数字＋圆环进度＋自制励志语；与 v46 同一套 pomo 计时状态。
+         Wake Lock 保持亮屏，不支持静默降级；退出全屏不中断计时。 */
+      var POMO_QUOTES = [
+        "先把这一轮做完，其他事等会儿再说。",
+        "不用一次学完，先把眼前这一小步走稳。",
+        "手机放远一点，脑子就近一点。",
+        "慢没关系，停下来才可惜。",
+        "这一轮的安静，是给未来的自己存的。",
+        "想放弃的时候，先数到十，再继续。",
+        "把注意力放在一件事上，就是今天的胜利。",
+        "休息是为了下一轮更稳，不是逃跑。"
+      ];
+      var imm = { open: false, style: "ring", wake: null, sig: "" };
+      function immQuote(){
+        var d = new Date();
+        var n = d.getFullYear() * 372 + (d.getMonth() + 1) * 31 + d.getDate() + pomo.round;
+        return POMO_QUOTES[n % POMO_QUOTES.length];
+      }
+      function immWake(){
+        try{
+          if(navigator.wakeLock && navigator.wakeLock.request){
+            navigator.wakeLock.request("screen").then(function(w){ imm.wake = w; }).catch(function(){});
+          }
+        }catch(e){}
+      }
+      function immRelease(){
+        try{ if(imm.wake) imm.wake.release(); }catch(e){}
+        imm.wake = null;
+      }
+      document.addEventListener("visibilitychange", function(){
+        if(!document.hidden && imm.open) immWake();
+      });
+      function immEnsure(){
+        if(document.getElementById("pomoImmersive")) return;
+        var div = document.createElement("div");
+        div.id = "pomoImmersive";
+        div.className = "pomo-imm";
+        div.setAttribute("data-test", "pomo-immersive");
+        document.body.appendChild(div);
+        div.addEventListener("click", function(e){
+          var el = e.target.closest("[data-imm]");
+          if(!el) return;
+          var a = el.getAttribute("data-imm");
+          if(a === "toggle-style"){ imm.style = imm.style === "ring" ? "digits" : "ring"; imm.sig = ""; immPaint(); }
+          else if(a === "pause"){ pomoPause(); immPaint(); }
+          else if(a === "resume"){ pomoStart(); immPaint(); }
+          else if(a === "exit"){ immClose(); }
+          else if(a === "end"){ immClose(); pomoReset(); }
+        });
+      }
+      function immOpen(){
+        immEnsure();
+        imm.open = true; imm.sig = "";
+        document.getElementById("pomoImmersive").classList.add("open");
+        immPaint();
+        immWake();
+      }
+      function immClose(){
+        imm.open = false;
+        var el = document.getElementById("pomoImmersive");
+        if(el) el.classList.remove("open");
+        immRelease();
+      }
+      function immPaint(){
+        if(!imm.open) return;
+        var el = document.getElementById("pomoImmersive");
+        if(!el) return;
+        var remain = pomoRemain();
+        var frac = pomo.totalMs > 0 ? Math.max(0, Math.min(1, remain / pomo.totalMs)) : 0;
+        var C = 2 * Math.PI * 124;
+        var clock;
+        if(imm.style === "ring"){
+          clock = '<div class="imm-ringwrap"><svg viewBox="0 0 300 300" aria-hidden="true">' +
+            '<circle cx="150" cy="150" r="124" fill="none" stroke="var(--hover)" stroke-width="14"/>' +
+            '<circle id="immRing" cx="150" cy="150" r="124" fill="none" stroke="var(--honey)" stroke-width="14" stroke-linecap="round" ' +
+            'stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - frac)).toFixed(1) + '" transform="rotate(-90 150 150)"/></svg>' +
+            '<div class="imm-ring-time" id="immTime">' + pomoFmt(remain) + "</div></div>";
+        } else {
+          clock = '<div class="imm-time" id="immTime">' + pomoFmt(remain) + "</div>";
+        }
+        var mainBtn = pomo.running
+          ? '<button type="button" class="btn" data-imm="pause">暂停</button>'
+          : '<button type="button" class="btn" data-imm="resume">' + (pomo.phase === "idle" ? "开始专注" : "继续") + "</button>";
+        el.innerHTML =
+          '<div class="imm-phase" id="immPhase">' + pomoPhaseText() + " · 第 " + pomo.round + " 轮" +
+          (pomo.taskTitle ? " · " + esc(pomo.taskTitle) : "") + "</div>" +
+          '<button type="button" class="imm-clock" data-imm="toggle-style" aria-label="切换数字或圆环样式">' + clock + "</button>" +
+          '<div class="imm-quote">' + esc(immQuote()) + "</div>" +
+          '<div class="imm-hint">点时钟切换样式 · 退出后计时继续</div>' +
+          '<div class="imm-ops">' + mainBtn +
+          '<button type="button" class="btn ghost" data-imm="exit">退出全屏</button>' +
+          '<button type="button" class="btn ghost" data-imm="end">结束并重置</button></div>';
+        imm.sig = pomo.phase + "|" + pomo.running + "|" + imm.style + "|" + pomo.round;
+      }
+      function immTick(){
+        if(!imm.open) return;
+        var sig = pomo.phase + "|" + pomo.running + "|" + imm.style + "|" + pomo.round;
+        if(sig !== imm.sig){ immPaint(); return; }
+        var t = document.getElementById("immTime");
+        if(t) t.textContent = pomoFmt(pomoRemain());
+        var ring = document.getElementById("immRing");
+        if(ring){
+          var C = 2 * Math.PI * 124;
+          var frac = pomo.totalMs > 0 ? Math.max(0, Math.min(1, pomoRemain() / pomo.totalMs)) : 0;
+          ring.setAttribute("stroke-dashoffset", (C * (1 - frac)).toFixed(1));
+        }
+      }
+
+      /* ================= v48 专注热力图＋一周纵览＋高效时段 =================
+         近 5 周热力图按日分钟分档；本周彩色时间块；高效时段按结束时刻归段。 */
+      var WB_COLORS = ["#1d5fa8","#b02a5b","#2f6b2a","#8a5a00","#4a3a7a","#0f5c36","#a81f28"];
+      function focusMinOn(ds){
+        return focusLogsFor(ds).reduce(function(s, x){ return s + (+x.minutes || 0); }, 0);
+      }
+      function heatLevel(min){
+        if(min <= 0) return 0;
+        if(min < 25) return 1;
+        if(min < 50) return 2;
+        if(min < 100) return 3;
+        return 4;
+      }
+      function focusStatsCardHTML(){
+        var wr = weekRange();
+        var start = new Date(wr.start); start.setDate(start.getDate() - 28);
+        var cells = "", total35 = 0;
+        for(var i = 0; i < 35; i++){
+          var d = new Date(start); d.setDate(start.getDate() + i);
+          var ds = dateStr(d), min = focusMinOn(ds), lv = heatLevel(min);
+          total35 += min;
+          cells += '<span class="heat-cell l' + lv + (ds === todayStr() ? " today" : "") + '" data-test="heat-cell" data-date="' + ds +
+            '" data-min="' + min + '" data-level="' + lv + '" title="' + ds + " 专注 " + min + ' 分钟"></span>';
+        }
+        var weekDays = weekDates(0);
+        var blocks = weekDays.map(function(ds, di){
+          var logs = focusLogsFor(ds).slice().sort(function(a, b){ return (a.endedAt || 0) - (b.endedAt || 0); });
+          var min = logs.reduce(function(s, x){ return s + (+x.minutes || 0); }, 0);
+          var inner = logs.map(function(x, li){
+            var hgt = Math.max(10, Math.min(64, Math.round((+x.minutes || 0) * 0.9)));
+            return '<i class="wb-block" data-test="wb-block" style="height:' + hgt + "px;background:" + WB_COLORS[(di + li) % WB_COLORS.length] + '"></i>';
+          }).join("");
+          return '<div class="wb-day' + (ds === todayStr() ? " today" : "") + '"><span class="wb-min">' + (min || "") + '</span>' +
+            '<span class="wb-col">' + inner + '</span><span class="wb-lab">周' + "一二三四五六日"[di] + "</span></div>";
+        }).join("");
+        var slots = [0, 0, 0];
+        (DB.focusLogs || []).forEach(function(f){
+          if(f.deleted_at || !f.date) return;
+          var fd = parseD(f.date);
+          if(fd < start) return;
+          var hr = new Date(f.endedAt || f.createdAt || Date.now()).getHours();
+          slots[hr < 12 ? 0 : (hr < 18 ? 1 : 2)] += (+f.minutes || 0);
+        });
+        var slotTotal = slots[0] + slots[1] + slots[2];
+        function slotText(i, name){
+          if(!slotTotal) return name + " 还没记";
+          return name + " " + slots[i] + " 分钟（" + Math.round(slots[i] / slotTotal * 100) + "%）";
+        }
+        var h = '<section class="glass card" style="margin-top:18px" data-test="focus-stats-card"><h2>专注回顾</h2>' +
+          '<p class="hint">近 5 周热力图，颜色越深专注越久；下面是本周每天的专注时间块。</p>';
+        if(!total35) h += '<div class="empty" style="padding:12px">还没有专注记录，完成一轮番茄钟后这里会亮起来。</div>';
+        h += '<div class="heat-grid">' + cells + "</div>" +
+          '<div class="heat-legend"><span>少</span><span class="heat-cell l0"></span><span class="heat-cell l1"></span><span class="heat-cell l2"></span><span class="heat-cell l3"></span><span class="heat-cell l4"></span><span>多 · 描边是今天</span></div>' +
+          '<div class="week-blocks">' + blocks + "</div>" +
+          '<div class="slot-row" data-test="focus-slots"><span><b>高效时段</b>（近 5 周）</span>' +
+          "<span>" + slotText(0, "上午") + "</span><span>" + slotText(1, "下午") + "</span><span>" + slotText(2, "晚间") + "</span></div></section>";
+        return h;
+      }
+
+      /* ================= v48 目标体系 =================
+         学期总目标＋日/周目标，存 DB.settings.focusGoals，随备份导出/导入。 */
+      function focusGoals(){
+        var g = (DB.settings && DB.settings.focusGoals) || {};
+        return { termHours: Math.max(0, +g.termHours || 0), dayMin: Math.max(0, +g.dayMin || 0), weekMin: Math.max(0, +g.weekMin || 0) };
+      }
+      function goalRowHTML(label, curMin, goalMin, unitText){
+        if(!(goalMin > 0)){
+          return '<div class="goal-row"><div class="goal-head"><span>' + label + '</span><span class="goal-pct">还没设目标</span></div>' +
+            '<div class="goal-bar"><i style="width:0%"></i></div></div>';
+        }
+        var pct = Math.min(100, Math.round(curMin / goalMin * 100));
+        return '<div class="goal-row"><div class="goal-head"><span>' + label + " " + unitText + '</span><span class="goal-pct">' + pct + '%</span></div>' +
+          '<div class="goal-bar"><i style="width:' + pct + '%"></i></div></div>';
+      }
+      function goalCardHTML(){
+        var g = focusGoals();
+        var totalMin = (DB.focusLogs || []).filter(function(f){ return !f.deleted_at; })
+          .reduce(function(s, f){ return s + (+f.minutes || 0); }, 0);
+        var todayMin = focusMinOn(todayStr());
+        var weekMin = weekDates(0).reduce(function(s, ds){ return s + focusMinOn(ds); }, 0);
+        var termText = (Math.round(totalMin / 6) / 10) + " / " + g.termHours + " 小时";
+        return '<section class="glass card" style="margin-top:18px" data-test="goal-card"><h2>专注目标</h2>' +
+          '<p class="hint">给自己定个学期大目标，再拆到每天和每周。进度只算已完成的专注轮次。</p>' +
+          goalRowHTML("学期目标", totalMin, g.termHours * 60, termText) +
+          goalRowHTML("今日目标", todayMin, g.dayMin, todayMin + " / " + g.dayMin + " 分钟") +
+          goalRowHTML("本周目标", weekMin, g.weekMin, weekMin + " / " + g.weekMin + " 分钟") +
+          '<div class="goal-inputs">' +
+          '<div class="gi"><label for="goalTerm">学期总目标（小时）</label><input id="goalTerm" type="number" min="0" step="1" value="' + (g.termHours || "") + '" placeholder="100" /></div>' +
+          '<div class="gi"><label for="goalDay">日目标（分钟）</label><input id="goalDay" type="number" min="0" step="5" value="' + (g.dayMin || "") + '" placeholder="50" /></div>' +
+          '<div class="gi"><label for="goalWeek">周目标（分钟）</label><input id="goalWeek" type="number" min="0" step="10" value="' + (g.weekMin || "") + '" placeholder="300" /></div>' +
+          '<button type="button" class="btn" data-action="goal-save" style="min-height:48px">保存目标</button></div></section>';
+      }
+      function goalSave(){
+        var t = document.getElementById("goalTerm"), d = document.getElementById("goalDay"), w = document.getElementById("goalWeek");
+        DB.settings = DB.settings || {};
+        DB.settings.focusGoals = {
+          termHours: Math.max(0, Math.round(+((t && t.value) || 0))),
+          dayMin: Math.max(0, Math.round(+((d && d.value) || 0))),
+          weekMin: Math.max(0, Math.round(+((w && w.value) || 0)))
+        };
+        save(); render(); toast("专注目标已保存");
+      }
       /* ================= 游戏娱乐 ================= */
       function gameCardHTML(g){
         return '<div class="glass game-card" data-swipe="game-del" data-sid="' + g.id + '">' +
@@ -2932,6 +3363,7 @@
         var h = headHTML("游戏娱乐", "想玩、在玩、已玩分开放，玩了多久随手记一笔。本周已玩 " + fmtDur(weekMin) + "。",
           '<button type="button" class="btn" data-action="game-add">＋ 添加游戏</button>') + introHTML("game");
         h += gamePoolHTML();
+        h += wheelCardHTML();
         h += gameAnaHTML();
         h += '<div class="game-grid">';
         ["想玩","在玩","已玩"].forEach(function(st){
@@ -4110,7 +4542,18 @@
           toast("已清除" + AI_PROVIDERS[ccfg.provider].name + "的 key"); return;
         }
         if(action === "pomo-preset"){ pomoSetPreset(+el.getAttribute("data-i") || 0); return; }
-        if(action === "pomo-start"){ pomoStart(); return; }
+        if(action === "pomo-start"){ pomoStart(); immOpen(); return; }
+        if(action === "pomo-immersive"){ immOpen(); return; }
+        if(action === "wheel-toggle"){
+          if(wheel.spinning) return;
+          var wk = el.getAttribute("data-key");
+          if(wheel.off[wk]) delete wheel.off[wk]; else wheel.off[wk] = true;
+          wheel.resultKey = ""; wheel.resultName = ""; render(); return;
+        }
+        if(action === "wheel-spin"){ wheelSpin(); return; }
+        if(action === "wheel-play"){ wheelPlay(el.getAttribute("data-key")); return; }
+        if(action === "portrait-save"){ portraitSave(); return; }
+        if(action === "goal-save"){ goalSave(); return; }
         if(action === "pomo-pause"){ pomoPause(); return; }
         if(action === "pomo-reset"){ pomoReset(); return; }
         if(action === "pomo-skip-rest"){

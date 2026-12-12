@@ -320,6 +320,61 @@
       .mood-avg{ font-weight:650; color:var(--text); }
       .mood-hist{ margin-top:8px; }
 
+      /* v48 游戏转盘＋一周生活画像＋沉浸专注＋热力图/目标（不新增毛玻璃，只用实色与现有 token） */
+      .wheel-wrap{ text-align:center; }
+      .wheel-svg{ width:min(280px,80vw); height:auto; display:block; margin:6px auto 0; }
+      .wheel-chips{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:12px 0 4px; }
+      .wheel-chip{ min-height:36px; padding:6px 12px; border-radius:980px; border:1px solid var(--stroke); background:var(--card); color:var(--text); font:inherit; font-size:13px; font-weight:650; cursor:pointer; }
+      .wheel-chip.off{ opacity:.45; text-decoration:line-through; }
+      .wheel-ops{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:12px; }
+      .wheel-ops .btn{ min-height:48px; padding:10px 26px; font-size:15.5px; }
+      .wheel-result{ font-size:18px; font-weight:800; margin-top:12px; min-height:26px; }
+      .portrait{ margin-top:16px; border-top:1px solid var(--stroke); padding-top:14px; }
+      .portrait h3{ margin:0 0 4px; font-size:16px; }
+      .portrait-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+      .portrait-item{ background:var(--hover); border-radius:14px; padding:10px 12px; }
+      .portrait-lab{ font-size:12.5px; color:var(--text2); font-weight:650; }
+      .portrait-val{ font-size:17px; font-weight:800; color:var(--text); margin-top:2px; }
+      .portrait-val.none{ color:var(--text2); font-weight:650; font-size:14.5px; }
+      .pomo-imm{ position:fixed; inset:0; z-index:90; display:none; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:24px 20px calc(24px + env(safe-area-inset-bottom)); background:linear-gradient(160deg,var(--g1),var(--g2) 45%,var(--g3)); color:var(--text); text-align:center; }
+      .pomo-imm.open{ display:flex; }
+      .imm-phase{ font-size:16px; font-weight:700; color:var(--text); }
+      .imm-clock{ border:0; background:transparent; color:var(--text); font:inherit; cursor:pointer; padding:0; position:relative; }
+      .imm-time{ font-size:84px; font-weight:800; line-height:1.05; font-variant-numeric:tabular-nums; letter-spacing:.01em; }
+      .imm-ringwrap{ position:relative; width:min(300px,82vw); margin:0 auto; }
+      .imm-ringwrap svg{ width:100%; height:auto; display:block; }
+      .imm-ring-time{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:56px; font-weight:800; font-variant-numeric:tabular-nums; }
+      .imm-quote{ font-size:15px; font-weight:650; color:var(--text); max-width:320px; line-height:1.6; }
+      .imm-hint{ font-size:12.5px; color:var(--text2); font-weight:600; }
+      .imm-ops{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:6px; }
+      .imm-ops .btn{ min-height:52px; padding:12px 28px; font-size:16px; }
+      .heat-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-top:10px; }
+      .heat-cell{ aspect-ratio:1; border-radius:6px; background:var(--hover); }
+      .heat-cell.l1{ background:color-mix(in srgb,var(--honey) 32%,transparent); }
+      .heat-cell.l2{ background:color-mix(in srgb,var(--honey) 55%,transparent); }
+      .heat-cell.l3{ background:color-mix(in srgb,var(--honey) 80%,transparent); }
+      .heat-cell.l4{ background:var(--honey); }
+      .heat-cell.today{ outline:2px solid var(--accent); outline-offset:1px; }
+      .heat-legend{ display:flex; gap:6px; align-items:center; font-size:12.5px; color:var(--text2); margin-top:8px; flex-wrap:wrap; }
+      .heat-legend .heat-cell{ width:14px; height:14px; aspect-ratio:auto; }
+      .week-blocks{ display:flex; gap:6px; margin-top:12px; align-items:flex-end; }
+      .wb-day{ flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; gap:4px; }
+      .wb-col{ width:100%; max-width:34px; min-height:64px; display:flex; flex-direction:column-reverse; gap:3px; justify-content:flex-start; }
+      .wb-block{ display:block; width:100%; border-radius:6px; }
+      .wb-lab{ font-size:12px; color:var(--text2); }
+      .wb-day.today .wb-lab{ color:var(--text); font-weight:700; }
+      .wb-min{ font-size:11.5px; color:var(--text2); font-weight:650; min-height:15px; }
+      .slot-row{ display:flex; gap:14px; flex-wrap:wrap; font-size:13.5px; margin-top:12px; }
+      .goal-row{ margin-top:12px; }
+      .goal-head{ display:flex; justify-content:space-between; gap:10px; font-size:13.5px; font-weight:650; }
+      .goal-head .goal-pct{ color:var(--text2); font-weight:600; }
+      .goal-bar{ height:12px; border-radius:980px; background:var(--hover); margin-top:6px; overflow:hidden; }
+      .goal-bar i{ display:block; height:100%; border-radius:980px; background:var(--honey); }
+      .goal-inputs{ display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; align-items:flex-end; }
+      .goal-inputs .gi{ flex:1 1 84px; min-width:0; }
+      .goal-inputs label{ display:block; font-size:12.5px; font-weight:650; color:var(--text2); margin-bottom:4px; }
+      .goal-inputs input{ width:100%; box-sizing:border-box; padding:10px 12px; border-radius:12px; border:1px solid var(--stroke); background:var(--input); color:var(--text); font:inherit; font-size:15px; }
+
       .date-nav{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
       .date-nav input[type="date"]{ padding:8px 12px; border-radius:12px; border:1px solid var(--stroke); background:var(--input); }
       .game-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; align-items:start; }
@@ -1725,7 +1780,7 @@
       }
     </style>
   <!-- GAME-ICONS-V2: 12 preset games, real icons now in icons.js (lazy, 80px) -->
-  <meta name="app-version" content="20261212-1726-v47">
+  <meta name="app-version" content="20261212-1858-v48">
   </head>
   <body>
     <div class="statusbar"><span class="save-status" id="saveStatus"><span class="dot" aria-hidden="true"></span><span id="saveStatusText">已保存 ✓</span><button type="button" id="saveRetry" hidden>重试</button></span></div>
