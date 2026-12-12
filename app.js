@@ -13,7 +13,7 @@
       var STORAGE_OK = checkStorage();
       function blankData(){
         return {
-          todos: [], memos: [], workouts: [], templates: [], meals: [], games: [],
+          todos: [], memos: [], workouts: [], templates: [], meals: [], calLogs: [], games: [],
           notes: [], infos: [], resources: [], moods: {},
           news: [], sleeps: [],
           qaChat: [], qaAvatar: 0,
@@ -37,7 +37,7 @@
       /* v36 保存回执：显示真实写入时间＋本地条目数，不再是写死的一句话 */
       function savedCount(){
         var n = 0;
-        ["todos","memos","workouts","meals","sleeps","games","notes"].forEach(function(k){ n += liveList(k).length; });
+        ["todos","memos","workouts","meals","calLogs","sleeps","games","notes"].forEach(function(k){ n += liveList(k).length; });
         return n;
       }
       function savedAtText(){
@@ -634,7 +634,7 @@
         { id:"settings", name:"数据与设置",   icon:"gear" }
       ];
       var current = "home";
-      var ui = { mealDate: todayStr(), noteCat: "全部", noteQ: "", infoCat: "全部", infoQ: "", resCat: "全部", resQ: "", resOpen: {}, fitMonth: null, fitSel: null, hubTab: "game", mineTab: "settings", infoOpen: {}, infoPages: {}, folds: {}, gameFolds: {}, planSel: todayStr(), planMonth: null, expanded: {}, fitAll: false, infoChecking: false, updateMsg: "", qaOpen: {}, qaQ: {}, qaAns: {}, newsOpen: false };
+      var ui = { mealDate: todayStr(), noteCat: "全部", noteQ: "", infoCat: "全部", infoQ: "", resCat: "全部", resQ: "", resOpen: {}, fitMonth: null, fitSel: null, hubTab: "game", mineTab: "settings", infoOpen: {}, infoPages: {}, folds: {}, gameFolds: {}, planSel: todayStr(), planMonth: null, expanded: {}, fitAll: false, infoChecking: false, updateMsg: "", qaOpen: {}, qaQ: {}, qaAns: {}, newsOpen: false, calDate: todayStr() };
 
       var navEl = document.getElementById("nav");
       navEl.innerHTML = PAGES.map(function(p){
@@ -1956,6 +1956,108 @@
         h += '</div><div class="cal-legend"><span><span class="sw" style="background:var(--honey)"></span>已打卡</span><span><span class="sw" style="background:var(--card-strong);border:1px solid var(--stroke)"></span>未打卡</span><span>点某天只看当天的记录</span></div>';
         return h;
       }
+      /* v45 饮食热量：内置食物热量库（65 条，5 类；热量为中国食物成分表通用值，约数，仅供参考）。
+         kcal = 每单位热量；unit "100克" = 每 100 克，unit "份" = 每份。 */
+      var FOOD_LIB = [
+        { id:"f01", name:"米饭", cat:"主食", kcal:116, unit:"100克" },
+        { id:"f02", name:"面条（煮）", cat:"主食", kcal:109, unit:"100克" },
+        { id:"f03", name:"馒头", cat:"主食", kcal:223, unit:"100克" },
+        { id:"f04", name:"花卷", cat:"主食", kcal:214, unit:"100克" },
+        { id:"f05", name:"包子（猪肉）", cat:"主食", kcal:227, unit:"100克" },
+        { id:"f06", name:"饺子（猪肉白菜）", cat:"主食", kcal:240, unit:"100克" },
+        { id:"f07", name:"烙饼", cat:"主食", kcal:255, unit:"100克" },
+        { id:"f08", name:"面包", cat:"主食", kcal:312, unit:"100克" },
+        { id:"f09", name:"燕麦片", cat:"主食", kcal:367, unit:"100克" },
+        { id:"f10", name:"玉米", cat:"主食", kcal:112, unit:"100克" },
+        { id:"f11", name:"红薯", cat:"主食", kcal:99, unit:"100克" },
+        { id:"f12", name:"土豆", cat:"主食", kcal:77, unit:"100克" },
+        { id:"f13", name:"白粥", cat:"主食", kcal:46, unit:"100克" },
+        { id:"f14", name:"炒饭", cat:"主食", kcal:188, unit:"100克" },
+        { id:"f15", name:"炒面", cat:"主食", kcal:192, unit:"100克" },
+        { id:"f16", name:"米粉（煮）", cat:"主食", kcal:110, unit:"100克" },
+        { id:"f17", name:"方便面（煮）", cat:"主食", kcal:137, unit:"100克" },
+        { id:"f18", name:"油条", cat:"主食", kcal:388, unit:"100克" },
+        { id:"f19", name:"粽子", cat:"主食", kcal:172, unit:"100克" },
+        { id:"f20", name:"煎饼果子", cat:"主食", kcal:300, unit:"份" },
+        { id:"f21", name:"鸡蛋", cat:"肉蛋奶", kcal:144, unit:"100克" },
+        { id:"f22", name:"鸡胸肉", cat:"肉蛋奶", kcal:133, unit:"100克" },
+        { id:"f23", name:"鸡腿肉", cat:"肉蛋奶", kcal:181, unit:"100克" },
+        { id:"f24", name:"猪肉（瘦）", cat:"肉蛋奶", kcal:143, unit:"100克" },
+        { id:"f25", name:"牛肉（瘦）", cat:"肉蛋奶", kcal:125, unit:"100克" },
+        { id:"f26", name:"羊肉", cat:"肉蛋奶", kcal:203, unit:"100克" },
+        { id:"f27", name:"草鱼", cat:"肉蛋奶", kcal:113, unit:"100克" },
+        { id:"f28", name:"虾", cat:"肉蛋奶", kcal:93, unit:"100克" },
+        { id:"f29", name:"豆腐", cat:"肉蛋奶", kcal:82, unit:"100克" },
+        { id:"f30", name:"牛奶", cat:"肉蛋奶", kcal:54, unit:"100克" },
+        { id:"f31", name:"酸奶", cat:"肉蛋奶", kcal:72, unit:"100克" },
+        { id:"f32", name:"奶酪", cat:"肉蛋奶", kcal:328, unit:"100克" },
+        { id:"f33", name:"火腿肠", cat:"肉蛋奶", kcal:212, unit:"100克" },
+        { id:"f34", name:"鸡蛋羹", cat:"肉蛋奶", kcal:65, unit:"100克" },
+        { id:"f35", name:"卤蛋", cat:"肉蛋奶", kcal:144, unit:"100克" },
+        { id:"f36", name:"西红柿", cat:"蔬菜水果", kcal:18, unit:"100克" },
+        { id:"f37", name:"黄瓜", cat:"蔬菜水果", kcal:16, unit:"100克" },
+        { id:"f38", name:"生菜", cat:"蔬菜水果", kcal:16, unit:"100克" },
+        { id:"f39", name:"西兰花", cat:"蔬菜水果", kcal:36, unit:"100克" },
+        { id:"f40", name:"胡萝卜", cat:"蔬菜水果", kcal:32, unit:"100克" },
+        { id:"f41", name:"白菜", cat:"蔬菜水果", kcal:17, unit:"100克" },
+        { id:"f42", name:"苹果", cat:"蔬菜水果", kcal:53, unit:"100克" },
+        { id:"f43", name:"香蕉", cat:"蔬菜水果", kcal:93, unit:"100克" },
+        { id:"f44", name:"橙子", cat:"蔬菜水果", kcal:47, unit:"100克" },
+        { id:"f45", name:"梨", cat:"蔬菜水果", kcal:51, unit:"100克" },
+        { id:"f46", name:"葡萄", cat:"蔬菜水果", kcal:43, unit:"100克" },
+        { id:"f47", name:"西瓜", cat:"蔬菜水果", kcal:31, unit:"100克" },
+        { id:"f48", name:"草莓", cat:"蔬菜水果", kcal:32, unit:"100克" },
+        { id:"f49", name:"猕猴桃", cat:"蔬菜水果", kcal:61, unit:"100克" },
+        { id:"f50", name:"火龙果", cat:"蔬菜水果", kcal:51, unit:"100克" },
+        { id:"f51", name:"可乐", cat:"饮品", kcal:43, unit:"100克" },
+        { id:"f52", name:"雪碧", cat:"饮品", kcal:43, unit:"100克" },
+        { id:"f53", name:"橙汁", cat:"饮品", kcal:47, unit:"100克" },
+        { id:"f54", name:"美式咖啡", cat:"饮品", kcal:3, unit:"100克" },
+        { id:"f55", name:"拿铁", cat:"饮品", kcal:60, unit:"100克" },
+        { id:"f56", name:"珍珠奶茶", cat:"饮品", kcal:90, unit:"100克" },
+        { id:"f57", name:"啤酒", cat:"饮品", kcal:43, unit:"100克" },
+        { id:"f58", name:"薯片", cat:"零食小吃", kcal:548, unit:"100克" },
+        { id:"f59", name:"饼干", cat:"零食小吃", kcal:480, unit:"100克" },
+        { id:"f60", name:"巧克力", cat:"零食小吃", kcal:586, unit:"100克" },
+        { id:"f61", name:"辣条", cat:"零食小吃", kcal:320, unit:"100克" },
+        { id:"f62", name:"汉堡", cat:"零食小吃", kcal:450, unit:"份" },
+        { id:"f63", name:"炸鸡腿", cat:"零食小吃", kcal:320, unit:"份" },
+        { id:"f64", name:"薯条", cat:"零食小吃", kcal:340, unit:"份" },
+        { id:"f65", name:"肉夹馍", cat:"零食小吃", kcal:400, unit:"份" }
+      ];
+      var FOOD_CATS = ["全部","主食","肉蛋奶","蔬菜水果","饮品","零食小吃"];
+      var CAL_PHOTO_MAX = 20;
+      var CAL_PHOTO_MAX_BYTES = 51200;
+      function foodById(id){ var f = null; FOOD_LIB.forEach(function(x){ if(x.id === id) f = x; }); return f; }
+      function calTotalKcal(kcal, unit, amount){ return Math.round(kcal * amount / (unit === "100克" ? 100 : 1)); }
+      function calLogsFor(date){ return (DB.calLogs || []).filter(function(x){ return x.date === date && !x.deleted_at; }); }
+      function calDayTotal(date){ return calLogsFor(date).reduce(function(a,x){ return a + (+x.totalKcal || 0); }, 0); }
+      function calPhotoCount(){ return (DB.calLogs || []).filter(function(x){ return !x.deleted_at && x.photo; }).length; }
+      /* 照片压缩：最长边 480px、JPEG 0.7；超 50KB 再压到 320px/0.6；仍超则不存（回调 null）。 */
+      function compressCalPhoto(file, cb){
+        if(!file || !file.type || file.type.indexOf("image/") !== 0){ cb(null, "notImage"); return; }
+        var img = new Image();
+        var url = URL.createObjectURL(file);
+        img.onload = function(){
+          URL.revokeObjectURL(url);
+          function attempt(maxDim, q){
+            var w = img.naturalWidth || 0, h = img.naturalHeight || 0;
+            if(!w || !h) return "";
+            var s = Math.min(1, maxDim / Math.max(w, h));
+            var c = document.createElement("canvas");
+            c.width = Math.max(1, Math.round(w * s)); c.height = Math.max(1, Math.round(h * s));
+            var ctx = c.getContext("2d"); ctx.drawImage(img, 0, 0, c.width, c.height);
+            return c.toDataURL("image/jpeg", q);
+          }
+          var out = attempt(480, 0.7);
+          if(!out){ cb(null, "bad"); return; }
+          if(out.length > CAL_PHOTO_MAX_BYTES) out = attempt(320, 0.6);
+          if(out.length > CAL_PHOTO_MAX_BYTES){ cb(null, "tooBig"); return; }
+          cb(out, "");
+        };
+        img.onerror = function(){ URL.revokeObjectURL(url); cb(null, "bad"); };
+        img.src = url;
+      }
       /* ================= 健身与饮食 ================= */
       function mealsFor(date){ return DB.meals.filter(function(m){ return m.date === date && !m.deleted_at; }); }
       function mealListHTML(){
@@ -1980,6 +2082,42 @@
             '<button type="button" class="icon-btn" data-action="meal-del" data-id="' + m.id + '" aria-label="删除">×</button></div>';
         });
         return h;
+      }
+      /* v45 饮食热量卡片：放健身与饮食页，与现有饮食记录入口衔接，不另开导航页 */
+      function calListHTML(){
+        var date = ui.calDate, list = calLogsFor(date);
+        if(!list.length) return emptyHTML("今天还没记热量，点「＋ 记热量」选食物记一笔。");
+        var order = ["早餐","午餐","晚餐","加餐"];
+        var h = "";
+        order.forEach(function(meal){
+          var rows = list.filter(function(x){ return x.meal === meal; });
+          if(!rows.length) return;
+          var sub = rows.reduce(function(a,x){ return a + (+x.totalKcal || 0); }, 0);
+          h += '<div class="cal-group-h"><span>' + meal + '</span><span>小计 ' + sub + ' 千卡</span></div>';
+          rows.forEach(function(x){
+            h += '<div class="row-item" data-swipe="cal-del" data-sid="' + x.id + '">' +
+              (x.photo ? '<img class="cal-thumb" src="' + x.photo + '" alt="配图" data-action="cal-view-photo" data-id="' + x.id + '" />' : "") +
+              '<div class="main"><div class="title">' + esc(x.name) + '</div><div class="meta">' + esc(String(x.amount)) + " " + (x.unit === "100克" ? "克" : "份") + " · 约 " + (+x.totalKcal || 0) + " 千卡</div></div>" +
+              '<button type="button" class="btn ghost sm" data-action="cal-edit" data-id="' + x.id + '">编辑</button>' +
+              '<button type="button" class="icon-btn" data-action="cal-del" data-id="' + x.id + '" aria-label="删除">×</button></div>';
+          });
+        });
+        return h;
+      }
+      function calCardHTML(){
+        var date = ui.calDate, total = calDayTotal(date);
+        var isToday = date === todayStr();
+        return '<section class="glass card" style="margin-top:18px" data-test="cal-card"><h2>饮食热量</h2>' +
+          '<p class="hint">选食物记热量，热量是参考值；照片只存本机，不上传。</p>' +
+          '<div class="ana-num" data-test="cal-total">' + total + '<small> 千卡' + (isToday ? " · 今日共计" : " · " + esc(fmtDate(date))) + '</small></div>' +
+          '<div style="margin-bottom:10px"><button type="button" class="btn" data-action="cal-add">＋ 记热量</button></div>' +
+          '<div class="date-nav" style="margin-bottom:8px">' +
+          '<button type="button" class="btn ghost sm" data-action="cal-prev">← 前一天</button>' +
+          '<input type="date" id="calDateInput" value="' + esc(date) + '" />' +
+          '<button type="button" class="btn ghost sm" data-action="cal-next">后一天 →</button>' +
+          '<button type="button" class="btn ghost sm" data-action="cal-today">回到今天</button>' +
+          '<span style="font-size:14px;color:var(--text2)">热量为中国食物成分表通用值（约数），仅供参考，不是医疗建议。</span></div>' +
+          '<div id="calList">' + calListHTML() + "</div></section>";
       }
       /* 快捷记一笔（2026-12-05 简化轮）：模板一键记、常用项目一键记 30 分钟、记一餐 */
       function quickHealthHTML(){
@@ -2028,6 +2166,8 @@
         var wText = wToday.length ? ("今日 " + wMin + " 分钟 · " + wToday.length + " 次") : "今天还没动";
         var mToday = liveList("meals").filter(function(m){ return m.date === t; });
         var mText = mToday.length ? ("今日已记 " + mToday.length + " 餐") : "今天还没记";
+        var calToday = calDayTotal(t);
+        if(calToday) mText += " · 约 " + calToday + " 千卡";
         var sl = (DB.sleeps || []).filter(function(s){ return !s.deleted_at; }).sort(function(a,b){ return a.date < b.date ? 1 : -1; })[0];
         var sText;
         if(!sl) sText = "还没记过睡眠";
@@ -2090,6 +2230,7 @@
           '<button type="button" class="btn ghost sm" data-action="meal-copy-yesterday">复制昨天</button>' +
           '<span style="font-size:14px;color:var(--text2)">' + esc(fmtDate(ui.mealDate)) + "（" + esc(ui.mealDate) + "）</span></div>" +
           '<div id="mealList">' + mealListHTML() + "</div></section>";
+        h += calCardHTML();
         h += sleepCardHTML();
         if(future.length){
           h += foldSectionHTML("food-future", "已提前安排", future.length + " 餐", future.map(function(m){
@@ -2446,7 +2587,7 @@
             '<div class="up-stats">' +
               '<div class="up-stat"><b>406.4 万</b><span>粉丝</span></div>' +
               '<div class="up-stat"><b>2023</b><span>百大 UP 主</span></div>' +
-              '<div class="up-stat"><b>152 条</b><span>视频总数</span></div>' +
+              '<div class="up-stat"><b>151 条</b><span>视频总数</span></div>' +
             '</div>' +
             '<button type="button" class="up-enter" data-action="info-enter-videos">进入视频库 →</button>' +
           '</section>' +
@@ -2571,6 +2712,7 @@
         { key:"memos", label:"快速备忘", title:function(x){ return x.text || ""; } },
         { key:"workouts", label:"健身计划", title:function(x){ return (x.type || "") + " · " + (x.date || ""); } },
         { key:"meals", label:"饮食计划", title:function(x){ return (x.meal || "") + " · " + (x.content || ""); } },
+        { key:"calLogs", label:"饮食热量", title:function(x){ return (x.name || "") + " · 约 " + (+x.totalKcal || 0) + " 千卡"; } },
         { key:"games", label:"游戏娱乐", title:function(x){ return x.name || ""; } },
         { key:"notes", label:"学习资料汇总", title:function(x){ return x.title || ""; } },
         { key:"infos", label:"信息搜集平台", title:function(x){ return x.title || ""; } },
@@ -2589,6 +2731,7 @@
           ["快速备忘", liveList("memos").length + " 条"],
           ["运动记录", liveList("workouts").length + " 条"],
           ["饮食记录", liveList("meals").length + " 条"],
+          ["饮食热量", liveList("calLogs").length + " 条"],
           ["游戏", liveList("games").length + " 个"],
           ["学习资料汇总", liveList("notes").length + " 条"],
           ["搜集的信息", liveList("infos").length + " 条"],
@@ -2724,6 +2867,10 @@
           if(d) d.addEventListener("change", function(){
             if(d.value){ ui.mealDate = d.value; render(); }
           });
+          var cd = document.getElementById("calDateInput");
+          if(cd) cd.addEventListener("change", function(){
+            if(cd.value){ ui.calDate = cd.value; render(); }
+          });
           var inp = document.getElementById("qa-chat-input");
           if(inp){
             inp.addEventListener("keydown", function(e){
@@ -2743,13 +2890,167 @@
         mine: function(){ var a = AFTER[ui.mineTab]; if(a) a(); }
       };
 
+      /* v45 记一餐热量：自定义弹窗（选食物＋份量，或手动填；可拍照存图）。 */
+      function openCalForm(existing){
+        var isEdit = !!existing;
+        var st = {
+          food: existing ? foodById(existing.foodId) : null,
+          custom: !!(existing && !existing.foodId),
+          name: existing ? (existing.name || "") : "",
+          kcal: existing ? (+existing.kcal || 0) : 0,
+          unit: existing ? (existing.unit || "100克") : "100克",
+          amount: existing ? String(existing.amount) : "",
+          photo: existing ? (existing.photo || "") : "",
+          cat: "全部", q: ""
+        };
+        var mealVal = existing ? existing.meal : (function(){ var h = new Date().getHours(); return h < 10 ? "早餐" : (h < 14 ? "午餐" : (h < 20 ? "晚餐" : "加餐")); })();
+        function foodListHTML(){
+          var q = st.q.trim();
+          var rows = FOOD_LIB.filter(function(f){
+            if(st.cat !== "全部" && f.cat !== st.cat) return false;
+            if(q && f.name.indexOf(q) < 0) return false;
+            return true;
+          });
+          if(!rows.length) return '<div class="empty">没有找到“' + esc(q || st.cat) + '”，可以点下面手动填。</div>';
+          return rows.map(function(f){
+            var on = st.food && st.food.id === f.id;
+            return '<button type="button" class="cal-food' + (on ? " on" : "") + '" data-cal-food="' + f.id + '"><span>' + esc(f.name) + '</span><span class="kcal">每' + esc(f.unit) + " " + f.kcal + " 千卡</span></button>";
+          }).join("");
+        }
+        function sumText(){
+          var amt = parseFloat(st.amount);
+          if(st.custom){
+            if(!st.name.trim() || !(+st.kcal > 0) || !(amt > 0)) return "填好食物、热量和份量，这里会算出合计。";
+            return "合计约 " + calTotalKcal(+st.kcal, st.unit, amt) + " 千卡（每" + st.unit + " " + (+st.kcal) + " 千卡 × " + amt + " " + (st.unit === "100克" ? "克" : "份") + "）";
+          }
+          if(!st.food || !(amt > 0)) return "选一种食物、填份量，这里会算出合计。";
+          return "合计约 " + calTotalKcal(st.food.kcal, st.food.unit, amt) + " 千卡（每" + st.food.unit + " " + st.food.kcal + " 千卡 × " + amt + " " + (st.food.unit === "100克" ? "克" : "份") + "）";
+        }
+        function refreshSum(){
+          var sumEl = document.getElementById("cal-sum");
+          if(sumEl) sumEl.textContent = sumText();
+          var unitLab = document.getElementById("cal-unit-lab");
+          if(unitLab) unitLab.textContent = st.custom ? (st.unit === "100克" ? "克" : "份") : (st.food ? (st.food.unit === "100克" ? "克" : "份") : "克");
+        }
+        function refresh(){
+          var listEl = document.getElementById("cal-foods");
+          if(listEl) listEl.innerHTML = foodListHTML();
+          refreshSum();
+          var cust = document.getElementById("cal-custom");
+          if(cust) cust.hidden = !st.custom;
+          var tog = document.getElementById("cal-custom-toggle");
+          if(tog) tog.textContent = st.custom ? "← 回到食物库里选" : "不在库里？手动填食物";
+          var prev = document.getElementById("cal-photo-prev");
+          if(prev) prev.innerHTML = st.photo ? '<img src="' + st.photo + '" alt="已拍的照片" /><div><button type="button" class="btn ghost sm" id="cal-photo-remove">去掉照片</button></div>' : "";
+          var rm = document.getElementById("cal-photo-remove");
+          if(rm) rm.addEventListener("click", function(){ st.photo = ""; var fi = document.getElementById("cal-photo"); if(fi) fi.value = ""; refresh(); });
+        }
+        modalBox.innerHTML = '<div class="mhead"><h3>' + (isEdit ? "编辑热量记录" : "记一餐热量") + '</h3><button type="button" class="modal-x" id="mclose" aria-label="关闭">×</button></div>' +
+          '<form id="mform" novalidate>' +
+          '<div class="field"><label for="cal-meal">餐别</label><select id="cal-meal">' + ["早餐","午餐","晚餐","加餐"].map(function(m){ return '<option value="' + m + '"' + (m === mealVal ? " selected" : "") + ">" + m + "</option>"; }).join("") + "</select></div>" +
+          '<div class="field"><label for="cal-q">搜食物（食物库 65 种）</label><input type="search" id="cal-q" placeholder="比如：米饭、鸡胸肉…" value="" /></div>' +
+          '<div class="chips" id="cal-cats">' + FOOD_CATS.map(function(c){ return '<button type="button" class="chip' + (c === "全部" ? " active" : "") + '" data-cal-cat="' + c + '">' + c + "</button>"; }).join("") + "</div>" +
+          '<div class="cal-food-list" id="cal-foods"></div>' +
+          '<div style="margin:10px 0"><button type="button" class="btn ghost sm" id="cal-custom-toggle">不在库里？手动填食物</button></div>' +
+          '<div id="cal-custom" hidden>' +
+          '<div class="field"><label for="cal-cname">食物名</label><input type="text" id="cal-cname" placeholder="比如：食堂的麻辣烫" /></div>' +
+          '<div class="field"><label for="cal-ckcal">热量（每 100 克 / 每份，千卡）</label><input type="number" id="cal-ckcal" min="0" step="any" placeholder="比如 150" /></div>' +
+          '<div class="field"><label for="cal-cunit">按什么算</label><select id="cal-cunit"><option value="100克">按 100 克算</option><option value="份">按份算</option></select></div>' +
+          "</div>" +
+          '<div class="field"><label for="cal-amount">份量</label><div style="display:flex;gap:8px;align-items:center"><input type="number" id="cal-amount" min="0" step="any" placeholder="比如 200" style="flex:1" /><span id="cal-unit-lab">克</span></div></div>' +
+          '<div class="cal-sum" id="cal-sum"></div>' +
+          '<div class="field"><label for="cal-photo">拍照存图（可选，只存本机）</label><input type="file" id="cal-photo" accept="image/*" capture="environment" /><div class="cal-photo-prev" id="cal-photo-prev"></div><p class="hint" style="margin-top:6px">照片会压缩到 50KB 以内再存；最多存 20 张，满了先删旧的再拍。</p></div>' +
+          '<div class="mfoot"><button type="button" class="btn ghost" id="mcancel">取消</button><button type="submit" class="btn">保存</button></div></form>';
+        overlay.classList.add("open"); document.documentElement.classList.add("modal-open");
+        document.getElementById("mcancel").addEventListener("click", closeModal);
+        document.getElementById("mclose").addEventListener("click", closeModal);
+        if(isEdit){
+          if(st.custom){
+            var cn = document.getElementById("cal-cname"); if(cn) cn.value = st.name;
+            var ck = document.getElementById("cal-ckcal"); if(ck) ck.value = String(st.kcal);
+            var cu = document.getElementById("cal-cunit"); if(cu) cu.value = st.unit;
+          }
+          var am = document.getElementById("cal-amount"); if(am) am.value = st.amount;
+        }
+        refresh();
+        document.getElementById("cal-q").addEventListener("input", function(e){ st.q = e.target.value; refresh(); });
+        document.getElementById("cal-cats").addEventListener("click", function(e){
+          var b = e.target.closest("[data-cal-cat]"); if(!b) return;
+          st.cat = b.getAttribute("data-cal-cat");
+          modalBox.querySelectorAll("[data-cal-cat]").forEach(function(x){ x.classList.toggle("active", x === b); });
+          refresh();
+        });
+        document.getElementById("cal-foods").addEventListener("click", function(e){
+          var b = e.target.closest("[data-cal-food]"); if(!b) return;
+          st.food = foodById(b.getAttribute("data-cal-food")); st.custom = false;
+          st.name = st.food.name; st.kcal = st.food.kcal; st.unit = st.food.unit;
+          refresh();
+        });
+        document.getElementById("cal-custom-toggle").addEventListener("click", function(){
+          st.custom = !st.custom;
+          if(st.custom){ st.food = null; }
+          refresh();
+        });
+        document.getElementById("cal-amount").addEventListener("input", function(e){ st.amount = e.target.value; refreshSum(); });
+        var cnameEl = document.getElementById("cal-cname");
+        if(cnameEl) cnameEl.addEventListener("input", function(e){ st.name = e.target.value; refreshSum(); });
+        var ckcalEl = document.getElementById("cal-ckcal");
+        if(ckcalEl) ckcalEl.addEventListener("input", function(e){ st.kcal = parseFloat(e.target.value) || 0; refreshSum(); });
+        var cunitEl = document.getElementById("cal-cunit");
+        if(cunitEl) cunitEl.addEventListener("change", function(e){ st.unit = e.target.value; refreshSum(); });
+        document.getElementById("cal-photo").addEventListener("change", function(e){
+          var f = e.target.files && e.target.files[0];
+          if(!f) return;
+          if(!st.photo && calPhotoCount() >= CAL_PHOTO_MAX){ toast("照片已存满 " + CAL_PHOTO_MAX + " 张，删掉旧照片再拍"); e.target.value = ""; return; }
+          compressCalPhoto(f, function(dataUrl, err){
+            if(!dataUrl){ toast(err === "tooBig" ? "这张照片压完还是太大，没存上，换一张试试" : "这张照片读不出来，换一张试试"); e.target.value = ""; return; }
+            st.photo = dataUrl; refresh();
+          });
+        });
+        document.getElementById("mform").addEventListener("submit", function(e){
+          e.preventDefault();
+          var meal = document.getElementById("cal-meal").value;
+          var amt = parseFloat(st.amount);
+          if(!(amt > 0)){ toast("没存上：填一下份量"); return; }
+          var entry;
+          if(st.custom){
+            if(!st.name.trim()){ toast("没存上：手动填要写食物名"); return; }
+            if(!(st.kcal > 0)){ toast("没存上：手动填要写热量"); return; }
+            entry = { foodId: "", name: st.name.trim(), kcal: +st.kcal, unit: st.unit };
+          } else {
+            if(!st.food){ toast("没存上：先在上面选一种食物"); return; }
+            entry = { foodId: st.food.id, name: st.food.name, kcal: st.food.kcal, unit: st.food.unit };
+          }
+          var total = calTotalKcal(entry.kcal, entry.unit, amt);
+          if(isEdit){
+            existing.date = ui.calDate; existing.meal = meal;
+            existing.foodId = entry.foodId; existing.name = entry.name; existing.kcal = entry.kcal; existing.unit = entry.unit;
+            existing.amount = amt; existing.totalKcal = total; existing.photo = st.photo;
+            save(); render(); closeModal(); toast("已改成约 " + total + " 千卡");
+          } else {
+            DB.calLogs = DB.calLogs || [];
+            DB.calLogs.push({ id: uid(), date: ui.calDate, meal: meal, foodId: entry.foodId, name: entry.name, kcal: entry.kcal, unit: entry.unit, amount: amt, totalKcal: total, photo: st.photo, createdAt: Date.now() });
+            save(); render(); closeModal(); toast("已记录约 " + total + " 千卡");
+          }
+        });
+      }
+      function viewCalPhoto(id){
+        var c = findItem("calLogs", id);
+        if(!c || !c.photo) return;
+        modalBox.innerHTML = '<div class="mhead"><h3>' + esc(c.name) + ' · 约 ' + (+c.totalKcal || 0) + ' 千卡</h3><button type="button" class="modal-x" id="mclose" aria-label="关闭">×</button></div>' +
+          '<img src="' + c.photo + '" alt="饮食照片" style="width:100%;border-radius:12px" />' +
+          '<div class="mfoot"><button type="button" class="btn" id="mcancel">知道了</button></div>';
+        overlay.classList.add("open"); document.documentElement.classList.add("modal-open");
+        document.getElementById("mcancel").addEventListener("click", closeModal);
+        document.getElementById("mclose").addEventListener("click", closeModal);
+      }
       /* ================= 操作 ================= */
       function currentPeriod(){
         var h = new Date().getHours();
         return h < 12 ? "上午" : (h < 18 ? "下午" : "晚上");
       }
       function doSoftDelete(action, id){
-        var map = { "todo-del":"todos", "memo-del":"memos", "workout-del":"workouts", "meal-del":"meals", "sleep-del":"sleeps", "game-del":"games", "note-del":"notes", "info-del":"infos", "res-del":"resources" };
+        var map = { "todo-del":"todos", "memo-del":"memos", "workout-del":"workouts", "meal-del":"meals", "cal-del":"calLogs", "sleep-del":"sleeps", "game-del":"games", "note-del":"notes", "info-del":"infos", "res-del":"resources" };
         var key = map[action];
         if(!key) return;
         var it = findItem(key, id);
@@ -2862,6 +3163,10 @@
         var d = parseD(ui.mealDate); d.setDate(d.getDate() + days);
         ui.mealDate = dateStr(d); render();
       }
+      function shiftCalDate(days){
+        var d = parseD(ui.calDate); d.setDate(d.getDate() + days);
+        ui.calDate = dateStr(d); render();
+      }
       function exportBackup(){
         var payload = JSON.stringify({ app: "worklife", version: 1, exportedAt: new Date().toISOString(), data: DB }, null, 2);
         var blob = new Blob([payload], { type: "application/json" });
@@ -2889,7 +3194,7 @@
         try{ parsed = JSON.parse(text); }catch(e){ return null; }
         if(!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
         var data = (parsed.data && typeof parsed.data === "object" && !Array.isArray(parsed.data)) ? parsed.data : parsed;
-        var keys = ["todos","memos","workouts","templates","meals","games","notes","infos","resources"];
+        var keys = ["todos","memos","workouts","templates","meals","calLogs","games","notes","infos","resources"];
         var b = blankData(), found = 0;
         for(var i = 0; i < keys.length; i++){
           var k = keys[i];
@@ -3119,6 +3424,14 @@
           toast(added ? "已把昨天的 " + added + " 餐复制到今天" : "今天这几餐都已经记过了");
           return;
         }
+
+        if(action === "cal-add"){ openCalForm(null); return; }
+        if(action === "cal-edit"){ var c0 = findItem("calLogs", id); if(c0) openCalForm(c0); return; }
+        if(action === "cal-del"){ doSoftDelete("cal-del", id); return; }
+        if(action === "cal-prev"){ shiftCalDate(-1); return; }
+        if(action === "cal-next"){ shiftCalDate(1); return; }
+        if(action === "cal-today"){ ui.calDate = todayStr(); render(); return; }
+        if(action === "cal-view-photo"){ viewCalPhoto(id); return; }
 
         if(action === "sleep-add"){
           var wasCkS = checkinDoneToday();
@@ -3414,7 +3727,7 @@
         }
         if(action === "info-check-update"){
           modalBox.innerHTML = '<div class="mhead"><h3>检查更新</h3><button type="button" class="modal-x" id="mclose" aria-label="关闭">×</button></div>' +
-            '<p>当前数据版本：<b>' + dataVersion() + '</b>，共 36 条竞赛 / 考研 / 保研信息 + 181 条 B 站视频（取景框看世界 152 条＋依问三不知 29 条）+ 154 条学习资料，每条都标了更新日期。</p>' +
+            '<p>当前数据版本：<b>' + dataVersion() + '</b>，共 36 条竞赛 / 考研 / 保研信息 + 180 条 B 站视频（取景框看世界 151 条＋依问三不知 29 条）+ 154 条学习资料，每条都标了更新日期。</p>' +
             '<p>联网时 App 打开会自动拉同目录的更新数据文件，拉不到就用内置数据；顶部「刷新」按钮可以手动再检查一次。个人数据（待办、健身、饮食、游戏、备忘）只存本机浏览器，不上传。</p>' +
             '<div class="mfoot"><button type="button" class="btn ghost" id="mcancel">关闭</button>' +
             '<button type="button" class="btn" id="mrefresh">刷新页面</button></div>';
@@ -3750,7 +4063,7 @@
       });
 
       /* ================= 信息平台种子数据（助手搜集，2026-12-04 核实） =================
-         规则：36 条文字信息（seed-info-序号）+ 181 条 B 站视频（取景框看世界 152 条＋依问三不知 29 条，seed-video-序号）
+         规则：36 条文字信息（seed-info-序号）+ 180 条 B 站视频（取景框看世界 151 条＋依问三不知 29 条，seed-video-序号）
          都是内置参考内容，按固定 id 管理，共用同一套自动补齐 / 永久删除不复活机制。
          每次打开、清空数据、导入备份、恢复快照后都会自动补齐缺失的内置条目，
          不再用一次性标记拦截——旧逻辑只要标记被写上、数据却被清空/导入/恢复弄丢，
@@ -3759,18 +4072,18 @@
          settings.seedInfoDismissed，不自动复活，信息页有「恢复内置信息」可一键找回。
          所有条目截止时间一律留空，时间只写在简介里并注明以官网通知为准。 */
       /* SEED_INFOS 已拆到 seeds.js（懒加载） */
-      /* 「取景框看世界」视频种子（B站 UID 40427625，2026-12-03 逐条核实为本人投稿，共 151 条；2026-12-11 追加 1 条（BV1yPCJzWEcv，view 接口核对作者），共 152 条；
+      /* 「取景框看世界」视频种子（B站 UID 40427625，2026-12-03 逐条核实为本人投稿，共 151 条；2026-12-11 追加 1 条（BV1yPCJzWEcv，view 接口核对作者），共 152 条；2026-12-12 该条被 UP 主设为仅自见，已移除，共 151 条；
          c=分类 t=标题 bv=BV号 d=发布日期 dur=时长 p=播放量 desc=简介（截前120字，空=UP主未填） cover=封面图地址。
          前 45 条保持旧版顺序不变（老用户已有条目不错位），其余 106 条按搜集文件顺序追加在后。） */
-      /* 「依问三不知」视频种子（B站 mid 286115614，2026-12-11 空间接口逐条核对作者，共 29 条；与取景框 152 条放一起、按分类分组；种子条目带 src 字段，合并时来源写“依问三不知 · B站”。） */
+      /* 「依问三不知」视频种子（B站 mid 286115614，2026-12-11 空间接口逐条核对作者，共 29 条；与取景框 151 条放一起、按分类分组；种子条目带 src 字段，合并时来源写“依问三不知 · B站”。） */
       /* SEED_VIDEOS 已拆到 seeds.js（懒加载） */
-      /* 数据版本：种子内容（36 条文字信息 + 181 条视频）的发布日期，随每日重新发布一起更新 */
+      /* 数据版本：种子内容（36 条文字信息 + 180 条视频）的发布日期，随每日重新发布一起更新 */
       /* 学习资料平台种子：154 条资料（考研真题 21 / 考研电子书 1 / 四六级真题 32 / 英语学习 4 / 名校期中期末试卷 22 / 专业试卷 48 / 大学资料 2 / 考证备考 6 / PPT模板 4 / 竞赛活动 3 / 求职就业 2 / 中学高考 3 / 纪录片 1 / 效率工具 5；PDF 直链 110、网页版 6、仓库/目录入口 3、网站 5、Word 直链 4、网盘 26），2026-12-04 逐条核实；夸克 26 条 2026-12-06 真机浏览器逐条验活 */
       /* SEED_RESOURCES 已拆到 seeds.js（懒加载） */
       /* 数据版本 已拆到 seeds.js（懒加载） */
 
       /* ---- 种子懒加载（seeds.js 只有 data.json 拉不到且本地库缺种子时才加载） ---- */
-      var SEED_EXPECTED = { infos: 36, videos: 181, resources: 154 }; /* 内置种子条数；种子增减时同步改 */
+      var SEED_EXPECTED = { infos: 36, videos: 180, resources: 154 }; /* 内置种子条数；种子增减时同步改 */
       function seedsNeeded(){
         var cI = 0, cV = 0, cR = 0, cN = 0;
         (DB.infos || []).forEach(function(i){

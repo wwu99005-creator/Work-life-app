@@ -239,6 +239,17 @@
       .meal-slot{ display:flex; align-items:center; gap:12px; padding:13px 10px; border-radius:14px; }
       .meal-slot:hover{ background:var(--hover); }
       .meal-slot .ic{ flex:0 0 40px; width:40px; height:40px; border-radius:12px; background:var(--hover); display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:700; color:var(--accent-ink); }
+      .cal-group-h{ display:flex; justify-content:space-between; align-items:center; padding:10px 10px 2px; font-size:14px; font-weight:700; }
+      .cal-group-h span:last-child{ color:var(--text2); font-weight:600; }
+      .cal-thumb{ flex:0 0 44px; width:44px; height:44px; object-fit:cover; border-radius:10px; }
+      .cal-food-list{ max-height:220px; overflow:auto; border:1px solid var(--stroke); border-radius:12px; margin-top:8px; }
+      .cal-food{ display:flex; justify-content:space-between; gap:10px; width:100%; text-align:left; padding:10px 12px; background:none; border:0; border-bottom:1px solid var(--stroke); font-size:14.5px; color:var(--text); }
+      .cal-food:last-child{ border-bottom:0; }
+      .cal-food.on{ background:var(--sel-bg); color:var(--sel-fg); font-weight:700; }
+      .cal-food .kcal{ color:var(--text2); font-size:13px; white-space:nowrap; }
+      .cal-food.on .kcal{ color:var(--sel-fg); }
+      .cal-sum{ font-size:16px; font-weight:700; padding:10px 12px; border-radius:12px; background:var(--hover); margin:4px 0 12px; }
+      .cal-photo-prev img{ max-width:100%; border-radius:12px; margin-top:8px; }
       .date-nav{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
       .date-nav input[type="date"]{ padding:8px 12px; border-radius:12px; border:1px solid var(--stroke); background:var(--input); }
       .game-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; align-items:start; }
@@ -1644,7 +1655,7 @@
       }
     </style>
   <!-- GAME-ICONS-V2: 12 preset games, real icons now in icons.js (lazy, 80px) -->
-  <meta name="app-version" content="20261211-1656-v44">
+  <meta name="app-version" content="20261211-2012-v45">
   </head>
   <body>
     <div class="statusbar"><span class="save-status" id="saveStatus"><span class="dot" aria-hidden="true"></span><span id="saveStatusText">已保存 ✓</span><button type="button" id="saveRetry" hidden>重试</button></span></div>
