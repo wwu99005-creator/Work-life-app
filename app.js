@@ -13,7 +13,7 @@
       var STORAGE_OK = checkStorage();
       function blankData(){
         return {
-          todos: [], memos: [], workouts: [], templates: [], meals: [], calLogs: [], games: [],
+          todos: [], memos: [], workouts: [], templates: [], meals: [], calLogs: [], focusLogs: [], moodLogs: [], games: [],
           notes: [], infos: [], resources: [], moods: {},
           news: [], sleeps: [],
           qaChat: [], qaAvatar: 0,
@@ -37,7 +37,7 @@
       /* v36 保存回执：显示真实写入时间＋本地条目数，不再是写死的一句话 */
       function savedCount(){
         var n = 0;
-        ["todos","memos","workouts","meals","calLogs","sleeps","games","notes"].forEach(function(k){ n += liveList(k).length; });
+        ["todos","memos","workouts","meals","calLogs","focusLogs","moodLogs","sleeps","games","notes"].forEach(function(k){ n += liveList(k).length; });
         return n;
       }
       function savedAtText(){
@@ -1012,6 +1012,10 @@
         return '<section class="glass card home-hero"><div class="greet">世界很大，先照顾好自己。</div>' +
           '<div class="hero-date">' + esc(dateLine) + (overdue ? ' <span class="tag red">有 ' + overdue + ' 条待办已过期</span>' : "") + "</div></section>" +
           homeIntroHTML() +
+          '<section class="glass card home-theme-strip" data-test="home-theme-strip" style="margin-bottom:10px;padding-top:12px;padding-bottom:12px">' +
+            '<div class="hts-head"><span class="hts-title">外观主题</span><span class="hts-cur">当前：' + styleName(styleSetting()) + '</span></div>' +
+            themePillHTML() +
+          "</section>" +
           capsulesHTML() +
           newsHTML() +
           todaySummaryHTML() +
@@ -1024,10 +1028,6 @@
               '<button type="button" class="btn" data-action="memo-add">记下</button></div>' +
               '<div id="homeMemos" style="margin-top:8px">' + homeMemosHTML() + "</div></section>" +
           "</div>" +
-          '<section class="glass card home-theme-strip" data-test="home-theme-strip" style="margin-bottom:10px;padding-top:12px;padding-bottom:12px">' +
-            '<div class="hts-head"><span class="hts-title">外观主题</span><span class="hts-cur">当前：' + styleName(styleSetting()) + '</span></div>' +
-            themePillHTML() +
-          "</section>" +
           foldSectionHTML("home-week", "本周总结", weekFoldText(),
             '<div data-test="weekly-summary">' + weekSummaryHTML() + "</div>", "margin-bottom:10px;padding-top:12px;padding-bottom:12px") +
           foldSectionHTML("home-more", "更多", "4 个模块摘要 · 今天的状态",
@@ -1076,6 +1076,7 @@
           '<button type="button" class="btn" data-action="todo-add">＋ 添加待办</button>') + introHTML("plan");
         h += '<div class="stack">';
         h += '<section class="glass card">' + calendarHTML() + "</section>";
+        h += pomoCardHTML();
         h += '<section class="glass card" data-test="fb-todo-card" style="margin-top:18px"><h2>本周反馈</h2><div class="ana-advice" style="margin-top:0" data-test="fb-todo">' + esc(todoFeedback()) + "</div></section>";
         if(overdue.length){
           h += '<section class="glass card"><h2>已过期未完成（置顶）</h2><p class="hint">之前没做完的，先处理或者删掉。</p>' +
@@ -2232,6 +2233,7 @@
           '<div id="mealList">' + mealListHTML() + "</div></section>";
         h += calCardHTML();
         h += sleepCardHTML();
+        h += moodLogCardHTML();
         if(future.length){
           h += foldSectionHTML("food-future", "已提前安排", future.length + " 餐", future.map(function(m){
             return '<div class="row-item"><div class="main"><div class="title">' + esc(m.meal) + " · " + esc(m.content) + '</div><div class="meta">' + esc(fmtDate(m.date)) + "（" + esc(m.date) + "）" + (m.eaten ? " · 已吃" : "") + "</div></div>" +
@@ -2239,6 +2241,350 @@
           }).join(""), "margin-top:18px");
         }
         return h;
+      }
+
+      /* ================= v46 番茄专注钟（今日计划页） =================
+         计时用时间戳算（endAt - now），切后台/锁屏回来不会错；运行态存独立键，
+         刷新/重开恢复；完成一轮专注记一条 DB.focusLogs，只存本地、不登录。 */
+      var POMO_PRESETS = [ { focus: 25, rest: 5 }, { focus: 45, rest: 10 }, { focus: 50, rest: 10 } ];
+      var POMO_KEY = "worklife.pomo.v1";
+      var pomo = { preset: 0, phase: "idle", running: false, endAt: 0, remainMs: 25 * 60000, totalMs: 25 * 60000, round: 1, taskId: "", taskTitle: "" };
+      var pomoTimer = null, pomoAudio = null;
+      function pomoPreset(){ return POMO_PRESETS[pomo.preset] || POMO_PRESETS[0]; }
+      function pomoFmt(ms){
+        var s = Math.max(0, Math.ceil(ms / 1000));
+        var m = Math.floor(s / 60), ss = s % 60;
+        return (m < 10 ? "0" : "") + m + ":" + (ss < 10 ? "0" : "") + ss;
+      }
+      function pomoRemain(){
+        if(pomo.running) return Math.max(0, pomo.endAt - Date.now());
+        return Math.max(0, pomo.remainMs);
+      }
+      function pomoSaveState(){
+        try{ localStorage.setItem(POMO_KEY, JSON.stringify(pomo)); }catch(e){}
+      }
+      function pomoPhaseText(){
+        if(pomo.phase === "focus") return pomo.running ? "专注中" : "专注已暂停";
+        if(pomo.phase === "rest") return pomo.running ? "休息中" : "休息已暂停";
+        return "准备开始";
+      }
+      function focusLogsFor(date){ return (DB.focusLogs || []).filter(function(x){ return x.date === date && !x.deleted_at; }); }
+      function pomoRecordFocus(endedAt){
+        DB.focusLogs = DB.focusLogs || [];
+        DB.focusLogs.push({ id: uid(), date: dateStr(new Date(endedAt)), minutes: pomoPreset().focus, taskTitle: pomo.taskTitle || "", endedAt: endedAt, createdAt: Date.now() });
+        save();
+      }
+      function pomoBeep(){
+        try{
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if(AC){
+            if(!pomoAudio) pomoAudio = new AC();
+            if(pomoAudio.state === "suspended") pomoAudio.resume();
+            var t0 = pomoAudio.currentTime;
+            [0, 0.28, 0.56].forEach(function(off){
+              var o = pomoAudio.createOscillator(), g = pomoAudio.createGain();
+              o.type = "sine"; o.frequency.value = 880;
+              g.gain.setValueAtTime(0.0001, t0 + off);
+              g.gain.exponentialRampToValueAtTime(0.25, t0 + off + 0.03);
+              g.gain.exponentialRampToValueAtTime(0.0001, t0 + off + 0.22);
+              o.connect(g); g.connect(pomoAudio.destination);
+              o.start(t0 + off); o.stop(t0 + off + 0.25);
+            });
+          }
+        }catch(e){}
+        try{ if(navigator.vibrate) navigator.vibrate([200, 100, 200]); }catch(e){}
+      }
+      function pomoPaint(){
+        var t = document.getElementById("pomoTime");
+        if(t) t.textContent = pomoFmt(pomoRemain());
+        var bar = document.getElementById("pomoBarFill");
+        if(bar){
+          var pct = pomo.totalMs > 0 ? Math.min(100, Math.max(0, (1 - pomoRemain() / pomo.totalMs) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + "%";
+        }
+        var ph = document.getElementById("pomoPhase");
+        if(ph) ph.textContent = pomoPhaseText() + " · 第 " + pomo.round + " 轮" + (pomo.taskTitle ? " · " + pomo.taskTitle : "");
+      }
+      function pomoStopLoop(){
+        if(pomoTimer){ clearInterval(pomoTimer); pomoTimer = null; }
+      }
+      function pomoStartLoop(){
+        pomoStopLoop();
+        if(pomo.running) pomoTimer = setInterval(pomoTick, 250);
+      }
+      function pomoTick(){
+        if(!pomo.running) return;
+        if(Date.now() >= pomo.endAt){ pomoCompletePhase(); return; }
+        pomoPaint();
+      }
+      function pomoCompletePhase(){
+        var endedAt = pomo.endAt || Date.now();
+        pomoStopLoop();
+        if(pomo.phase === "focus"){
+          pomoRecordFocus(endedAt);
+          pomo.phase = "rest";
+          pomo.totalMs = pomoPreset().rest * 60000;
+          pomo.remainMs = pomo.totalMs;
+          pomo.endAt = Date.now() + pomo.totalMs;
+          pomo.running = true;
+          pomoSaveState();
+          pomoBeep();
+          toast("专注完成，已记一轮，休息 " + pomoPreset().rest + " 分钟");
+          pomoStartLoop();
+        } else if(pomo.phase === "rest"){
+          pomo.phase = "idle";
+          pomo.round += 1;
+          pomo.running = false;
+          pomo.totalMs = pomoPreset().focus * 60000;
+          pomo.remainMs = pomo.totalMs;
+          pomo.endAt = 0;
+          pomoSaveState();
+          pomoBeep();
+          toast("休息结束，准备下一轮专注");
+        }
+        if(current === "plan") render();
+      }
+      function pomoStart(){
+        if(pomo.phase === "idle"){
+          pomo.phase = "focus";
+          pomo.totalMs = pomoPreset().focus * 60000;
+          pomo.remainMs = pomo.totalMs;
+        }
+        pomo.endAt = Date.now() + pomo.remainMs;
+        pomo.running = true;
+        pomoSaveState();
+        pomoStartLoop();
+        /* 在开始按钮的手势里预热音频，结束时蜂鸣才响得出来 */
+        try{
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if(AC){ if(!pomoAudio) pomoAudio = new AC(); if(pomoAudio.state === "suspended") pomoAudio.resume(); }
+        }catch(e){}
+        if(current === "plan") render();
+      }
+      function pomoPause(){
+        if(!pomo.running) return;
+        pomo.remainMs = Math.max(0, pomo.endAt - Date.now());
+        pomo.running = false;
+        pomo.endAt = 0;
+        pomoStopLoop();
+        pomoSaveState();
+        if(current === "plan") render();
+      }
+      function pomoReset(){
+        pomoStopLoop();
+        pomo.phase = "idle";
+        pomo.running = false;
+        pomo.endAt = 0;
+        pomo.round = 1;
+        pomo.totalMs = pomoPreset().focus * 60000;
+        pomo.remainMs = pomo.totalMs;
+        pomoSaveState();
+        if(current === "plan") render();
+      }
+      function pomoSetPreset(i){
+        if(pomo.running || pomo.phase !== "idle"){ toast("先重置，再换时长"); return; }
+        pomo.preset = i;
+        pomo.totalMs = pomoPreset().focus * 60000;
+        pomo.remainMs = pomo.totalMs;
+        pomoSaveState();
+        if(current === "plan") render();
+      }
+      function pomoLoadState(){
+        try{
+          var raw = localStorage.getItem(POMO_KEY);
+          if(!raw) return;
+          var s = JSON.parse(raw);
+          if(!s || typeof s !== "object") return;
+          pomo.preset = (s.preset >= 0 && s.preset < POMO_PRESETS.length) ? s.preset : 0;
+          pomo.phase = (s.phase === "focus" || s.phase === "rest") ? s.phase : "idle";
+          pomo.round = Math.max(1, +s.round || 1);
+          pomo.taskId = s.taskId || "";
+          pomo.taskTitle = s.taskTitle || "";
+          pomo.totalMs = +s.totalMs || pomoPreset().focus * 60000;
+          pomo.remainMs = +s.remainMs || pomo.totalMs;
+          pomo.endAt = +s.endAt || 0;
+          pomo.running = !!s.running && pomo.phase !== "idle" && pomo.endAt > 0;
+          if(pomo.running && Date.now() >= pomo.endAt){
+            /* 离开期间到点：补记这一轮，停在下一阶段等用户回来，不连环补 */
+            var endedAt = pomo.endAt;
+            pomo.running = false;
+            pomo.endAt = 0;
+            if(pomo.phase === "focus"){
+              pomoRecordFocus(endedAt);
+              pomo.phase = "rest";
+              pomo.totalMs = pomoPreset().rest * 60000;
+              pomo.remainMs = pomo.totalMs;
+              setTimeout(function(){ toast("离开期间专注已完成，已记一轮"); }, 900);
+            } else {
+              pomo.phase = "idle";
+              pomo.round += 1;
+              pomo.totalMs = pomoPreset().focus * 60000;
+              pomo.remainMs = pomo.totalMs;
+              setTimeout(function(){ toast("休息已结束，准备下一轮专注"); }, 900);
+            }
+            pomoSaveState();
+          } else if(pomo.running){
+            pomoStartLoop();
+          }
+        }catch(e){}
+      }
+      document.addEventListener("visibilitychange", function(){
+        if(!document.hidden && pomo.running) pomoTick();
+      });
+      function pomoWeekHTML(){
+        var days = [], max = 0;
+        for(var i = 6; i >= 0; i--){
+          var d = new Date(); d.setDate(d.getDate() - i);
+          var ds = dateStr(d);
+          var mins = focusLogsFor(ds).reduce(function(a,x){ return a + (+x.minutes || 0); }, 0);
+          days.push({ ds: ds, mins: mins, wd: "日一二三四五六"[d.getDay()] });
+          if(mins > max) max = mins;
+        }
+        return '<div class="pomo-week" data-test="pomo-week">' + days.map(function(x){
+          var h = max > 0 ? Math.max(4, Math.round(x.mins / max * 100)) : 4;
+          return '<div class="pomo-day' + (x.ds === todayStr() ? " today" : "") + '"><span class="pomo-day-min">' + (x.mins || "") + '</span><span class="pomo-day-barwrap"><i class="pomo-day-bar" style="height:' + h + '%"></i></span><span class="pomo-day-lab">周' + x.wd + "</span></div>";
+        }).join("") + "</div>";
+      }
+      function pomoCardHTML(){
+        var today = todayStr();
+        var logs = focusLogsFor(today).slice().sort(function(a,b){ return (a.endedAt || 0) - (b.endedAt || 0); });
+        var totalMin = logs.reduce(function(a,x){ return a + (+x.minutes || 0); }, 0);
+        var tasks = todosFor(today).filter(function(t){ return !t.done; });
+        var pct = pomo.totalMs > 0 ? Math.min(100, Math.max(0, (1 - pomoRemain() / pomo.totalMs) * 100)) : 0;
+        var mainBtn;
+        if(pomo.running) mainBtn = '<button type="button" class="btn" data-action="pomo-pause">暂停</button>';
+        else if(pomo.phase === "idle") mainBtn = '<button type="button" class="btn" data-action="pomo-start">开始专注</button>';
+        else mainBtn = '<button type="button" class="btn" data-action="pomo-start">继续' + (pomo.phase === "rest" ? "休息" : "专注") + "</button>";
+        var h = '<section class="glass card" data-test="pomo-card"><h2>番茄专注钟</h2>' +
+          '<p class="hint">专注一轮、休息一下，完成自动记一笔。切到后台或锁屏，回来时间不会错。</p>' +
+          '<div class="chips pomo-presets">' + POMO_PRESETS.map(function(p, i){
+            return '<button type="button" class="chip' + (pomo.preset === i ? " active" : "") + '" data-action="pomo-preset" data-i="' + i + '">' + p.focus + " 分钟专注 · " + p.rest + " 分钟休息</button>";
+          }).join("") + "</div>" +
+          '<div class="pomo-taskrow"><label for="pomoTask">关联今日任务（可选）</label>' +
+          '<select id="pomoTask" data-change="pomo-task"><option value="">不关联任务</option>' +
+          tasks.map(function(t){ return '<option value="' + esc(t.id) + '"' + (pomo.taskId === t.id ? " selected" : "") + ">" + esc(t.title) + "</option>"; }).join("") +
+          "</select></div>" +
+          '<div class="pomo-clock"><div class="pomo-time" id="pomoTime" data-test="pomo-time">' + pomoFmt(pomoRemain()) + "</div>" +
+          '<div class="pomo-phase" id="pomoPhase">' + pomoPhaseText() + " · 第 " + pomo.round + " 轮" + (pomo.taskTitle ? " · " + esc(pomo.taskTitle) : "") + "</div>" +
+          '<div class="pomo-bar"><i id="pomoBarFill" style="width:' + pct.toFixed(1) + '%"></i></div></div>' +
+          '<div class="pomo-ops">' + mainBtn +
+          (pomo.phase === "rest" ? '<button type="button" class="btn ghost" data-action="pomo-skip-rest">跳过休息</button>' : "") +
+          '<button type="button" class="btn ghost" data-action="pomo-reset">重置</button></div>' +
+          '<div class="pomo-stats" data-test="pomo-stats">今日专注 <b>' + totalMin + " 分钟</b> · 完成 <b>" + logs.length + " 轮</b></div>" +
+          pomoWeekHTML();
+        if(logs.length){
+          h += '<div class="pomo-logs">' + logs.map(function(x){
+            var d = new Date(x.endedAt || x.createdAt || Date.now());
+            var hh = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+            return '<div class="row-item" data-swipe="focus-del" data-sid="' + x.id + '"><div class="main"><div class="title">' + (+x.minutes || 0) + " 分钟专注" + (x.taskTitle ? " · " + esc(x.taskTitle) : "") + '</div><div class="meta">' + hh + " 完成</div></div>" +
+              '<button type="button" class="icon-btn" data-action="focus-del" data-id="' + x.id + '" aria-label="删除专注记录">×</button></div>';
+          }).join("") + "</div>";
+        }
+        return h + "</section>";
+      }
+      pomoLoadState();
+
+      /* ================= v46 心情/能量打卡（健身与饮食页） =================
+         每天一条 DB.moodLogs，只存本地；日常记录，不是医疗/心理诊断。
+         与首页三选一状态卡（DB.moods）分开存，保存今日打卡时同步首页状态。 */
+      var MOOD_LEVELS = ["很差", "不太好", "一般", "不错", "很好"];
+      var moodDraft = { date: "", mood: 0, energy: 0, note: "", recId: "", recUpdatedAt: 0 };
+      function moodLogFor(date){
+        return (DB.moodLogs || []).filter(function(x){ return x.date === date && !x.deleted_at; })[0] || null;
+      }
+      function moodFaceSVG(level){
+        /* 原创简单脸：圆脸＋两眼＋嘴弧，弧度随档位变，不搬官方表情原图 */
+        var mouth = ["M14 27 Q20 21 26 27", "M14 26 Q20 23 26 26", "M14 25 L26 25", "M14 23 Q20 28 26 23", "M13 22 Q20 30 27 22"][level - 1];
+        return '<svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true" focusable="false">' +
+          '<circle cx="20" cy="20" r="16" fill="none" stroke="currentColor" stroke-width="2.4"/>' +
+          '<circle cx="14" cy="16" r="1.9" fill="currentColor"/><circle cx="26" cy="16" r="1.9" fill="currentColor"/>' +
+          '<path d="' + mouth + '" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+      }
+      function moodDraftSync(){
+        var today = todayStr();
+        var rec = moodLogFor(today);
+        var recId = rec ? rec.id : "";
+        var recUp = rec ? (rec.updatedAt || rec.createdAt || 0) : 0;
+        /* 记录被外部改动（导入备份、回收站恢复）时草稿跟着重同步；
+           自己未保存的点选不动记录，不会被冲掉 */
+        if(moodDraft.date === today && moodDraft.recId === recId && moodDraft.recUpdatedAt === recUp) return;
+        moodDraft = { date: today, mood: rec ? (+rec.mood || 0) : 0, energy: rec ? (+rec.energy || 0) : 0, note: rec ? (rec.note || "") : "", recId: recId, recUpdatedAt: recUp };
+      }
+      function moodPaint(){
+        document.querySelectorAll('[data-action="mood-pick"]').forEach(function(b){
+          b.classList.toggle("on", +b.getAttribute("data-v") === moodDraft.mood);
+        });
+        document.querySelectorAll('[data-action="energy-pick"]').forEach(function(b){
+          b.classList.toggle("on", +b.getAttribute("data-v") === moodDraft.energy);
+        });
+      }
+      function moodWeekHTML(){
+        var days = [], moodSum = 0, moodN = 0, enSum = 0, enN = 0;
+        for(var i = 6; i >= 0; i--){
+          var d = new Date(); d.setDate(d.getDate() - i);
+          var ds = dateStr(d);
+          var rec = moodLogFor(ds);
+          days.push({ ds: ds, wd: "日一二三四五六"[d.getDay()], mood: rec ? (+rec.mood || 0) : 0, energy: rec ? (+rec.energy || 0) : 0 });
+          if(rec){ moodSum += +rec.mood || 0; moodN++; enSum += +rec.energy || 0; enN++; }
+        }
+        return '<div class="mood-week" data-test="mood-week">' + days.map(function(x){
+          return '<div class="mood-day' + (x.ds === todayStr() ? " today" : "") + '">' +
+            '<span class="mood-bars"><i class="mood-bar m" style="height:' + (x.mood ? x.mood * 20 : 4) + '%"></i><i class="mood-bar e" style="height:' + (x.energy ? x.energy * 20 : 4) + '%"></i></span>' +
+            '<span class="mood-day-lab">周' + x.wd + "</span></div>";
+        }).join("") + "</div>" +
+        '<div class="mood-legend"><span><i class="mood-dot m"></i>心情</span><span><i class="mood-dot e"></i>能量</span>' +
+        (moodN ? '<span class="mood-avg">近 7 天平均心情 ' + (moodSum / moodN).toFixed(1) + " · 平均能量 " + (enSum / enN).toFixed(1) + "</span>" : '<span class="mood-avg">近 7 天还没记过</span>') + "</div>";
+      }
+      function moodLogCardHTML(){
+        moodDraftSync();
+        var today = todayStr();
+        var rec = moodLogFor(today);
+        var hist = (DB.moodLogs || []).filter(function(x){ return !x.deleted_at; })
+          .slice().sort(function(a,b){ return a.date < b.date ? 1 : -1; }).slice(0, 10);
+        var h = '<section class="glass card" style="margin-top:18px" data-test="mood-card"><h2>心情与能量</h2>' +
+          '<p class="hint">每天记一下心情和能量，看看一周的变化。这是日常记录，不是医疗或心理诊断。</p>' +
+          '<div class="moodlog-lab">今天心情怎么样？</div>' +
+          '<div class="mood-faces">' + MOOD_LEVELS.map(function(lab, i){
+            var v = i + 1;
+            return '<button type="button" class="mood-face-btn' + (moodDraft.mood === v ? " on" : "") + '" data-action="mood-pick" data-v="' + v + '" aria-label="心情：' + lab + '">' + moodFaceSVG(v) + "<span>" + lab + "</span></button>";
+          }).join("") + "</div>" +
+          '<div class="moodlog-lab">今天能量怎么样？<span class="moodlog-lab-sub">1 很低 · 5 很足</span></div>' +
+          '<div class="energy-row">' + [1,2,3,4,5].map(function(v){
+            return '<button type="button" class="energy-btn' + (moodDraft.energy === v ? " on" : "") + '" data-action="energy-pick" data-v="' + v + '" aria-label="能量 ' + v + '">' + v + "</button>";
+          }).join("") + "</div>" +
+          '<div class="mood-note"><input id="moodNote" type="text" maxlength="60" placeholder="一句话备注（可选），比如：下午跑完步很舒服" value="' + esc(moodDraft.note) + '" /></div>' +
+          '<div class="mood-ops"><button type="button" class="btn" data-action="mood-save">' + (rec ? "更新今日打卡" : "保存今日打卡") + "</button>" +
+          (rec ? '<button type="button" class="btn ghost" data-action="mood-del" data-id="' + rec.id + '">删除今日打卡</button>' : "") + "</div>" +
+          moodWeekHTML();
+        if(hist.length){
+          h += '<div class="mood-hist">' + hist.map(function(x){
+            return '<div class="row-item" data-swipe="mood-del" data-sid="' + x.id + '"><div class="main"><div class="title">' + esc(fmtDate(x.date)) + " · 心情" + esc(MOOD_LEVELS[(+x.mood || 3) - 1] || "") + " · 能量 " + (+x.energy || 0) + "</div>" +
+              (x.note ? '<div class="meta">' + esc(x.note) + "</div>" : "") + "</div>" +
+              '<button type="button" class="icon-btn" data-action="mood-del" data-id="' + x.id + '" aria-label="删除打卡">×</button></div>';
+          }).join("") + "</div>";
+        }
+        return h + "</section>";
+      }
+      function moodSave(){
+        moodDraftSync();
+        if(!moodDraft.mood){ toast("先选一下今天的心情"); return; }
+        if(!moodDraft.energy){ toast("再选一下今天的能量"); return; }
+        var noteEl = document.getElementById("moodNote");
+        var note = noteEl ? noteEl.value.trim() : moodDraft.note;
+        var today = todayStr();
+        var rec = moodLogFor(today);
+        DB.moodLogs = DB.moodLogs || [];
+        if(rec){
+          rec.mood = moodDraft.mood; rec.energy = moodDraft.energy; rec.note = note; rec.updatedAt = Date.now();
+        } else {
+          DB.moodLogs.push({ id: uid(), date: today, mood: moodDraft.mood, energy: moodDraft.energy, note: note, createdAt: Date.now(), updatedAt: Date.now() });
+        }
+        moodDraft.note = note;
+        /* 同步首页三选一状态卡，首页星期圆点跟着亮 */
+        DB.moods = DB.moods || {};
+        DB.moods[today] = moodDraft.mood >= 4 ? "good" : (moodDraft.mood === 3 ? "ok" : "tired");
+        save(); render();
+        toast(rec ? "今日打卡已更新" : "今日打卡已保存");
       }
 
       /* ================= 游戏娱乐 ================= */
@@ -2713,6 +3059,8 @@
         { key:"workouts", label:"健身计划", title:function(x){ return (x.type || "") + " · " + (x.date || ""); } },
         { key:"meals", label:"饮食计划", title:function(x){ return (x.meal || "") + " · " + (x.content || ""); } },
         { key:"calLogs", label:"饮食热量", title:function(x){ return (x.name || "") + " · 约 " + (+x.totalKcal || 0) + " 千卡"; } },
+        { key:"focusLogs", label:"专注记录", title:function(x){ return (+x.minutes || 0) + " 分钟专注 · " + (x.date || ""); } },
+        { key:"moodLogs", label:"心情打卡", title:function(x){ return (x.date || "") + " · 心情 " + (+x.mood || 0) + " · 能量 " + (+x.energy || 0); } },
         { key:"games", label:"游戏娱乐", title:function(x){ return x.name || ""; } },
         { key:"notes", label:"学习资料汇总", title:function(x){ return x.title || ""; } },
         { key:"infos", label:"信息搜集平台", title:function(x){ return x.title || ""; } },
@@ -2732,6 +3080,8 @@
           ["运动记录", liveList("workouts").length + " 条"],
           ["饮食记录", liveList("meals").length + " 条"],
           ["饮食热量", liveList("calLogs").length + " 条"],
+          ["专注记录", liveList("focusLogs").length + " 条"],
+          ["心情打卡", liveList("moodLogs").length + " 条"],
           ["游戏", liveList("games").length + " 个"],
           ["学习资料汇总", liveList("notes").length + " 条"],
           ["搜集的信息", liveList("infos").length + " 条"],
@@ -3050,7 +3400,7 @@
         return h < 12 ? "上午" : (h < 18 ? "下午" : "晚上");
       }
       function doSoftDelete(action, id){
-        var map = { "todo-del":"todos", "memo-del":"memos", "workout-del":"workouts", "meal-del":"meals", "cal-del":"calLogs", "sleep-del":"sleeps", "game-del":"games", "note-del":"notes", "info-del":"infos", "res-del":"resources" };
+        var map = { "todo-del":"todos", "memo-del":"memos", "workout-del":"workouts", "meal-del":"meals", "cal-del":"calLogs", "focus-del":"focusLogs", "mood-del":"moodLogs", "sleep-del":"sleeps", "game-del":"games", "note-del":"notes", "info-del":"infos", "res-del":"resources" };
         var key = map[action];
         if(!key) return;
         var it = findItem(key, id);
@@ -3194,7 +3544,7 @@
         try{ parsed = JSON.parse(text); }catch(e){ return null; }
         if(!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
         var data = (parsed.data && typeof parsed.data === "object" && !Array.isArray(parsed.data)) ? parsed.data : parsed;
-        var keys = ["todos","memos","workouts","templates","meals","calLogs","games","notes","infos","resources"];
+        var keys = ["todos","memos","workouts","templates","meals","calLogs","focusLogs","moodLogs","sleeps","games","notes","infos","resources"];
         var b = blankData(), found = 0;
         for(var i = 0; i < keys.length; i++){
           var k = keys[i];
@@ -3432,6 +3782,33 @@
         if(action === "cal-next"){ shiftCalDate(1); return; }
         if(action === "cal-today"){ ui.calDate = todayStr(); render(); return; }
         if(action === "cal-view-photo"){ viewCalPhoto(id); return; }
+        if(action === "pomo-preset"){ pomoSetPreset(+el.getAttribute("data-i") || 0); return; }
+        if(action === "pomo-start"){ pomoStart(); return; }
+        if(action === "pomo-pause"){ pomoPause(); return; }
+        if(action === "pomo-reset"){ pomoReset(); return; }
+        if(action === "pomo-skip-rest"){
+          pomoStopLoop(); pomo.phase = "idle"; pomo.running = false; pomo.endAt = 0; pomo.round += 1;
+          pomo.totalMs = pomoPreset().focus * 60000; pomo.remainMs = pomo.totalMs; pomoSaveState();
+          if(current === "plan") render();
+          return;
+        }
+        if(action === "focus-del"){ doSoftDelete("focus-del", id); return; }
+        if(action === "mood-pick" || action === "energy-pick"){
+          moodDraftSync();
+          var noteEl0 = document.getElementById("moodNote");
+          if(noteEl0) moodDraft.note = noteEl0.value;
+          if(action === "mood-pick") moodDraft.mood = +el.getAttribute("data-v") || 0;
+          else moodDraft.energy = +el.getAttribute("data-v") || 0;
+          moodPaint();
+          return;
+        }
+        if(action === "mood-save"){ moodSave(); return; }
+        if(action === "mood-del"){
+          moodDraft.date = "";
+          doSoftDelete("mood-del", id);
+          return;
+        }
+
 
         if(action === "sleep-add"){
           var wasCkS = checkinDoneToday();
@@ -3859,6 +4236,13 @@
           var g = DB.games.filter(function(x){ return x.id === el.getAttribute("data-id"); })[0];
           if(g){ g.status = el.value; save(); render(); toast("状态已改为「" + el.value + "」"); }
         }
+        if(el.getAttribute("data-change") === "pomo-task"){
+          pomo.taskId = el.value || "";
+          var pt = DB.todos.filter(function(x){ return x.id === pomo.taskId; })[0];
+          pomo.taskTitle = pt ? pt.title : "";
+          pomoSaveState();
+          pomoPaint();
+        }
       });
 
       /* ================= 按压涟漪 ================= */
@@ -4145,9 +4529,11 @@
           });
           added++;
         });
+        var existingBv = {};
+        DB.infos.forEach(function(i){ if(i.bvid) existingBv[i.bvid] = true; });
         SEED_VIDEOS.forEach(function(s, idx){
           var id = "seed-video-" + (idx + 1);
-          if(existing[id] || dismissed.indexOf(id) >= 0) return;
+          if(existing[id] || existingBv[s.bv] || dismissed.indexOf(id) >= 0) return;
           DB.infos.push({
             id: id, seed: true, video: true, bvid: s.bv,
             title: s.t, category: s.c, deadline: "",
@@ -4193,10 +4579,11 @@
       function missingSeedCount(){
         if(typeof SEED_INFOS === "undefined" || typeof SEED_VIDEOS === "undefined") return 0;
         var live = {};
-        (DB.infos || []).forEach(function(i){ if(!i.deleted_at) live[i.id] = true; });
+        var liveBv = {};
+        (DB.infos || []).forEach(function(i){ if(!i.deleted_at){ live[i.id] = true; if(i.bvid) liveBv[i.bvid] = true; } });
         var n = 0;
         SEED_INFOS.forEach(function(s, idx){ if(!live["seed-info-" + (idx + 1)]) n++; });
-        SEED_VIDEOS.forEach(function(s, idx){ if(!live["seed-video-" + (idx + 1)]) n++; });
+        SEED_VIDEOS.forEach(function(s){ if(!liveBv[s.bv]) n++; });
         return n;
       }
 
@@ -4323,6 +4710,33 @@
               n += setIfDiff(ex, "note", x.note);
               if(n > 0) changed++;
             });
+          }
+          /* v46 剪掉发布方已撤下的种子条目：合并只增改不删时，被设为私密移除的视频
+             会在老用户本地残留，总数比 data.json 多（2026-12-12 实测 217 vs 216）。
+             data.json 是每日真源，按 id 集合对齐；只剪 seed-* 的活条目，用户自己加的、
+             回收站里的不动；载荷明显不全时不剪，防坏数据误伤。 */
+          if(Array.isArray(data.infos) && data.infos.length >= 10 && Array.isArray(data.videos) && data.videos.length >= 50){
+            var remoteIds = {};
+            data.infos.forEach(function(x){ if(x && typeof x.id === "string") remoteIds[x.id] = true; });
+            data.videos.forEach(function(x){ if(x && typeof x.id === "string") remoteIds[x.id] = true; });
+            var beforeInfos = DB.infos.length;
+            DB.infos = DB.infos.filter(function(i){
+              if(!i.seed || i.deleted_at) return true;
+              if(i.id.indexOf("seed-info-") !== 0 && i.id.indexOf("seed-video-") !== 0) return true;
+              return !!remoteIds[i.id];
+            });
+            changed += beforeInfos - DB.infos.length;
+          }
+          if(Array.isArray(data.resources) && data.resources.length >= 50){
+            var remoteResIds = {};
+            data.resources.forEach(function(x){ if(x && typeof x.id === "string") remoteResIds[x.id] = true; });
+            var beforeRes = DB.resources.length;
+            DB.resources = DB.resources.filter(function(r){
+              if(!r.seed || r.deleted_at) return true;
+              if(r.id.indexOf("seed-res-") !== 0) return true;
+              return !!remoteResIds[r.id];
+            });
+            changed += beforeRes - DB.resources.length;
           }
           /* v25 每日快讯：data.json 的 news 数组整批替换 DB.news（快讯无用户状态，可整批换；空数组不覆盖，避免坏数据清空快讯） */
           if(Array.isArray(data.news) && data.news.length){

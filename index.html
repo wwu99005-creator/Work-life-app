@@ -250,6 +250,57 @@
       .cal-food.on .kcal{ color:var(--sel-fg); }
       .cal-sum{ font-size:16px; font-weight:700; padding:10px 12px; border-radius:12px; background:var(--hover); margin:4px 0 12px; }
       .cal-photo-prev img{ max-width:100%; border-radius:12px; margin-top:8px; }
+      /* v46 番茄专注钟＋心情/能量打卡（不新增毛玻璃，只用实色与现有 token） */
+      .pomo-presets{ margin-bottom:12px; }
+      .pomo-taskrow{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+      .pomo-taskrow label{ font-size:13.5px; color:var(--text2); font-weight:600; }
+      .pomo-taskrow select{ flex:1 1 160px; min-width:0; padding:8px 12px; border-radius:12px; border:1px solid var(--stroke); background:var(--input); color:var(--text); font:inherit; font-size:14px; }
+      .pomo-clock{ text-align:center; padding:10px 0 4px; }
+      .pomo-time{ font-size:52px; font-weight:750; letter-spacing:.01em; line-height:1.1; font-variant-numeric:tabular-nums; }
+      .pomo-phase{ font-size:14px; color:var(--text2); font-weight:600; margin-top:2px; }
+      .pomo-bar{ height:10px; border-radius:980px; background:var(--hover); margin:14px 4px 6px; overflow:hidden; }
+      .pomo-bar i{ display:block; height:100%; width:0; border-radius:980px; background:var(--honey); transition:width .25s linear; }
+      .pomo-ops{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:12px; }
+      .pomo-ops .btn{ min-height:48px; padding:10px 26px; font-size:15.5px; }
+      .pomo-stats{ text-align:center; font-size:14.5px; margin-top:14px; }
+      .pomo-week{ display:flex; gap:6px; margin-top:14px; padding:12px 6px 4px; border-top:1px solid var(--stroke); }
+      .pomo-day{ flex:1 1 0; display:flex; flex-direction:column; align-items:center; gap:4px; min-width:0; }
+      .pomo-day-min{ font-size:11.5px; color:var(--text2); font-weight:650; min-height:15px; }
+      .pomo-day-barwrap{ width:100%; max-width:30px; height:52px; display:flex; align-items:flex-end; background:var(--hover); border-radius:8px; overflow:hidden; }
+      .pomo-day-bar{ display:block; width:100%; background:var(--honey); border-radius:8px 8px 0 0; }
+      .pomo-day.today .pomo-day-bar{ background:var(--accent); }
+      .pomo-day-lab{ font-size:12px; color:var(--text2); }
+      .pomo-day.today .pomo-day-lab{ color:var(--text); font-weight:700; }
+      .pomo-logs{ margin-top:8px; }
+      .moodlog-lab{ font-size:14.5px; font-weight:650; margin:14px 0 8px; }
+      .moodlog-lab-sub{ font-size:12.5px; color:var(--text2); font-weight:550; margin-left:8px; }
+      .mood-faces{ display:flex; gap:8px; }
+      .mood-face-btn{ flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; gap:3px; padding:10px 2px 8px; border:1px solid var(--stroke); border-radius:16px; background:var(--card); color:var(--text); font:inherit; font-size:12.5px; font-weight:600; cursor:pointer; transition:transform .12s ease, background .15s ease; }
+      .mood-face-btn:active{ transform:scale(.96); }
+      .mood-face-btn.on{ background:var(--sel-bg); color:var(--sel-fg); border-color:var(--sel-bg); }
+      .energy-row{ display:flex; gap:8px; }
+      .energy-btn{ flex:1 1 0; min-height:48px; border:1px solid var(--stroke); border-radius:14px; background:var(--card); color:var(--text); font:inherit; font-size:16px; font-weight:700; cursor:pointer; transition:transform .12s ease, background .15s ease; }
+      .energy-btn:active{ transform:scale(.96); }
+      .energy-btn.on{ background:var(--sel-bg); color:var(--sel-fg); border-color:var(--sel-bg); }
+      .mood-note{ margin-top:12px; }
+      .mood-note input{ width:100%; box-sizing:border-box; padding:11px 14px; border-radius:12px; border:1px solid var(--stroke); background:var(--input); color:var(--text); font:inherit; font-size:14.5px; }
+      .mood-ops{ display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+      .mood-ops .btn{ min-height:48px; }
+      .mood-week{ display:flex; gap:6px; margin-top:16px; padding:12px 6px 4px; border-top:1px solid var(--stroke); }
+      .mood-day{ flex:1 1 0; display:flex; flex-direction:column; align-items:center; gap:5px; min-width:0; }
+      .mood-bars{ width:100%; max-width:34px; height:56px; display:flex; align-items:flex-end; justify-content:center; gap:3px; }
+      .mood-bar{ display:block; width:11px; border-radius:5px 5px 0 0; background:var(--hover); }
+      .mood-bar.m{ background:var(--honey); }
+      .mood-bar.e{ background:var(--accent); }
+      .mood-day-lab{ font-size:12px; color:var(--text2); }
+      .mood-day.today .mood-day-lab{ color:var(--text); font-weight:700; }
+      .mood-legend{ display:flex; gap:16px; flex-wrap:wrap; align-items:center; font-size:13px; color:var(--text2); margin-top:8px; }
+      .mood-dot{ display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
+      .mood-dot.m{ background:var(--honey); }
+      .mood-dot.e{ background:var(--accent); }
+      .mood-avg{ font-weight:650; color:var(--text); }
+      .mood-hist{ margin-top:8px; }
+
       .date-nav{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
       .date-nav input[type="date"]{ padding:8px 12px; border-radius:12px; border:1px solid var(--stroke); background:var(--input); }
       .game-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; align-items:start; }
@@ -1655,7 +1706,7 @@
       }
     </style>
   <!-- GAME-ICONS-V2: 12 preset games, real icons now in icons.js (lazy, 80px) -->
-  <meta name="app-version" content="20261211-2012-v45">
+  <meta name="app-version" content="20261212-1618-v46">
   </head>
   <body>
     <div class="statusbar"><span class="save-status" id="saveStatus"><span class="dot" aria-hidden="true"></span><span id="saveStatusText">已保存 ✓</span><button type="button" id="saveRetry" hidden>重试</button></span></div>
