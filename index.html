@@ -250,6 +250,25 @@
       .cal-food.on .kcal{ color:var(--sel-fg); }
       .cal-sum{ font-size:16px; font-weight:700; padding:10px 12px; border-radius:12px; background:var(--hover); margin:4px 0 12px; }
       .cal-photo-prev img{ max-width:100%; border-radius:12px; margin-top:8px; }
+
+      /* v47 饮食拍照 AI 识别（不新增毛玻璃，只用实色与现有 token） */
+      .ai-err{ background:var(--danger-bg); color:var(--text); border-radius:12px; padding:12px; font-size:14px; margin:10px 0; }
+      .ai-status{ font-size:14px; color:var(--text2); margin:10px 0; }
+      .ai-it{ display:flex; gap:8px; align-items:flex-end; margin-bottom:10px; }
+      .ai-it .f-name{ flex:2 1 0; min-width:0; }
+      .ai-it .f-num{ flex:1 1 0; min-width:0; }
+      .ai-it label{ display:block; font-size:12.5px; font-weight:600; color:var(--text2); margin-bottom:4px; }
+      .ai-it input{ width:100%; box-sizing:border-box; padding:10px 12px; border-radius:12px; border:1px solid var(--stroke); background:var(--input); color:var(--text); font:inherit; font-size:15px; }
+      .ai-it input:focus{ border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); outline:none; }
+      .hts-row{ display:flex; align-items:center; gap:6px; }
+      .hts-row + .hts-row{ margin-top:8px; }
+      .hts-lab{ flex:0 0 auto; display:inline-flex; align-items:center; min-height:32px; padding:5px 9px; border-radius:980px; background:#e8a93d; color:#33270a; font-size:12.5px; font-weight:800; white-space:nowrap; }
+      .home-theme-strip .hts-pills{ flex:1 1 auto; min-width:0; }
+      .home-theme-strip .hts-pill{ min-height:32px; padding:5px 5px; font-size:11.5px; }
+      .hts-dot{ flex:0 0 auto; width:16px; height:16px; border-radius:50%; background:linear-gradient(125deg,var(--g1),var(--g2),var(--g3)); border:1px solid var(--stroke); }
+      .hts-tone[data-theme="sky"]{ --g1:#bcd9ff; --g2:#ffd9e8; --g3:#ffedbe; }
+      .hts-tone[data-theme="peach"]{ --g1:#ffd9c2; --g2:#ffc9d6; --g3:#ffe9b8; }
+      .hts-tone[data-theme="mint"]{ --g1:#b8ecd9; --g2:#c4e7ff; --g3:#e6f7c9; }
       /* v46 番茄专注钟＋心情/能量打卡（不新增毛玻璃，只用实色与现有 token） */
       .pomo-presets{ margin-bottom:12px; }
       .pomo-taskrow{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
@@ -1706,7 +1725,7 @@
       }
     </style>
   <!-- GAME-ICONS-V2: 12 preset games, real icons now in icons.js (lazy, 80px) -->
-  <meta name="app-version" content="20261212-1618-v46">
+  <meta name="app-version" content="20261212-1726-v47">
   </head>
   <body>
     <div class="statusbar"><span class="save-status" id="saveStatus"><span class="dot" aria-hidden="true"></span><span id="saveStatusText">已保存 ✓</span><button type="button" id="saveRetry" hidden>重试</button></span></div>

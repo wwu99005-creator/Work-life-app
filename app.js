@@ -619,6 +619,16 @@
               '<span class="hts-deco" aria-hidden="true">' + (STYLE_DECO[t[0]] || "") + '</span><span class="hts-name">' + t[1] + "</span></button>";
           }).join("") + "</span>";
       }
+      /* v47 首页背景色调胶囊：与设置页同一 DB.settings.theme、同一 data-action=theme */
+      function tonePillHTML(){
+        var cur = (DB.settings && DB.settings.theme) || "sky";
+        return '<span class="hts-pills" role="group" aria-label="切换背景色调">' +
+          [["sky", "晨雾蓝"], ["peach", "蜜桃粉"], ["mint", "薄荷绿"]].map(function(t){
+            var on = cur === t[0];
+            return '<button type="button" class="hts-pill hts-tone' + (on ? " on" : "") + '" data-action="theme" data-theme="' + t[0] + '" aria-pressed="' + on + '">' +
+              '<span class="hts-dot" aria-hidden="true"></span><span class="hts-name">' + t[1] + "</span></button>";
+          }).join("") + "</span>";
+      }
       function modeToggleBtnHTML(){
         var dark = isDark();
         return '<button type="button" class="btn ghost mode-toggle-btn" data-action="mode-toggle" aria-label="切换深夜模式">' +
@@ -1012,9 +1022,9 @@
         return '<section class="glass card home-hero"><div class="greet">世界很大，先照顾好自己。</div>' +
           '<div class="hero-date">' + esc(dateLine) + (overdue ? ' <span class="tag red">有 ' + overdue + ' 条待办已过期</span>' : "") + "</div></section>" +
           homeIntroHTML() +
-          '<section class="glass card home-theme-strip" data-test="home-theme-strip" style="margin-bottom:10px;padding-top:12px;padding-bottom:12px">' +
-            '<div class="hts-head"><span class="hts-title">外观主题</span><span class="hts-cur">当前：' + styleName(styleSetting()) + '</span></div>' +
-            themePillHTML() +
+          '<section class="glass card home-theme-strip" data-test="home-theme-strip" style="margin-bottom:10px;padding-top:10px;padding-bottom:10px">' +
+            '<div class="hts-row"><span class="hts-lab">★ 外观主题</span>' + themePillHTML() + "</div>" +
+            '<div class="hts-row"><span class="hts-lab">★ 背景色调</span>' + tonePillHTML() + "</div>" +
           "</section>" +
           capsulesHTML() +
           newsHTML() +
@@ -2059,6 +2069,302 @@
         img.onerror = function(){ URL.revokeObjectURL(url); cb(null, "bad"); };
         img.src = url;
       }
+
+      /* ================= v47 饮食拍照 AI 识别 =================
+         双服务商（智谱 GLM-4.6V-Flash 免费 / 千问 Qwen3-VL-Flash），OpenAI 兼容接口。
+         key 只存 localStorage 独立键 worklife.ai.v1：不进 DB、不进备份导出、不进导入。
+         照片识别时发到所选服务商；记录仍存本地。结果是 AI 估算，用户确认后才入账。 */
+      var AI_KEY = "worklife.ai.v1";
+      var AI_PROVIDERS = {
+        zhipu: { name: "智谱", url: "https://open.bigmodel.cn/api/paas/v4/chat/completions", model: "glm-4.6v-flash", site: "open.bigmodel.cn" },
+        qwen: { name: "千问", url: "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions", model: "qwen3-vl-flash", site: "阿里云百炼" }
+      };
+      function aiCfg(){
+        var d = { provider: "zhipu", keys: {}, models: {} };
+        try{
+          var raw = localStorage.getItem(AI_KEY);
+          if(raw){
+            var o = JSON.parse(raw);
+            if(o && typeof o === "object"){
+              d.provider = AI_PROVIDERS[o.provider] ? o.provider : "zhipu";
+              d.keys = (o.keys && typeof o.keys === "object") ? o.keys : {};
+              d.models = (o.models && typeof o.models === "object") ? o.models : {};
+            }
+          }
+        }catch(e){}
+        return d;
+      }
+      function aiSaveCfg(c){ try{ localStorage.setItem(AI_KEY, JSON.stringify(c)); }catch(e){} }
+      function aiModel(c, p){ return (c.models && c.models[p]) || AI_PROVIDERS[p].model; }
+      function aiKeyTail(k){ k = String(k || ""); return k.length > 4 ? "…" + k.slice(-4) : ""; }
+      function aiSettingsCardHTML(){
+        var cfg = aiCfg(), prov = cfg.provider, key = (cfg.keys || {})[prov] || "";
+        var chips = ["zhipu", "qwen"].map(function(p){
+          return '<button type="button" class="chip' + (p === prov ? " active" : "") + '" data-action="ai-provider" data-p="' + p + '">' + (p === "zhipu" ? "智谱（免费）" : "千问") + "</button>";
+        }).join("");
+        return '<section class="glass card" data-test="ai-settings"><h2>饮食拍照 AI 识别</h2>' +
+          '<p class="hint">拍食物照片，AI 估算热量（估算值，仅供参考，不是医疗建议）。key 只存本机浏览器，不进备份文件；识别时照片发到所选服务商，记录仍存本地。</p>' +
+          '<div class="chips" style="margin-bottom:12px">' + chips + "</div>" +
+          '<div class="field"><label for="aiKeyInput">' + AI_PROVIDERS[prov].name + " API Key" + (key ? "（已保存，尾号 " + esc(aiKeyTail(key)) + "）" : "（还没填）") + "</label>" +
+          '<input type="password" id="aiKeyInput" autocomplete="off" placeholder="' + (key ? "输入新 key 可替换，留空不改" : "粘贴你在" + AI_PROVIDERS[prov].site + "建的 key") + '" /></div>' +
+          '<div class="field"><label for="aiModelInput">模型名（免费模型下线换代时改这里）</label>' +
+          '<input type="text" id="aiModelInput" value="' + esc(aiModel(cfg, prov)) + '" /></div>' +
+          '<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn" data-action="ai-save">保存</button>' +
+          (key ? '<button type="button" class="btn ghost" data-action="ai-clear">清除 key</button>' : "") + "</div>" +
+          '<p class="hint" style="margin-top:10px">智谱在 open.bigmodel.cn 注册建 key，GLM-4.6V-Flash 免费；千问在阿里云百炼开通，约几分钱一个月。智谱连不上时切千问试试。</p></section>';
+      }
+      /* 识别用图压缩：长边约 1280px、JPEG 0.85；太大再压一档。 */
+      function compressAIImage(file, cb){
+        if(!file || !file.type || file.type.indexOf("image/") !== 0){ cb(null); return; }
+        var img = new Image();
+        var url = URL.createObjectURL(file);
+        img.onload = function(){
+          URL.revokeObjectURL(url);
+          function attempt(maxDim, q){
+            var w = img.naturalWidth || 0, h = img.naturalHeight || 0;
+            if(!w || !h) return "";
+            var s = Math.min(1, maxDim / Math.max(w, h));
+            var c = document.createElement("canvas");
+            c.width = Math.max(1, Math.round(w * s)); c.height = Math.max(1, Math.round(h * s));
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            return c.toDataURL("image/jpeg", q);
+          }
+          var out = attempt(1280, 0.85);
+          if(out && out.length > 1500000) out = attempt(1024, 0.75);
+          cb(out || null);
+        };
+        img.onerror = function(){ URL.revokeObjectURL(url); cb(null); };
+        img.src = url;
+      }
+      /* 解析 AI 返回：容忍 markdown 代码块与杂文字，只认 JSON 里的 items。 */
+      function parseAIResult(text){
+        if(!text) return null;
+        var s = String(text).replace(/```json/gi, "").replace(/```/g, "");
+        var a = s.indexOf("{"), b = s.lastIndexOf("}");
+        if(a < 0 || b <= a) return null;
+        var o;
+        try{ o = JSON.parse(s.slice(a, b + 1)); }catch(e){ return null; }
+        if(!o || !Array.isArray(o.items)) return null;
+        var items = [];
+        o.items.forEach(function(it){
+          if(!it || typeof it !== "object") return;
+          var name = String(it.name || "").slice(0, 40).trim();
+          var grams = Math.max(0, Math.min(5000, Math.round(+it.grams || 0)));
+          var kcal = Math.max(0, Math.min(10000, Math.round(+it.kcal || 0)));
+          if(name && kcal > 0) items.push({ name: name, grams: grams, kcal: kcal, baseGrams: grams, baseKcal: kcal });
+        });
+        if(!items.length) return null;
+        return { items: items, note: String(o.note || "").slice(0, 120) };
+      }
+      function aiErrMsg(t){
+        try{
+          var j = JSON.parse(t);
+          var m = (j.error && (j.error.message || j.error.code)) || j.message || "";
+          return String(m).slice(0, 120);
+        }catch(e){ return ""; }
+      }
+      function aiRecognize(cfg, prov, dataUrl, note, cb){
+        var p = AI_PROVIDERS[prov];
+        var prompt = "你是食物热量估算助手。看图识别食物，估算每种食物的克数和热量。只返回一个 JSON 对象，不要任何解释文字，格式：" +
+          "{\"items\":[{\"name\":\"米饭\",\"grams\":200,\"kcal\":232}],\"totalKcal\":232,\"note\":\"一句话说明把握程度\"}。" +
+          "克数和热量都是估算，尽量贴近常见食堂份量；看不清的不要编。" + (note ? "用户补充：" + note + "。" : "");
+        var body = {
+          model: aiModel(cfg, prov), temperature: 0.2,
+          messages: [{ role: "user", content: [
+            { type: "text", text: prompt },
+            { type: "image_url", image_url: { url: dataUrl } }
+          ] }]
+        };
+        var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+        var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 60000) : null;
+        fetch(p.url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + cfg.keys[prov] },
+          body: JSON.stringify(body),
+          signal: ctrl ? ctrl.signal : undefined
+        }).then(function(r){
+          return r.text().then(function(t){
+            if(timer) clearTimeout(timer);
+            if(!r.ok){ cb(null, { status: r.status, msg: aiErrMsg(t) }); return; }
+            var j;
+            try{ j = JSON.parse(t); }catch(e){ cb(null, { status: 0, msg: "服务商返回的不是 JSON" }); return; }
+            var content = "";
+            try{
+              var c = j.choices[0].message.content;
+              if(typeof c === "string") content = c;
+              else if(Array.isArray(c)) content = c.map(function(x){ return x.text || ""; }).join("");
+            }catch(e){}
+            var parsed = parseAIResult(content);
+            if(!parsed){ cb(null, { status: 0, msg: "AI 返回里没找到食物列表，换张清楚点的照片再试" }); return; }
+            cb(parsed, null);
+          });
+        }).catch(function(e){
+          if(timer) clearTimeout(timer);
+          if(e && e.name === "AbortError") cb(null, { status: -1, msg: "等太久了（60 秒超时），网络可能不稳" });
+          else cb(null, { status: -2, msg: "连不上" + p.name + "（网络或跨域拦截）" });
+        });
+      }
+      function aiErrText(err, prov){
+        var p = AI_PROVIDERS[prov];
+        if(err.status === 401 || err.status === 403) return p.name + "说 key 不对或没权限（" + err.status + "），去数据与设置检查一下 key。";
+        if(err.status === 429) return p.name + "限流了（429），等一会儿再试，或切另一个服务商。";
+        if(err.status === -1) return err.msg + "，可以重试。";
+        if(err.status === -2) return err.msg + "。可以切另一个服务商试试，或先手动选食物记。";
+        return "识别没成功" + (err.msg ? "：" + err.msg : "") + "。可以重试，或先手动选食物记。";
+      }
+      /* 拍照识别弹窗：选图 → 识别 → 结果可编辑 → 确认入账。 */
+      function openCalAI(){
+        var cfg = aiCfg();
+        var st = {
+          meal: (function(){ var h = new Date().getHours(); return h < 10 ? "早餐" : (h < 14 ? "午餐" : (h < 20 ? "晚餐" : "加餐")); })(),
+          apiPhoto: "", storePhoto: "", note: "", items: null, aiNote: "", busy: false, err: ""
+        };
+        function prov(){ return cfg.provider; }
+        function hasKey(){ return !!((cfg.keys || {})[prov()]); }
+        function mealOptions(){
+          return ["早餐","午餐","晚餐","加餐"].map(function(m){
+            return '<option value="' + m + '"' + (m === st.meal ? " selected" : "") + ">" + m + "</option>";
+          }).join("");
+        }
+        function open(){
+          overlay.classList.add("open"); document.documentElement.classList.add("modal-open");
+        }
+        function drawStep1(){
+          var p = AI_PROVIDERS[prov()];
+          var other = prov() === "zhipu" ? "qwen" : "zhipu";
+          modalBox.innerHTML = '<div class="mhead"><h3>拍照识别热量</h3><button type="button" class="modal-x" id="mclose" aria-label="关闭">×</button></div>' +
+            '<p class="hint">拍食物照片，' + p.name + " AI 估算热量。AI 估算仅供参考，不是医疗建议；识别时照片发到" + p.name + "，记录存本地。</p>" +
+            (hasKey() ? "" :
+              '<div class="ai-err">还没填' + p.name + '的 API Key，填了才能识别。key 只存本机，不进备份。</div>' +
+              '<div style="margin-bottom:12px"><button type="button" class="btn" id="ai-goto-settings">去数据与设置填 key</button></div>') +
+            '<div class="field"><label for="ai-meal">餐别</label><select id="ai-meal">' + mealOptions() + "</select></div>" +
+            '<div class="field"><label for="ai-photo">食物照片</label><input type="file" id="ai-photo" accept="image/*" capture="environment" />' +
+            '<div class="cal-photo-prev" id="ai-photo-prev">' + (st.apiPhoto ? '<img src="' + st.apiPhoto + '" alt="食物照片" />' : "") + "</div></div>" +
+            '<div class="field"><label for="ai-note">补充一句（可选，能让估算更准）</label><input type="text" id="ai-note" placeholder="比如：米饭半碗、鸡腿去皮" value="' + esc(st.note) + '" /></div>' +
+            (st.err ? '<div class="ai-err" id="ai-err">' + esc(st.err) + "</div>" : "") +
+            (st.busy ? '<div class="ai-status" id="ai-status">正在识别，等几秒…</div>' : "") +
+            '<div class="mfoot"><button type="button" class="btn ghost" id="ai-manual">手动选食物</button>' +
+            (st.err ? '<button type="button" class="btn ghost" id="ai-switch">切' + AI_PROVIDERS[other].name + "试试</button>" : "") +
+            '<button type="button" class="btn" id="ai-go"' + (st.busy ? " disabled" : "") + ">" + (st.busy ? "识别中…" : "开始识别") + "</button></div>";
+          open();
+          document.getElementById("mclose").addEventListener("click", closeModal);
+          var gs = document.getElementById("ai-goto-settings");
+          if(gs) gs.addEventListener("click", function(){ closeModal(); go("settings"); });
+          document.getElementById("ai-meal").addEventListener("change", function(e){ st.meal = e.target.value; });
+          document.getElementById("ai-note").addEventListener("input", function(e){ st.note = e.target.value; });
+          document.getElementById("ai-photo").addEventListener("change", function(e){
+            var f = e.target.files && e.target.files[0];
+            if(!f) return;
+            compressAIImage(f, function(dataUrl){
+              if(!dataUrl){ toast("这张照片读不出来，换一张试试"); return; }
+              st.apiPhoto = dataUrl; st.err = "";
+              compressCalPhoto(f, function(small){ st.storePhoto = small || ""; });
+              drawStep1();
+            });
+          });
+          document.getElementById("ai-manual").addEventListener("click", function(){ openCalForm(null); });
+          var sw = document.getElementById("ai-switch");
+          if(sw) sw.addEventListener("click", function(){
+            cfg.provider = other; aiSaveCfg(cfg); st.err = "";
+            toast("已切到" + AI_PROVIDERS[other].name);
+            drawStep1();
+          });
+          document.getElementById("ai-go").addEventListener("click", function(){
+            if(st.busy) return;
+            if(!hasKey()){ st.err = "还没填" + AI_PROVIDERS[prov()].name + "的 API Key，去数据与设置填一下。"; drawStep1(); return; }
+            if(!st.apiPhoto){ toast("先拍一张或选一张食物照片"); return; }
+            st.busy = true; st.err = ""; drawStep1();
+            aiRecognize(cfg, prov(), st.apiPhoto, st.note.trim(), function(parsed, err){
+              st.busy = false;
+              if(err){ st.err = aiErrText(err, prov()); drawStep1(); return; }
+              st.items = parsed.items; st.aiNote = parsed.note;
+              drawResult();
+            });
+          });
+        }
+        function totalKcal(){
+          return (st.items || []).reduce(function(a, x){ return a + (Math.round(+x.kcal) || 0); }, 0);
+        }
+        function drawResult(){
+          var rows = st.items.map(function(it, i){
+            return '<div class="ai-it" data-i="' + i + '">' +
+              '<div class="f-name"><label>食物</label><input type="text" class="ai-name" value="' + esc(it.name) + '" /></div>' +
+              '<div class="f-num"><label>克数</label><input type="number" class="ai-grams" min="0" step="any" value="' + (it.grams || "") + '" /></div>' +
+              '<div class="f-num"><label>千卡</label><input type="number" class="ai-kcal" min="0" step="any" value="' + (it.kcal || "") + '" /></div>' +
+              '<button type="button" class="icon-btn ai-del" aria-label="删掉这一项">×</button></div>';
+          }).join("");
+          modalBox.innerHTML = '<div class="mhead"><h3>AI 估算结果</h3><button type="button" class="modal-x" id="mclose" aria-label="关闭">×</button></div>' +
+            '<p class="hint">AI 估算仅供参考，不是医疗建议。克数或热量不对直接改，改克数热量会按比例跟着变。</p>' +
+            (st.aiNote ? '<p class="hint">AI 说明：' + esc(st.aiNote) + "</p>" : "") +
+            '<div id="ai-items">' + rows + "</div>" +
+            '<div style="margin:6px 0 10px"><button type="button" class="btn ghost sm" id="ai-add">＋ 加一项</button></div>' +
+            '<div class="cal-sum" id="ai-total">合计约 ' + totalKcal() + " 千卡（" + esc(st.meal) + "）</div>" +
+            '<div class="mfoot"><button type="button" class="btn ghost" id="ai-back">重新识别</button>' +
+            '<button type="button" class="btn" id="ai-confirm">确认记下</button></div>';
+          open();
+          document.getElementById("mclose").addEventListener("click", closeModal);
+          function refreshTotal(){
+            var t = document.getElementById("ai-total");
+            if(t) t.textContent = "合计约 " + totalKcal() + " 千卡（" + st.meal + "）";
+          }
+          modalBox.querySelectorAll(".ai-it").forEach(function(row){
+            var i = +row.getAttribute("data-i");
+            var nameEl = row.querySelector(".ai-name");
+            var gramsEl = row.querySelector(".ai-grams");
+            var kcalEl = row.querySelector(".ai-kcal");
+            nameEl.addEventListener("input", function(){ st.items[i].name = nameEl.value; });
+            gramsEl.addEventListener("input", function(){
+              var g = parseFloat(gramsEl.value) || 0;
+              st.items[i].grams = g;
+              if(st.items[i].baseGrams > 0){
+                st.items[i].kcal = Math.round(st.items[i].baseKcal * g / st.items[i].baseGrams);
+                kcalEl.value = st.items[i].kcal || "";
+              }
+              refreshTotal();
+            });
+            kcalEl.addEventListener("input", function(){
+              var k = parseFloat(kcalEl.value) || 0;
+              st.items[i].kcal = k;
+              st.items[i].baseGrams = st.items[i].grams;
+              st.items[i].baseKcal = k;
+              refreshTotal();
+            });
+            row.querySelector(".ai-del").addEventListener("click", function(){
+              st.items.splice(i, 1);
+              if(!st.items.length){ st.err = "都删完了，重新识别或手动选食物记。"; drawStep1(); return; }
+              drawResult();
+            });
+          });
+          document.getElementById("ai-add").addEventListener("click", function(){
+            st.items.push({ name: "", grams: 0, kcal: 0, baseGrams: 0, baseKcal: 0 });
+            drawResult();
+          });
+          document.getElementById("ai-back").addEventListener("click", function(){ st.err = ""; drawStep1(); });
+          document.getElementById("ai-confirm").addEventListener("click", function(){
+            var valid = st.items.filter(function(it){ return it.name.trim() && (+it.kcal > 0); });
+            if(!valid.length){ toast("没记上：至少留一项食物和热量"); return; }
+            DB.calLogs = DB.calLogs || [];
+            var photoUsed = false, sum = 0;
+            valid.forEach(function(it){
+              var grams = Math.round(+it.grams || 0);
+              var kcal = Math.round(+it.kcal || 0);
+              sum += kcal;
+              var photo = "";
+              if(!photoUsed && st.storePhoto && calPhotoCount() < CAL_PHOTO_MAX){ photo = st.storePhoto; photoUsed = true; }
+              DB.calLogs.push({
+                id: uid(), date: ui.calDate, meal: st.meal, foodId: "", name: it.name.trim(),
+                kcal: grams > 0 ? Math.round(kcal * 100 / grams) : kcal,
+                unit: grams > 0 ? "100克" : "份",
+                amount: grams > 0 ? grams : 1,
+                totalKcal: kcal, photo: photo, ai: 1, createdAt: Date.now()
+              });
+            });
+            save(); render(); closeModal();
+            toast("已记录约 " + sum + " 千卡（AI 估算）");
+          });
+        }
+        drawStep1();
+      }
       /* ================= 健身与饮食 ================= */
       function mealsFor(date){ return DB.meals.filter(function(m){ return m.date === date && !m.deleted_at; }); }
       function mealListHTML(){
@@ -2109,9 +2415,10 @@
         var date = ui.calDate, total = calDayTotal(date);
         var isToday = date === todayStr();
         return '<section class="glass card" style="margin-top:18px" data-test="cal-card"><h2>饮食热量</h2>' +
-          '<p class="hint">选食物记热量，热量是参考值；照片只存本机，不上传。</p>' +
+          '<p class="hint">选食物记热量，或拍照让 AI 估算；识别时照片发到所选服务商，记录存本地。</p>' +
           '<div class="ana-num" data-test="cal-total">' + total + '<small> 千卡' + (isToday ? " · 今日共计" : " · " + esc(fmtDate(date))) + '</small></div>' +
-          '<div style="margin-bottom:10px"><button type="button" class="btn" data-action="cal-add">＋ 记热量</button></div>' +
+          '<div style="margin-bottom:10px;display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn" data-action="cal-add">＋ 记热量</button>' +
+          '<button type="button" class="btn ghost" data-action="cal-ai">拍照识别</button></div>' +
           '<div class="date-nav" style="margin-bottom:8px">' +
           '<button type="button" class="btn ghost sm" data-action="cal-prev">← 前一天</button>' +
           '<input type="date" id="calDateInput" value="' + esc(date) + '" />' +
@@ -3135,7 +3442,7 @@
           '语义角色：--g1~g4 背景 · --card · --card-strong · --glass-clear · --glass-regular · --stroke · --text · --text2 · --text3 · --accent · --accent-ink · --accent-soft · --honey · --honey-deep · --sel-bg · --sel-fg · --danger · --danger-bg · --warn · --warn-bg · --ok · --ok-bg · --input · --hover · --note-bg · --icon-bg · --shadow · --shadow-sm · --bar<br>' +
           '组件变量：--r-card · --r-panel · --gap-card · --pad-card · --btn-h · --input-h · --nav-h 等，随 data-style 切换。</p>', "");
         return headHTML("数据与设置", "备份、恢复、回收站、清空和外观设置都在这里。") + introHTML("settings") +
-          '<div class="stack">' + modeCard + styleCard + reduceCard + netCard + tokenCard +
+          '<div class="stack">' + modeCard + styleCard + reduceCard + netCard + aiSettingsCardHTML() + tokenCard +
           '<section class="glass card"><h2>备份与恢复</h2><p class="hint">导出成一个文件；换设备或清了数据，用导入恢复。</p>' +
             '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="btn big" data-action="export">导出备份</button>' +
             '<button type="button" class="btn ghost" data-action="import">导入备份恢复</button></div>' +
@@ -3782,6 +4089,26 @@
         if(action === "cal-next"){ shiftCalDate(1); return; }
         if(action === "cal-today"){ ui.calDate = todayStr(); render(); return; }
         if(action === "cal-view-photo"){ viewCalPhoto(id); return; }
+        if(action === "cal-ai"){ openCalAI(); return; }
+        if(action === "ai-provider"){
+          var acfg = aiCfg(); acfg.provider = el.getAttribute("data-p"); aiSaveCfg(acfg); render();
+          toast("已切到" + AI_PROVIDERS[acfg.provider].name); return;
+        }
+        if(action === "ai-save"){
+          var scfg = aiCfg();
+          var kEl = document.getElementById("aiKeyInput");
+          var mEl = document.getElementById("aiModelInput");
+          var kv = kEl ? kEl.value.trim() : "";
+          if(kv) scfg.keys[scfg.provider] = kv;
+          if(mEl && mEl.value.trim()) scfg.models[scfg.provider] = mEl.value.trim();
+          aiSaveCfg(scfg); render();
+          toast(scfg.keys[scfg.provider] ? "已保存，去饮食热量卡点「拍照识别」试试" : "模型名已保存，key 还没填");
+          return;
+        }
+        if(action === "ai-clear"){
+          var ccfg = aiCfg(); delete ccfg.keys[ccfg.provider]; aiSaveCfg(ccfg); render();
+          toast("已清除" + AI_PROVIDERS[ccfg.provider].name + "的 key"); return;
+        }
         if(action === "pomo-preset"){ pomoSetPreset(+el.getAttribute("data-i") || 0); return; }
         if(action === "pomo-start"){ pomoStart(); return; }
         if(action === "pomo-pause"){ pomoPause(); return; }
