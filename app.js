@@ -17,7 +17,8 @@
           notes: [], infos: [], resources: [], moods: {},
           news: [], sleeps: [], focusBreaks: [],
           qaChat: [], qaAvatar: 0,
-          settings: { theme: "sky", hideGuide: false, lastBackupAt: 0, mode: "auto", focusGoals: { termHours: 0, dayMin: 0, weekMin: 0 } }
+          habits: [], todoGroups: [],
+          settings: { theme: "sky", hideGuide: false, lastBackupAt: 0, mode: "auto", focusGoals: { termHours: 0, dayMin: 0, weekMin: 0 }, noiseType: "off", noiseVol: 50, habitsSeeded: false, calGoal: 2000 }
         };
       }
       function loadData(){
@@ -37,7 +38,7 @@
       /* v36 保存回执：显示真实写入时间＋本地条目数，不再是写死的一句话 */
       function savedCount(){
         var n = 0;
-        ["todos","memos","workouts","meals","calLogs","focusLogs","moodLogs","sleeps","games","notes","focusBreaks"].forEach(function(k){ n += liveList(k).length; });
+        ["todos","memos","workouts","meals","calLogs","focusLogs","moodLogs","sleeps","games","notes","focusBreaks","habits"].forEach(function(k){ n += liveList(k).length; });
         return n;
       }
       function savedAtText(){
@@ -729,7 +730,9 @@
         var meta = esc(t.period || "") + (showDate || overdue ? " · " + esc(fmtDate(t.date)) + "（" + esc(t.date) + "）" : "");
         var h = '<div class="todo' + (t.done ? " done" : "") + (overdue ? " overdue" : "") + '" data-prio="' + pr.k + '" data-swipe="todo-del" data-sid="' + t.id + '">' +
           '<button type="button" class="check' + (t.done ? " done" : "") + '" style="border-color:var(--mc)' + (t.done ? ";background:var(--mc)" : "") + '" data-action="todo-toggle" data-id="' + t.id + '" aria-label="标记完成">' + checkSVG() + "</button>" +
-          '<span class="t">' + esc(t.title) + '<span class="tmeta">' + meta + "</span></span>" + pomoChipHTML(t) +
+          '<span class="t">' + esc(t.title) + '<span class="tmeta">' + meta + "</span></span>" +
+          (typeof groupNameOf === "function" && groupNameOf(t) ? '<button type="button" class="todo-group-tag" data-action="todo-group-set" data-id="' + t.id + '" aria-label="换分组">' + esc(groupNameOf(t)) + "</button>" : "") +
+          pomoChipHTML(t) +
           '<span class="prio" style="color:var(--mc)">' + pr.label + "</span>";
         if(overdue) h += '<span class="tag red">已过期</span>';
         if(!t.done) h += '<button type="button" class="btn ghost sm" data-action="todo-tomorrow" data-id="' + t.id + '">改明天</button>';
@@ -1030,7 +1033,7 @@
 
         /* E20 首页第一行就是问候语；E10 首屏只留胶囊＋心情卡＋今日计划，其余摘要收进「更多」 */
         return '<section class="glass card home-hero"><div class="greet">世界很大，先照顾好自己。</div>' +
-          '<div class="hero-date">' + esc(dateLine) + (overdue ? ' <span class="tag red">有 ' + overdue + ' 条待办已过期</span>' : "") + "</div></section>" +
+          '<div class="hero-date">' + esc(dateLine) + (overdue ? ' <span class="tag red">有 ' + overdue + ' 条待办已过期</span>' : "") + "</div>" + quoteHTML() + "</section>" +
           homeIntroHTML() +
           '<section class="glass card home-theme-strip" data-test="home-theme-strip" style="margin-bottom:10px;padding-top:10px;padding-bottom:10px">' +
             '<div class="hts-row"><span class="hts-lab">★ 外观主题</span>' + themePillHTML() + "</div>" +
@@ -1099,19 +1102,17 @@
         h += pomoCardHTML();
         h += focusStatsCardHTML();
         h += goalCardHTML();
+        h += habitCardHTML();
         h += '<section class="glass card" data-test="fb-todo-card" style="margin-top:18px"><h2>本周反馈</h2><div class="ana-advice" style="margin-top:0" data-test="fb-todo">' + esc(todoFeedback()) + "</div></section>";
         if(overdue.length){
           h += '<section class="glass card"><h2>已过期未完成（置顶）</h2><p class="hint">之前没做完的，先处理或者删掉。</p>' +
             overdue.map(function(t){ return todoRow(t, true); }).join("") + "</section>";
         }
         var sdObj = parseD(sel);
-        h += '<section class="glass card"><h2>' + (sel === today ? "今天" : esc(fmtDate(sel))) + " · " + (sdObj.getMonth()+1) + "月" + sdObj.getDate() + "日 · " + tList.length + " 条，已完成 " + doneCount + " 条</h2>";
+        h += '<section class="glass card"><h2>' + (sel === today ? "今天" : esc(fmtDate(sel))) + " · " + (sdObj.getMonth()+1) + "月" + sdObj.getDate() + "日 · " + tList.length + " 条，已完成 " + doneCount + " 条</h2>" +
+          '<div style="margin:2px 0 8px"><button type="button" class="btn ghost sm" data-action="todo-group-add">＋ 新建分组</button></div>';
         if(!tList.length) h += emptyActionHTML(sel === today ? "今天还没有安排，先记一件最重要的事吧。" : "这一天还没有安排。", "记一件", "todo-add");
-        PERIODS.forEach(function(p){
-          var items = tList.filter(function(t){ return t.period === p; });
-          if(!items.length) return;
-          h += '<div class="period-label">' + p + "</div>" + items.map(function(t){ return todoRow(t, false); }).join("");
-        });
+        h += planTodayListHTML(tList);
         h += "</section>";
         if(future.length){
           h += foldSectionHTML("plan-future", "以后再做", future.length + " 条",
@@ -2174,302 +2175,6 @@
         img.src = url;
       }
 
-      /* ================= v47 饮食拍照 AI 识别 =================
-         双服务商（智谱 GLM-4.6V-Flash 免费 / 千问 Qwen3-VL-Flash），OpenAI 兼容接口。
-         key 只存 localStorage 独立键 worklife.ai.v1：不进 DB、不进备份导出、不进导入。
-         照片识别时发到所选服务商；记录仍存本地。结果是 AI 估算，用户确认后才入账。 */
-      var AI_KEY = "worklife.ai.v1";
-      var AI_PROVIDERS = {
-        zhipu: { name: "智谱", url: "https://open.bigmodel.cn/api/paas/v4/chat/completions", model: "glm-4.6v-flash", site: "open.bigmodel.cn" },
-        qwen: { name: "千问", url: "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions", model: "qwen3-vl-flash", site: "阿里云百炼" }
-      };
-      function aiCfg(){
-        var d = { provider: "zhipu", keys: {}, models: {} };
-        try{
-          var raw = localStorage.getItem(AI_KEY);
-          if(raw){
-            var o = JSON.parse(raw);
-            if(o && typeof o === "object"){
-              d.provider = AI_PROVIDERS[o.provider] ? o.provider : "zhipu";
-              d.keys = (o.keys && typeof o.keys === "object") ? o.keys : {};
-              d.models = (o.models && typeof o.models === "object") ? o.models : {};
-            }
-          }
-        }catch(e){}
-        return d;
-      }
-      function aiSaveCfg(c){ try{ localStorage.setItem(AI_KEY, JSON.stringify(c)); }catch(e){} }
-      function aiModel(c, p){ return (c.models && c.models[p]) || AI_PROVIDERS[p].model; }
-      function aiKeyTail(k){ k = String(k || ""); return k.length > 4 ? "…" + k.slice(-4) : ""; }
-      function aiSettingsCardHTML(){
-        var cfg = aiCfg(), prov = cfg.provider, key = (cfg.keys || {})[prov] || "";
-        var chips = ["zhipu", "qwen"].map(function(p){
-          return '<button type="button" class="chip' + (p === prov ? " active" : "") + '" data-action="ai-provider" data-p="' + p + '">' + (p === "zhipu" ? "智谱（免费）" : "千问") + "</button>";
-        }).join("");
-        return '<section class="glass card" data-test="ai-settings"><h2>饮食拍照 AI 识别</h2>' +
-          '<p class="hint">拍食物照片，AI 估算热量（估算值，仅供参考，不是医疗建议）。key 只存本机浏览器，不进备份文件；识别时照片发到所选服务商，记录仍存本地。</p>' +
-          '<div class="chips" style="margin-bottom:12px">' + chips + "</div>" +
-          '<div class="field"><label for="aiKeyInput">' + AI_PROVIDERS[prov].name + " API Key" + (key ? "（已保存，尾号 " + esc(aiKeyTail(key)) + "）" : "（还没填）") + "</label>" +
-          '<input type="password" id="aiKeyInput" autocomplete="off" placeholder="' + (key ? "输入新 key 可替换，留空不改" : "粘贴你在" + AI_PROVIDERS[prov].site + "建的 key") + '" /></div>' +
-          '<div class="field"><label for="aiModelInput">模型名（免费模型下线换代时改这里）</label>' +
-          '<input type="text" id="aiModelInput" value="' + esc(aiModel(cfg, prov)) + '" /></div>' +
-          '<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn" data-action="ai-save">保存</button>' +
-          (key ? '<button type="button" class="btn ghost" data-action="ai-clear">清除 key</button>' : "") + "</div>" +
-          '<p class="hint" style="margin-top:10px">智谱在 open.bigmodel.cn 注册建 key，GLM-4.6V-Flash 免费；千问在阿里云百炼开通，约几分钱一个月。智谱连不上时切千问试试。</p></section>';
-      }
-      /* 识别用图压缩：长边约 1280px、JPEG 0.85；太大再压一档。 */
-      function compressAIImage(file, cb){
-        if(!file || !file.type || file.type.indexOf("image/") !== 0){ cb(null); return; }
-        var img = new Image();
-        var url = URL.createObjectURL(file);
-        img.onload = function(){
-          URL.revokeObjectURL(url);
-          function attempt(maxDim, q){
-            var w = img.naturalWidth || 0, h = img.naturalHeight || 0;
-            if(!w || !h) return "";
-            var s = Math.min(1, maxDim / Math.max(w, h));
-            var c = document.createElement("canvas");
-            c.width = Math.max(1, Math.round(w * s)); c.height = Math.max(1, Math.round(h * s));
-            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-            return c.toDataURL("image/jpeg", q);
-          }
-          var out = attempt(1280, 0.85);
-          if(out && out.length > 1500000) out = attempt(1024, 0.75);
-          cb(out || null);
-        };
-        img.onerror = function(){ URL.revokeObjectURL(url); cb(null); };
-        img.src = url;
-      }
-      /* 解析 AI 返回：容忍 markdown 代码块与杂文字，只认 JSON 里的 items。 */
-      function parseAIResult(text){
-        if(!text) return null;
-        var s = String(text).replace(/```json/gi, "").replace(/```/g, "");
-        var a = s.indexOf("{"), b = s.lastIndexOf("}");
-        if(a < 0 || b <= a) return null;
-        var o;
-        try{ o = JSON.parse(s.slice(a, b + 1)); }catch(e){ return null; }
-        if(!o || !Array.isArray(o.items)) return null;
-        var items = [];
-        o.items.forEach(function(it){
-          if(!it || typeof it !== "object") return;
-          var name = String(it.name || "").slice(0, 40).trim();
-          var grams = Math.max(0, Math.min(5000, Math.round(+it.grams || 0)));
-          var kcal = Math.max(0, Math.min(10000, Math.round(+it.kcal || 0)));
-          if(name && kcal > 0) items.push({ name: name, grams: grams, kcal: kcal, baseGrams: grams, baseKcal: kcal });
-        });
-        if(!items.length) return null;
-        return { items: items, note: String(o.note || "").slice(0, 120) };
-      }
-      function aiErrMsg(t){
-        try{
-          var j = JSON.parse(t);
-          var m = (j.error && (j.error.message || j.error.code)) || j.message || "";
-          return String(m).slice(0, 120);
-        }catch(e){ return ""; }
-      }
-      function aiRecognize(cfg, prov, dataUrl, note, cb){
-        var p = AI_PROVIDERS[prov];
-        var prompt = "你是食物热量估算助手。看图识别食物，估算每种食物的克数和热量。只返回一个 JSON 对象，不要任何解释文字，格式：" +
-          "{\"items\":[{\"name\":\"米饭\",\"grams\":200,\"kcal\":232}],\"totalKcal\":232,\"note\":\"一句话说明把握程度\"}。" +
-          "克数和热量都是估算，尽量贴近常见食堂份量；看不清的不要编。" + (note ? "用户补充：" + note + "。" : "");
-        var body = {
-          model: aiModel(cfg, prov), temperature: 0.2,
-          messages: [{ role: "user", content: [
-            { type: "text", text: prompt },
-            { type: "image_url", image_url: { url: dataUrl } }
-          ] }]
-        };
-        var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
-        var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 60000) : null;
-        fetch(p.url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + cfg.keys[prov] },
-          body: JSON.stringify(body),
-          signal: ctrl ? ctrl.signal : undefined
-        }).then(function(r){
-          return r.text().then(function(t){
-            if(timer) clearTimeout(timer);
-            if(!r.ok){ cb(null, { status: r.status, msg: aiErrMsg(t) }); return; }
-            var j;
-            try{ j = JSON.parse(t); }catch(e){ cb(null, { status: 0, msg: "服务商返回的不是 JSON" }); return; }
-            var content = "";
-            try{
-              var c = j.choices[0].message.content;
-              if(typeof c === "string") content = c;
-              else if(Array.isArray(c)) content = c.map(function(x){ return x.text || ""; }).join("");
-            }catch(e){}
-            var parsed = parseAIResult(content);
-            if(!parsed){ cb(null, { status: 0, msg: "AI 返回里没找到食物列表，换张清楚点的照片再试" }); return; }
-            cb(parsed, null);
-          });
-        }).catch(function(e){
-          if(timer) clearTimeout(timer);
-          if(e && e.name === "AbortError") cb(null, { status: -1, msg: "等太久了（60 秒超时），网络可能不稳" });
-          else cb(null, { status: -2, msg: "连不上" + p.name + "（网络或跨域拦截）" });
-        });
-      }
-      function aiErrText(err, prov){
-        var p = AI_PROVIDERS[prov];
-        if(err.status === 401 || err.status === 403) return p.name + "说 key 不对或没权限（" + err.status + "），去数据与设置检查一下 key。";
-        if(err.status === 429) return p.name + "限流了（429），等一会儿再试，或切另一个服务商。";
-        if(err.status === -1) return err.msg + "，可以重试。";
-        if(err.status === -2) return err.msg + "。可以切另一个服务商试试，或先手动选食物记。";
-        return "识别没成功" + (err.msg ? "：" + err.msg : "") + "。可以重试，或先手动选食物记。";
-      }
-      /* 拍照识别弹窗：选图 → 识别 → 结果可编辑 → 确认入账。 */
-      function openCalAI(){
-        var cfg = aiCfg();
-        var st = {
-          meal: (function(){ var h = new Date().getHours(); return h < 10 ? "早餐" : (h < 14 ? "午餐" : (h < 20 ? "晚餐" : "加餐")); })(),
-          apiPhoto: "", storePhoto: "", note: "", items: null, aiNote: "", busy: false, err: ""
-        };
-        function prov(){ return cfg.provider; }
-        function hasKey(){ return !!((cfg.keys || {})[prov()]); }
-        function mealOptions(){
-          return ["早餐","午餐","晚餐","加餐"].map(function(m){
-            return '<option value="' + m + '"' + (m === st.meal ? " selected" : "") + ">" + m + "</option>";
-          }).join("");
-        }
-        function open(){
-          overlay.classList.add("open"); document.documentElement.classList.add("modal-open");
-        }
-        function drawStep1(){
-          var p = AI_PROVIDERS[prov()];
-          var other = prov() === "zhipu" ? "qwen" : "zhipu";
-          modalBox.innerHTML = '<div class="mhead"><h3>拍照识别热量</h3><button type="button" class="modal-x" id="mclose" aria-label="关闭">×</button></div>' +
-            '<p class="hint">拍食物照片，' + p.name + " AI 估算热量。AI 估算仅供参考，不是医疗建议；识别时照片发到" + p.name + "，记录存本地。</p>" +
-            (hasKey() ? "" :
-              '<div class="ai-err">还没填' + p.name + '的 API Key，填了才能识别。key 只存本机，不进备份。</div>' +
-              '<div style="margin-bottom:12px"><button type="button" class="btn" id="ai-goto-settings">去数据与设置填 key</button></div>') +
-            '<div class="field"><label for="ai-meal">餐别</label><select id="ai-meal">' + mealOptions() + "</select></div>" +
-            '<div class="field"><label for="ai-photo">食物照片</label><input type="file" id="ai-photo" accept="image/*" capture="environment" />' +
-            '<div class="cal-photo-prev" id="ai-photo-prev">' + (st.apiPhoto ? '<img src="' + st.apiPhoto + '" alt="食物照片" />' : "") + "</div></div>" +
-            '<div class="field"><label for="ai-note">补充一句（可选，能让估算更准）</label><input type="text" id="ai-note" placeholder="比如：米饭半碗、鸡腿去皮" value="' + esc(st.note) + '" /></div>' +
-            (st.err ? '<div class="ai-err" id="ai-err">' + esc(st.err) + "</div>" : "") +
-            (st.busy ? '<div class="ai-status" id="ai-status">正在识别，等几秒…</div>' : "") +
-            '<div class="mfoot"><button type="button" class="btn ghost" id="ai-manual">手动选食物</button>' +
-            (st.err ? '<button type="button" class="btn ghost" id="ai-switch">切' + AI_PROVIDERS[other].name + "试试</button>" : "") +
-            '<button type="button" class="btn" id="ai-go"' + (st.busy ? " disabled" : "") + ">" + (st.busy ? "识别中…" : "开始识别") + "</button></div>";
-          open();
-          document.getElementById("mclose").addEventListener("click", closeModal);
-          var gs = document.getElementById("ai-goto-settings");
-          if(gs) gs.addEventListener("click", function(){ closeModal(); go("settings"); });
-          document.getElementById("ai-meal").addEventListener("change", function(e){ st.meal = e.target.value; });
-          document.getElementById("ai-note").addEventListener("input", function(e){ st.note = e.target.value; });
-          document.getElementById("ai-photo").addEventListener("change", function(e){
-            var f = e.target.files && e.target.files[0];
-            if(!f) return;
-            compressAIImage(f, function(dataUrl){
-              if(!dataUrl){ toast("这张照片读不出来，换一张试试"); return; }
-              st.apiPhoto = dataUrl; st.err = "";
-              compressCalPhoto(f, function(small){ st.storePhoto = small || ""; });
-              drawStep1();
-            });
-          });
-          document.getElementById("ai-manual").addEventListener("click", function(){ openCalForm(null); });
-          var sw = document.getElementById("ai-switch");
-          if(sw) sw.addEventListener("click", function(){
-            cfg.provider = other; aiSaveCfg(cfg); st.err = "";
-            toast("已切到" + AI_PROVIDERS[other].name);
-            drawStep1();
-          });
-          document.getElementById("ai-go").addEventListener("click", function(){
-            if(st.busy) return;
-            if(!hasKey()){ st.err = "还没填" + AI_PROVIDERS[prov()].name + "的 API Key，去数据与设置填一下。"; drawStep1(); return; }
-            if(!st.apiPhoto){ toast("先拍一张或选一张食物照片"); return; }
-            st.busy = true; st.err = ""; drawStep1();
-            aiRecognize(cfg, prov(), st.apiPhoto, st.note.trim(), function(parsed, err){
-              st.busy = false;
-              if(err){ st.err = aiErrText(err, prov()); drawStep1(); return; }
-              st.items = parsed.items; st.aiNote = parsed.note;
-              drawResult();
-            });
-          });
-        }
-        function totalKcal(){
-          return (st.items || []).reduce(function(a, x){ return a + (Math.round(+x.kcal) || 0); }, 0);
-        }
-        function drawResult(){
-          var rows = st.items.map(function(it, i){
-            return '<div class="ai-it" data-i="' + i + '">' +
-              '<div class="f-name"><label>食物</label><input type="text" class="ai-name" value="' + esc(it.name) + '" /></div>' +
-              '<div class="f-num"><label>克数</label><input type="number" class="ai-grams" min="0" step="any" value="' + (it.grams || "") + '" /></div>' +
-              '<div class="f-num"><label>千卡</label><input type="number" class="ai-kcal" min="0" step="any" value="' + (it.kcal || "") + '" /></div>' +
-              '<button type="button" class="icon-btn ai-del" aria-label="删掉这一项">×</button></div>';
-          }).join("");
-          modalBox.innerHTML = '<div class="mhead"><h3>AI 估算结果</h3><button type="button" class="modal-x" id="mclose" aria-label="关闭">×</button></div>' +
-            '<p class="hint">AI 估算仅供参考，不是医疗建议。克数或热量不对直接改，改克数热量会按比例跟着变。</p>' +
-            (st.aiNote ? '<p class="hint">AI 说明：' + esc(st.aiNote) + "</p>" : "") +
-            '<div id="ai-items">' + rows + "</div>" +
-            '<div style="margin:6px 0 10px"><button type="button" class="btn ghost sm" id="ai-add">＋ 加一项</button></div>' +
-            '<div class="cal-sum" id="ai-total">合计约 ' + totalKcal() + " 千卡（" + esc(st.meal) + "）</div>" +
-            '<div class="mfoot"><button type="button" class="btn ghost" id="ai-back">重新识别</button>' +
-            '<button type="button" class="btn" id="ai-confirm">确认记下</button></div>';
-          open();
-          document.getElementById("mclose").addEventListener("click", closeModal);
-          function refreshTotal(){
-            var t = document.getElementById("ai-total");
-            if(t) t.textContent = "合计约 " + totalKcal() + " 千卡（" + st.meal + "）";
-          }
-          modalBox.querySelectorAll(".ai-it").forEach(function(row){
-            var i = +row.getAttribute("data-i");
-            var nameEl = row.querySelector(".ai-name");
-            var gramsEl = row.querySelector(".ai-grams");
-            var kcalEl = row.querySelector(".ai-kcal");
-            nameEl.addEventListener("input", function(){ st.items[i].name = nameEl.value; });
-            gramsEl.addEventListener("input", function(){
-              var g = parseFloat(gramsEl.value) || 0;
-              st.items[i].grams = g;
-              if(st.items[i].baseGrams > 0){
-                st.items[i].kcal = Math.round(st.items[i].baseKcal * g / st.items[i].baseGrams);
-                kcalEl.value = st.items[i].kcal || "";
-              }
-              refreshTotal();
-            });
-            kcalEl.addEventListener("input", function(){
-              var k = parseFloat(kcalEl.value) || 0;
-              st.items[i].kcal = k;
-              st.items[i].baseGrams = st.items[i].grams;
-              st.items[i].baseKcal = k;
-              refreshTotal();
-            });
-            row.querySelector(".ai-del").addEventListener("click", function(){
-              st.items.splice(i, 1);
-              if(!st.items.length){ st.err = "都删完了，重新识别或手动选食物记。"; drawStep1(); return; }
-              drawResult();
-            });
-          });
-          document.getElementById("ai-add").addEventListener("click", function(){
-            st.items.push({ name: "", grams: 0, kcal: 0, baseGrams: 0, baseKcal: 0 });
-            drawResult();
-          });
-          document.getElementById("ai-back").addEventListener("click", function(){ st.err = ""; drawStep1(); });
-          document.getElementById("ai-confirm").addEventListener("click", function(){
-            var valid = st.items.filter(function(it){ return it.name.trim() && (+it.kcal > 0); });
-            if(!valid.length){ toast("没记上：至少留一项食物和热量"); return; }
-            DB.calLogs = DB.calLogs || [];
-            var photoUsed = false, sum = 0;
-            valid.forEach(function(it){
-              var grams = Math.round(+it.grams || 0);
-              var kcal = Math.round(+it.kcal || 0);
-              sum += kcal;
-              var photo = "";
-              if(!photoUsed && st.storePhoto && calPhotoCount() < CAL_PHOTO_MAX){ photo = st.storePhoto; photoUsed = true; }
-              DB.calLogs.push({
-                id: uid(), date: ui.calDate, meal: st.meal, foodId: "", name: it.name.trim(),
-                kcal: grams > 0 ? Math.round(kcal * 100 / grams) : kcal,
-                unit: grams > 0 ? "100克" : "份",
-                amount: grams > 0 ? grams : 1,
-                totalKcal: kcal, photo: photo, ai: 1, createdAt: Date.now()
-              });
-            });
-            save(); render(); closeModal();
-            toast("已记录约 " + sum + " 千卡（AI 估算）");
-          });
-        }
-        drawStep1();
-      }
-      /* ================= 健身与饮食 ================= */
       function mealsFor(date){ return DB.meals.filter(function(m){ return m.date === date && !m.deleted_at; }); }
       function mealListHTML(){
         var date = ui.mealDate, list = mealsFor(date);
@@ -2497,7 +2202,7 @@
       /* v45 饮食热量卡片：放健身与饮食页，与现有饮食记录入口衔接，不另开导航页 */
       function calListHTML(){
         var date = ui.calDate, list = calLogsFor(date);
-        if(!list.length) return emptyHTML("今天还没记热量，点「＋ 记热量」选食物记一笔。");
+        if(!list.length) return emptyHTML("今天还没记热量，点上面「拍一下，记热量」记一笔。");
         var order = ["早餐","午餐","晚餐","加餐"];
         var h = "";
         order.forEach(function(meal){
@@ -2518,18 +2223,27 @@
       function calCardHTML(){
         var date = ui.calDate, total = calDayTotal(date);
         var isToday = date === todayStr();
-        return '<section class="glass card" style="margin-top:18px" data-test="cal-card"><h2>饮食热量</h2>' +
-          '<p class="hint">选食物记热量，或拍照让 AI 估算；识别时照片发到所选服务商，记录存本地。</p>' +
+        var lastPhoto = (DB.calLogs || []).filter(function(x){ return !x.deleted_at && x.photo; })
+          .sort(function(a,b){ return (b.createdAt || 0) - (a.createdAt || 0); })[0];
+        var heroPhoto = lastPhoto
+          ? '<img class="cal-hero-photo" src="' + lastPhoto.photo + '" alt="最近一餐的照片" data-action="cal-view-photo" data-id="' + lastPhoto.id + '" />'
+          : '<div class="cal-hero-photo ph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.5v7a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2v-7"/><path d="M7 2.5V21M7 11.5V21"/><path d="M19 2.5c-1.8 1.2-2.8 3.6-2.8 6 0 2 1 3 2.8 3v10"/></svg></div>';
+        return '<section class="glass card cal-card-wrap" style="margin-top:30px" data-test="cal-card">' + heroPhoto + '<h2>饮食热量</h2>' +
+          '<p class="hint">拍张照、选食物、定份量，热量自动估算；全程离线，照片和记录只存本机。</p>' +
+          '<button type="button" class="cal-snap-entry" data-action="cal-snap" data-test="cal-snap-entry" aria-label="拍一下，记热量">' +
+          '<span class="cal-snap-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#b02a20" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.6"/></svg></span>' +
+          '<span class="cal-snap-txt"><span class="cal-snap-title">拍一下，记热量</span>' +
+          '<span class="cal-snap-sub">不用查表不用填 key，热量营养自动算</span></span>' +
+          '<span class="cal-snap-go">立即拍</span></button>' +
           '<div class="ana-num" data-test="cal-total">' + total + '<small> 千卡' + (isToday ? " · 今日共计" : " · " + esc(fmtDate(date))) + '</small></div>' +
-          '<div style="margin-bottom:10px;display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn" data-action="cal-add">＋ 记热量</button>' +
-          '<button type="button" class="btn ghost" data-action="cal-ai">拍照识别</button></div>' +
+          '<div style="margin-bottom:10px;display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn ghost" data-action="cal-add">＋ 手动记热量</button></div>' +
           '<div class="date-nav" style="margin-bottom:8px">' +
           '<button type="button" class="btn ghost sm" data-action="cal-prev">← 前一天</button>' +
           '<input type="date" id="calDateInput" value="' + esc(date) + '" />' +
           '<button type="button" class="btn ghost sm" data-action="cal-next">后一天 →</button>' +
           '<button type="button" class="btn ghost sm" data-action="cal-today">回到今天</button>' +
           '<span style="font-size:14px;color:var(--text2)">热量为中国食物成分表通用值（约数），仅供参考，不是医疗建议。</span></div>' +
-          '<div id="calList">' + calListHTML() + "</div></section>";
+          '<div id="calList">' + calListHTML() + "</div>" + calAnalysisHTML() + "</section>";
       }
       /* 快捷记一笔（2026-12-05 简化轮）：模板一键记、常用项目一键记 30 分钟、记一餐 */
       function quickHealthHTML(){
@@ -2768,6 +2482,7 @@
       function pomoCompletePhase(){
         var endedAt = pomo.endAt || Date.now();
         pomoStopLoop();
+        noiseStop();
         if(pomo.phase === "focus"){
           var extraMsg = pomoRecordFocus(endedAt);
           pomo.phase = "rest";
@@ -2809,9 +2524,11 @@
           var AC = window.AudioContext || window.webkitAudioContext;
           if(AC){ if(!pomoAudio) pomoAudio = new AC(); if(pomoAudio.state === "suspended") pomoAudio.resume(); }
         }catch(e){}
+        noise.preview = false; noiseSync();
         if(current === "plan") render();
       }
       function pomoPause(){
+        noiseStop();
         if(!pomo.running) return;
         pomo.remainMs = Math.max(0, pomo.endAt - Date.now());
         pomo.running = false;
@@ -2823,6 +2540,7 @@
       }
       function pomoReset(force){
         if(!force && pomo.phase === "focus" && pomoElapsedMin() >= 1){ breakModal("end"); return; }
+        noiseStop();
         pomo.pausedAt = 0;
         pomoStopLoop();
         pomo.phase = "idle";
@@ -2925,6 +2643,7 @@
           (pomo.phase === "rest" ? '<button type="button" class="btn ghost" data-action="pomo-skip-rest">跳过休息</button>' : "") +
           '<button type="button" class="btn ghost" data-action="pomo-immersive">沉浸专注</button>' +
           '<button type="button" class="btn ghost" data-action="pomo-reset">重置</button></div>' +
+          noiseRowHTML() +
           '<div class="pomo-stats" data-test="pomo-stats">今日专注 <b>' + totalMin + " 分钟</b> · 完成 <b>" + logs.length + " 轮</b></div>" +
           pomoWeekHTML();
         if(logs.length){
@@ -2938,6 +2657,442 @@
         return h + "</section>";
       }
       pomoLoadState();
+
+      /* ================= v54 创新三件套：习惯打卡 / 待办分组 / 白噪音 =================
+         全部本地存储、不登录；只借思路，文案图标自制。 */
+      function addDaysStr(ds, n){ var d = parseD(ds); d.setDate(d.getDate() + n); return dateStr(d); }
+
+      /* ---- 习惯打卡（今日计划页） ---- */
+      var HABIT_COLORS = ["#f2603c", "#2f9e6e", "#4a90d9", "#b02a5b", "#7c5cd6", "#d98a00"];
+      function habitsLive(){ return (DB.habits || []).filter(function(x){ return !x.deleted_at; }); }
+      function ensureHabitsSeeded(){
+        DB.settings = DB.settings || {};
+        if(DB.settings.habitsSeeded) return;
+        DB.habits = DB.habits || [];
+        if(!DB.habits.length){
+          DB.habits = [
+            { id: uid(), name: "早起", period: "day", target: 1, logs: {}, createdAt: Date.now() },
+            { id: uid(), name: "背单词", period: "day", target: 1, logs: {}, createdAt: Date.now() },
+            { id: uid(), name: "运动", period: "week", target: 3, logs: {}, createdAt: Date.now() }
+          ];
+        }
+        DB.settings.habitsSeeded = true;
+        save();
+      }
+      function habitCountOn(h, ds){ return Math.max(0, +((h.logs || {})[ds]) || 0); }
+      function habitWeekCount(h, offset){
+        return weekDates(offset || 0).reduce(function(s, ds){ return s + habitCountOn(h, ds); }, 0);
+      }
+      function habitStreak(h){
+        var target = Math.max(1, +h.target || 1), n = 0, i;
+        if(h.period === "week"){
+          i = habitWeekCount(h, 0) >= target ? 0 : -1;
+          while(habitWeekCount(h, i) >= target){ n++; i--; }
+          return n;
+        }
+        var ds = todayStr();
+        if(habitCountOn(h, ds) < target) ds = addDaysStr(ds, -1);
+        while(habitCountOn(h, ds) >= target){ n++; ds = addDaysStr(ds, -1); }
+        return n;
+      }
+      function habitCardHTML(){
+        ensureHabitsSeeded();
+        var list = habitsLive(), today = todayStr();
+        var h = '<section class="glass card" data-test="habit-card"><h2>习惯打卡</h2>' +
+          '<p class="hint">小事天天做，攒起来就是大改变。断了也没关系，今天重新开始就好。</p>';
+        if(!list.length) h += emptyActionHTML("还没有习惯，先定一个小目标吧。", "＋ 新建习惯", "habit-add");
+        h += list.map(function(hb, idx){
+          var target = Math.max(1, +hb.target || 1);
+          var todayN = habitCountOn(hb, today);
+          var streak = habitStreak(hb);
+          var doneToday = hb.period === "week" ? habitWeekCount(hb, 0) >= target : todayN >= target;
+          var meta = hb.period === "week"
+            ? "每周目标 " + target + " 次 · 本周 " + habitWeekCount(hb, 0) + "/" + target + " · 连续 " + streak + " 周"
+            : "每天目标 " + target + " 次 · 今天 " + todayN + "/" + target + " · 连续 " + streak + " 天";
+          var cells = "";
+          for(var i = 6; i >= 0; i--){
+            var ds = addDaysStr(today, -i), c = habitCountOn(hb, ds);
+            var frac = hb.period === "week" ? (c > 0 ? 100 : 0) : Math.min(100, Math.round(c / target * 100));
+            cells += '<span class="habit-cell' + (ds === today ? " today" : "") + '" title="' + ds + '"><i style="width:' + frac + '%"></i></span>';
+          }
+          return '<div class="habit-row" data-test="habit-row" data-name="' + esc(hb.name) + '">' +
+            '<span class="habit-ic" style="background:linear-gradient(140deg,' + HABIT_COLORS[idx % HABIT_COLORS.length] + ',' + HABIT_COLORS[(idx + 2) % HABIT_COLORS.length] + ')" aria-hidden="true">' + esc((hb.name || "习").slice(0, 1)) + "</span>" +
+            '<div class="habit-main"><div class="habit-name">' + esc(hb.name) + '</div>' +
+            '<div class="habit-meta">' + esc(meta) + '</div>' +
+            '<div class="habit-week" aria-hidden="true">' + cells + "</div></div>" +
+            '<div class="habit-ops">' +
+            '<button type="button" class="habit-check' + (doneToday ? " done" : "") + '" data-action="habit-check" data-id="' + hb.id + '">' + (doneToday ? "已达标 ✓" : "打卡 +1") + "</button>" +
+            '<span class="habit-mini">' +
+            (todayN > 0 ? '<button type="button" data-action="habit-undo" data-id="' + hb.id + '">撤销</button>' : "") +
+            '<button type="button" data-action="habit-edit" data-id="' + hb.id + '">编辑</button>' +
+            '<button type="button" data-action="habit-del" data-id="' + hb.id + '" aria-label="删除习惯">删除</button>' +
+            "</span></div></div>";
+        }).join("");
+        h += '<div style="margin-top:14px"><button type="button" class="btn ghost sm" data-action="habit-add">＋ 新建习惯</button></div>';
+        return h + "</section>";
+      }
+      function openHabitForm(hb){
+        var isEdit = !!(hb && hb.id);
+        formModal(isEdit ? "编辑习惯" : "新建习惯", [
+          { name: "name", label: "习惯名称", required: true, value: isEdit ? hb.name : "", placeholder: "比如：早起 / 背单词 / 喝水" },
+          { name: "period", label: "打卡周期", type: "select", options: ["每天", "每周"], value: isEdit && hb.period === "week" ? "每周" : "每天" },
+          { name: "target", label: "目标次数", type: "number", min: 1, value: isEdit ? Math.max(1, +hb.target || 1) : 1, placeholder: "1" }
+        ], isEdit ? "保存" : "新建", function(d){
+          if(!d.name) return;
+          var period = d.period === "每周" ? "week" : "day";
+          var target = Math.max(1, Math.min(99, parseInt(d.target, 10) || 1));
+          if(isEdit){ hb.name = d.name; hb.period = period; hb.target = target; }
+          else { DB.habits = DB.habits || []; DB.habits.push({ id: uid(), name: d.name, period: period, target: target, logs: {}, createdAt: Date.now() }); }
+          save(); render(); toast(isEdit ? "习惯已保存" : "习惯已建好，今天就可以打卡");
+        });
+      }
+
+      /* ---- 待办分组 ---- */
+      function todoGroupsLive(){ return (DB.todoGroups || []).filter(function(g){ return !g.deleted_at; }); }
+      function groupNameOf(t){
+        if(!t || !t.groupId) return "";
+        var g = todoGroupsLive().filter(function(x){ return x.id === t.groupId; })[0];
+        return g ? g.name : "";
+      }
+      function sortTodosByPeriod(items){
+        return items.slice().sort(function(a, b){
+          var pa = PERIODS.indexOf(a.period), pb = PERIODS.indexOf(b.period);
+          if(pa !== pb) return pa - pb;
+          return (a.createdAt || 0) - (b.createdAt || 0);
+        });
+      }
+      function planTodayListHTML(tList){
+        var groups = todoGroupsLive();
+        if(!groups.length){
+          var h0 = "";
+          PERIODS.forEach(function(p){
+            var items = tList.filter(function(t){ return t.period === p; });
+            if(!items.length) return;
+            h0 += '<div class="period-label">' + p + "</div>" + items.map(function(t){ return todoRow(t, false); }).join("");
+          });
+          return h0;
+        }
+        var buckets = groups.map(function(g){
+          return { id: g.id, name: g.name, items: tList.filter(function(t){ return t.groupId === g.id; }) };
+        });
+        buckets.push({ id: "", name: "未分组", items: tList.filter(function(t){
+          return !t.groupId || !groups.some(function(g){ return g.id === t.groupId; });
+        }) });
+        var h = "";
+        buckets.forEach(function(b){
+          if(!b.items.length && b.id === "") return;
+          var done = b.items.filter(function(t){ return t.done; }).length;
+          var open = ui.folds["tg-" + (b.id || "none")] !== false;
+          h += '<div class="todo-group" data-test="todo-group" data-group="' + esc(b.name) + '">' +
+            '<button type="button" class="todo-group-head" data-action="todo-group-fold" data-id="' + b.id + '" aria-expanded="' + open + '">' +
+            '<span class="todo-group-name">' + esc(b.name) + '</span>' +
+            '<span class="todo-group-count">' + done + "/" + b.items.length + " 已完成</span>" +
+            (b.id ? '<span class="todo-group-del" data-action="todo-group-del" data-id="' + b.id + '">删除分组</span>' : "") +
+            '<span class="todo-group-arrow">' + (open ? "▾" : "▸") + "</span></button>" +
+            (open ? (b.items.length
+              ? sortTodosByPeriod(b.items).map(function(t){ return todoRow(t, false); }).join("")
+              : '<div class="empty" style="padding:10px">这个组今天还没有待办</div>') : "") +
+            "</div>";
+        });
+        return h;
+      }
+
+
+      /* ---- 白噪音（Web Audio 现场生成，无外部音频文件） ---- */
+      var NOISE_TYPES = [
+        { k: "off", name: "关闭" }, { k: "rain", name: "雨声" }, { k: "wind", name: "风声" },
+        { k: "fire", name: "篝火" }, { k: "hum", name: "嗡鸣" }
+      ];
+      var noise = { ctx: null, master: null, nodes: [], timers: [], type: "off", playing: false, preview: false };
+      window.__wlNoise = noise;
+      function noiseSettings(){
+        DB.settings = DB.settings || {};
+        if(!DB.settings.noiseType) DB.settings.noiseType = "off";
+        if(DB.settings.noiseVol == null) DB.settings.noiseVol = 50;
+        return DB.settings;
+      }
+      function noiseName(k){
+        var t = NOISE_TYPES.filter(function(x){ return x.k === k; })[0];
+        return t ? t.name : "关闭";
+      }
+      function noiseBuffer(ctx, brown){
+        var len = ctx.sampleRate * 2;
+        var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        var d = buf.getChannelData(0), last = 0;
+        for(var i = 0; i < len; i++){
+          var w = Math.random() * 2 - 1;
+          if(brown){ last = (last + 0.02 * w) / 1.02; d[i] = last * 3.2; }
+          else d[i] = w;
+        }
+        return buf;
+      }
+      function noiseSrc(ctx, brown){
+        var s = ctx.createBufferSource();
+        s.buffer = noiseBuffer(ctx, brown);
+        s.loop = true;
+        noise.nodes.push(s);
+        return s;
+      }
+      function noiseFilter(ctx, type, freq, q){
+        var f = ctx.createBiquadFilter();
+        f.type = type; f.frequency.value = freq; if(q) f.Q.value = q;
+        noise.nodes.push(f);
+        return f;
+      }
+      function noiseGain(ctx, v){
+        var g = ctx.createGain(); g.gain.value = v;
+        noise.nodes.push(g);
+        return g;
+      }
+      function noiseStop(){
+        noise.timers.forEach(function(t){ clearTimeout(t); });
+        noise.timers = [];
+        noise.nodes.forEach(function(n){
+          try{ if(n.stop) n.stop(); }catch(e){}
+          try{ n.disconnect(); }catch(e){}
+        });
+        noise.nodes = [];
+        noise.playing = false;
+        noise.preview = false;
+        noisePaint();
+      }
+      function noiseCrackle(ctx){
+        if(!noise.playing || noise.type !== "fire") return;
+        try{
+          var s = ctx.createBufferSource();
+          s.buffer = noiseBuffer(ctx, false);
+          var f = ctx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1400 + Math.random() * 1600; f.Q.value = 1.2;
+          var g = ctx.createGain();
+          var t0 = ctx.currentTime;
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.exponentialRampToValueAtTime(0.05 + Math.random() * 0.16, t0 + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.07 + Math.random() * 0.06);
+          s.connect(f); f.connect(g); g.connect(noise.master);
+          s.start(t0, Math.random() * 1.5); s.stop(t0 + 0.2);
+        }catch(e){}
+        noise.timers.push(setTimeout(function(){ noiseCrackle(ctx); }, 90 + Math.random() * 420));
+      }
+      function noisePlay(type){
+        if(type === "off"){ noiseStop(); return; }
+        var keepPreview = noise.preview;
+        noiseStop();
+        noise.preview = keepPreview;
+        try{
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if(!AC){ toast("这个浏览器不支持白噪音播放"); return; }
+          if(!noise.ctx) noise.ctx = new AC();
+          var ctx = noise.ctx;
+          if(ctx.state === "suspended") ctx.resume();
+          noise.master = ctx.createGain();
+          noise.master.gain.value = (Math.max(0, Math.min(100, +noiseSettings().noiseVol || 0)) / 100) * 0.5;
+          noise.master.connect(ctx.destination);
+          noise.nodes.push(noise.master);
+          if(type === "rain"){
+            var r1 = noiseSrc(ctx, false), rf = noiseFilter(ctx, "lowpass", 1500), rg = noiseGain(ctx, 0.85);
+            r1.connect(rf); rf.connect(rg); rg.connect(noise.master); r1.start();
+            var r2 = noiseSrc(ctx, false), rf2 = noiseFilter(ctx, "highpass", 4200), rg2 = noiseGain(ctx, 0.10);
+            r2.connect(rf2); rf2.connect(rg2); rg2.connect(noise.master); r2.start();
+          } else if(type === "wind"){
+            var w1 = noiseSrc(ctx, true), wf = noiseFilter(ctx, "lowpass", 420, 0.8), wg = noiseGain(ctx, 1.15);
+            w1.connect(wf); wf.connect(wg); wg.connect(noise.master); w1.start();
+            var lfo = ctx.createOscillator(); lfo.frequency.value = 0.07;
+            var lfoG = ctx.createGain(); lfoG.gain.value = 190;
+            lfo.connect(lfoG); lfoG.connect(wf.frequency); lfo.start();
+            noise.nodes.push(lfo, lfoG);
+            var lfo2 = ctx.createOscillator(); lfo2.frequency.value = 0.045;
+            var lfo2G = ctx.createGain(); lfo2G.gain.value = 0.32;
+            lfo2.connect(lfo2G); lfo2G.connect(wg.gain); lfo2.start();
+            noise.nodes.push(lfo2, lfo2G);
+          } else if(type === "fire"){
+            var f1 = noiseSrc(ctx, true), ff = noiseFilter(ctx, "lowpass", 380), fg = noiseGain(ctx, 1.25);
+            f1.connect(ff); ff.connect(fg); fg.connect(noise.master); f1.start();
+          } else {
+            var h1 = noiseSrc(ctx, false), hf = noiseFilter(ctx, "lowpass", 480), hg = noiseGain(ctx, 0.8);
+            h1.connect(hf); hf.connect(hg); hg.connect(noise.master); h1.start();
+            [55, 110].forEach(function(fr, i){
+              var o = ctx.createOscillator(); o.type = "sine"; o.frequency.value = fr;
+              var og = noiseGain(ctx, i === 0 ? 0.05 : 0.02);
+              o.connect(og); og.connect(noise.master); o.start();
+              noise.nodes.push(o);
+            });
+          }
+          noise.type = type;
+          noise.playing = true;
+          if(type === "fire") noiseCrackle(ctx);
+        }catch(e){ noise.playing = false; }
+        noisePaint();
+      }
+      function noiseSync(){
+        var t = noiseSettings().noiseType;
+        if(t !== "off" && pomo.running && pomo.phase === "focus"){
+          noise.preview = false;
+          if(!noise.playing || noise.type !== t) noisePlay(t);
+        } else if(noise.playing && !noise.preview){
+          noiseStop();
+        }
+      }
+      function noiseSetVol(v){
+        var s = noiseSettings();
+        s.noiseVol = Math.max(0, Math.min(100, Math.round(+v || 0)));
+        if(noise.master && noise.ctx) noise.master.gain.value = (s.noiseVol / 100) * 0.5;
+        save();
+      }
+      function noiseStateText(){
+        var t = noiseSettings().noiseType;
+        if(noise.playing) return "正在播放 · " + noiseName(noise.type);
+        if(t === "off") return "专注时陪你安静下来";
+        return "已选" + noiseName(t) + "，开始专注自动播放";
+      }
+      function noisePaint(){
+        var row = document.querySelector("[data-test='noise-row']");
+        if(row){
+          row.setAttribute("data-noise-type", noiseSettings().noiseType);
+          row.setAttribute("data-noise-playing", noise.playing ? "1" : "0");
+          row.querySelectorAll("[data-noise-chip]").forEach(function(b){
+            b.classList.toggle("on", b.getAttribute("data-noise-chip") === noiseSettings().noiseType);
+          });
+          var st = document.getElementById("noiseState");
+          if(st) st.textContent = noiseStateText();
+        }
+        document.querySelectorAll("[data-imm-noise]").forEach(function(b){
+          b.classList.toggle("on", b.getAttribute("data-imm-noise") === noiseSettings().noiseType);
+        });
+      }
+      function noiseRowHTML(){
+        var s = noiseSettings();
+        return '<div class="noise-row" data-test="noise-row" data-noise-type="' + esc(s.noiseType) + '" data-noise-playing="' + (noise.playing ? "1" : "0") + '">' +
+          '<div class="noise-head">白噪音<span class="noise-state" id="noiseState">' + esc(noiseStateText()) + "</span></div>" +
+          '<div class="noise-chips">' + NOISE_TYPES.map(function(t){
+            return '<button type="button" class="noise-chip' + (s.noiseType === t.k ? " on" : "") + '" data-action="noise-set" data-noise="' + t.k + '" data-noise-chip="' + t.k + '" aria-pressed="' + (s.noiseType === t.k) + '">' + t.name + "</button>";
+          }).join("") + "</div>" +
+          '<label class="noise-vol">音量<input type="range" min="0" max="100" step="1" value="' + Math.max(0, Math.min(100, +s.noiseVol || 0)) + '" id="noiseVol" aria-label="白噪声音量" /></label></div>';
+      }
+      function immNoiseHTML(){
+        var s = noiseSettings();
+        return '<div class="imm-noise" data-test="imm-noise">' + NOISE_TYPES.map(function(t){
+          return '<button type="button" class="' + (s.noiseType === t.k ? "on" : "") + '" data-imm="noise" data-noise="' + t.k + '" data-imm-noise="' + t.k + '">' + t.name + "</button>";
+        }).join("") + "</div>";
+      }
+      function noisePick(type){
+        var s = noiseSettings();
+        s.noiseType = type;
+        save();
+        if(type === "off"){ noiseStop(); toast("白噪音已关闭"); return; }
+        noise.preview = !(pomo.running && pomo.phase === "focus");
+        noisePlay(type);
+        toast(noise.preview ? "试听" + noiseName(type) + "，开始专注会自动播放" : "白噪音：" + noiseName(type));
+      }
+
+      /* ===== v54 拍一下记热量:营养素估算+分析(离线本地规则,无AI无key) ===== */
+      var FOOD_MACRO = {f01:[2.6,.3,25.9],f02:[2.5,.5,24.5],f03:[7,1.1,47],f04:[6.5,2,44],f05:[9,9,29],f06:[8.5,11,30],f07:[7,8,42],f08:[8.5,4.5,54],f09:[15,6.7,62],f10:[4,.9,22.8],f11:[1.6,.2,23],f12:[2,.2,17.2],f13:[1.1,.3,9.8],f14:[4.5,7,28],f15:[5,8,29],f16:[1.8,.4,24],f17:[3.5,4.5,22],f18:[6.9,17.6,51],f19:[3.5,3,33],f20:[9,11,38],f21:[13.3,8.8,2.8],f22:[24.6,1.9,0],f23:[20,9,0],f24:[20.3,6.2,1.5],f25:[20.2,4.2,2],f26:[19,14.1,0],f27:[16.6,5.2,0],f28:[18.6,.8,2.8],f29:[8.1,3.7,4.2],f30:[3,3.2,3.4],f31:[2.5,2.7,9.3],f32:[25.7,23.5,3.5],f33:[14,10.4,7.6],f34:[5.2,3.4,2.6],f35:[13.3,8.8,2.8],f36:[.9,.2,3.5],f37:[.8,.2,2.9],f38:[1.3,.3,2.1],f39:[4.1,.6,4.3],f40:[1,.2,7.7],f41:[1.5,.2,3.2],f42:[.2,.2,13.7],f43:[1.4,.2,22],f44:[.8,.2,11.1],f45:[.4,.2,13.3],f46:[.5,.2,10.3],f47:[.6,.2,5.8],f48:[1,.2,7.1],f49:[1.1,.6,14.5],f50:[1.1,.2,13.9],f51:[0,0,10.6],f52:[0,0,10.6],f53:[.7,.2,10.5],f54:[.2,0,.5],f55:[3,3.5,5],f56:[1.5,2.5,17],f57:[.4,0,3.6],f58:[4.8,48,47],f59:[7,18,66],f60:[9,40,51],f61:[6,14,42],f62:[18,20,40],f63:[22,18,14],f64:[4,15,44],f65:[14,16,44]};
+      function calGoal(){ var g = DB.settings && +DB.settings.calGoal; return g > 0 ? g : 2000; }
+      function calMacroOf(x){
+        if(x && (+x.p || +x.f || +x.c)) return { p: +x.p || 0, f: +x.f || 0, c: +x.c || 0 };
+        var m = x && x.foodId ? FOOD_MACRO[x.foodId] : null;
+        var amt = +((x && x.amount)) || 0;
+        if(m){ var k = x.unit === "份" ? amt : amt / 100; return { p: m[0] * k, f: m[1] * k, c: m[2] * k }; }
+        var t = +((x && x.totalKcal)) || 0;
+        return { p: t * .15 / 4, f: t * .30 / 9, c: t * .55 / 4 };
+      }
+      function calDayTotals(ds){
+        var t = { kcal: 0, p: 0, f: 0, c: 0, n: 0 };
+        (DB.calLogs || []).forEach(function(x){
+          if(x.date !== ds) return;
+          t.kcal += +x.totalKcal || 0; t.n++;
+          var m = calMacroOf(x); t.p += m.p; t.f += m.f; t.c += m.c;
+        });
+        return t;
+      }
+      function calAnalysisHTML(){
+        var goal = calGoal();
+        var today = calDayTotals(ui.calDate);
+        var pct = Math.min(100, Math.round(today.kcal / goal * 100));
+        var C = 2 * Math.PI * 44;
+        var ring = '<svg viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="44" fill="none" stroke="rgba(127,127,127,.22)" stroke-width="10"/><circle cx="52" cy="52" r="44" fill="none" stroke="' + (today.kcal > goal ? "#c22e2e" : "#c2541a") + '" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + (C * pct / 100).toFixed(1) + " " + C.toFixed(1) + '"/></svg>';
+        var pk = today.p * 4, fk = today.f * 9, ck = today.c * 4, mk = pk + fk + ck;
+        var pp = mk ? Math.round(pk / mk * 100) : 0, fp = mk ? Math.round(fk / mk * 100) : 0, cp = mk ? Math.max(0, 100 - pp - fp) : 0;
+        var macro = mk
+          ? '<div class="cal-macro-bar"><i style="width:' + pp + '%;background:#c2541a"></i><i style="width:' + fp + '%;background:#e0a83c"></i><i style="width:' + cp + '%;background:#5b8c5a"></i></div>' +
+            '<div class="cal-macro-leg"><span><i class="cal-dot" style="background:#c2541a"></i>蛋白 <b>' + Math.round(today.p) + "克</b> " + pp + '%</span><span><i class="cal-dot" style="background:#e0a83c"></i>脂肪 <b>' + Math.round(today.f) + "克</b> " + fp + '%</span><span><i class="cal-dot" style="background:#5b8c5a"></i>碳水 <b>' + Math.round(today.c) + "克</b> " + cp + "%</span></div>"
+          : '<div class="hint">记一餐后，这里会显示蛋白 / 脂肪 / 碳水占比（估算）。</div>';
+        var days = [], base = new Date(ui.calDate + "T12:00:00");
+        for(var i = 6; i >= 0; i--){
+          var d = new Date(base); d.setDate(d.getDate() - i);
+          var ds = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+          days.push({ ds: ds, lab: "日一二三四五六"[d.getDay()], t: calDayTotals(ds) });
+        }
+        var logged = days.filter(function(x){ return x.t.n > 0; });
+        var avg = logged.length ? Math.round(logged.reduce(function(s, x){ return s + x.t.kcal; }, 0) / logged.length) : 0;
+        var maxK = Math.max(goal, avg, days.reduce(function(s, x){ return Math.max(s, x.t.kcal); }, 0), 1);
+        var bars = days.map(function(x){
+          var h = Math.max(3, Math.round(x.t.kcal / maxK * 62));
+          return '<div class="cal-week-col' + (x.ds === ui.calDate ? " today" : "") + '" title="' + x.ds + " 约" + x.t.kcal + '千卡"><div class="cal-week-bar" style="height:' + h + 'px"></div><span>周' + x.lab + "</span></div>";
+        }).join("");
+        var avgLine = avg ? '<div class="cal-week-avg" style="bottom:' + (18 + Math.round(avg / maxK * 62)) + 'px"><span>日均 ' + avg + "</span></div>" : "";
+        var sum;
+        if(!logged.length) sum = "近 7 天还没记过饮食。点上面「拍一下，记热量」，拍张照、选食物、定份量，几秒就记好。";
+        else {
+          var pAvg = Math.round(logged.reduce(function(s, x){ return s + x.t.p; }, 0) / logged.length);
+          var trend = avg > goal * 1.1 ? "日均比目标高一截，下一餐可以清淡点" : (avg < goal * 0.8 ? "日均低于目标，别饿着自己，正常吃饱" : "日均和目标很接近，节奏不错");
+          sum = "近 7 天记了 " + logged.length + " 天，日均约 " + avg + " 千卡（目标 " + goal + "），" + trend + "。蛋白日均约 " + pAvg + " 克" + (pAvg < 60 ? "，偏少，鸡蛋、牛奶、鸡胸肉可以多来点。" : "，够用了。");
+        }
+        return '<div class="cal-analysis" data-test="cal-analysis"><div class="cal-an-head">热量分析<span class="sp"></span><button type="button" class="btn ghost sm" data-action="cal-goal">目标 ' + goal + ' 千卡/天</button></div>' +
+          '<div class="cal-ring-row"><div class="cal-ring" data-test="cal-ring">' + ring + '<div class="cal-ring-c"><b>' + today.kcal + '</b><span>/ ' + goal + " 千卡 · " + pct + "%</span></div></div>" +
+          '<div class="cal-macro"><div style="font-weight:700;font-size:13.5px;margin-bottom:6px">三大营养素（估算）</div>' + macro + "</div></div>" +
+          '<div class="cal-week" data-test="cal-week"><div class="cal-week-bars">' + bars + "</div>" + avgLine + "</div>" +
+          '<div class="cal-week-sum">' + esc(sum) + "</div></div>";
+      }
+      function calFreqFoods(){
+        var cnt = {};
+        (DB.calLogs || []).forEach(function(x){ if(x.foodId) cnt[x.foodId] = (cnt[x.foodId] || 0) + 1; });
+        return Object.keys(cnt).sort(function(a, b){ return cnt[b] - cnt[a]; }).slice(0, 6).map(foodById).filter(Boolean);
+      }
+
+      /* ===== v54 今日一句:自制双语短句按日轮换,点按换一句(借编号语录卡排版,文案自制) ===== */
+      var QUOTES = [
+        ["慢慢来，比较快。","Slow is smooth, smooth is fast."],
+        ["今天也要好好吃饭。","Eat well today; you deserve it."],
+        ["把小事做完，就是大事。","Finish the small things; they add up."],
+        ["累了就歇会儿，天不会塌。","Rest when tired; the sky can wait."],
+        ["先完成，再完美。","Done is better than perfect."],
+        ["阳光会照到每一个早起的人。","Morning light finds those who rise."],
+        ["一步一步，也能走很远。","Step by step, you go far."],
+        ["给自己留一杯热茶的时间。","Leave time for a warm cup of tea."],
+        ["不懂就问，不丢人。","Asking questions is never shameful."],
+        ["今天的努力，明天会记得。","Tomorrow remembers today's effort."],
+        ["心放宽，路就宽。","A wider heart makes a wider road."],
+        ["睡个好觉，是最便宜的充电。","Good sleep is the cheapest recharge."],
+        ["别和别人比，和昨天的自己比。","Compare with yesterday's you."],
+        ["热爱可抵岁月漫长。","Love what you do; time will pass gently."],
+        ["小步快跑，持续向前。","Small steps, steady pace, keep going."],
+        ["把烦恼写下来，它就变小了。","Write worries down; they shrink."],
+        ["运动出汗，烦恼减半。","Sweat a little, worry half as much."],
+        ["读书是给大脑开窗。","Reading opens windows in the mind."],
+        ["笑一笑，没什么大不了。","Smile; it is not that serious."],
+        ["专注当下这一件小事。","Focus on this one small thing."],
+        ["好好吃饭，好好睡觉，好好学习。","Eat well, sleep well, learn well."],
+        ["困难是暂时的，本事是自己的。","Hardship is temporary; skill is yours."],
+        ["给明天留个好开始。","Leave tomorrow a good beginning."],
+        ["不慌不忙，自有答案。","Stay calm; answers will come."],
+        ["每一次打卡，都是对自己的交代。","Every check-in is a promise kept."],
+        ["风会停，雨会晴，你会好。","Wind stops, rain clears, you will be fine."],
+        ["把日子过成喜欢的样子。","Live your days the way you like."],
+        ["认真吃饭的人，运气不会差。","Those who eat with care attract luck."],
+        ["学一点，是一点。","Learn a little, gain a little."],
+        ["对自己温柔一点。","Be gentle with yourself."],
+        ["今天也是值得期待的一天。","Today is worth looking forward to."],
+        ["坚持的意义，是回头时不后悔。","Persistence means no regrets looking back."]
+      ];
+      function quoteHTML(){
+        var d = new Date();
+        var dayIdx = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000);
+        var idx = ((dayIdx + (ui.quoteOff || 0)) % QUOTES.length + QUOTES.length) % QUOTES.length;
+        var q = QUOTES[idx];
+        return '<button type="button" class="quote-line" data-action="quote-next" data-test="quote-line" aria-label="今日一句，点按换一句">' +
+          '<span class="quote-no">No.' + String(idx + 1).padStart(2, "0") + '</span>' +
+          '<span class="quote-txt"><span class="quote-zh">' + esc(q[0]) + '</span><span class="quote-en">' + esc(q[1]) + "</span></span>" +
+          '<span class="quote-next">换一句 ›</span></button>';
+      }
 
       /* ================= v46 心情/能量打卡（健身与饮食页） =================
          每天一条 DB.moodLogs，只存本地；日常记录，不是医疗/心理诊断。
@@ -3110,33 +3265,33 @@
         var img = p ? gameIconImgs()[p.key] : "";
         var ic = img ? '<img class="wr-icon" src="' + img + '" alt="" />'
           : '<span class="wr-icon" data-key="' + wheel.resultKey + '" style="background:' + (p ? p.bg : "#7c3aed") + '">' + esc(p ? p.initial : "游") + "</span>";
-        var cols = ["#f2603c","#f6c453","#2fbf8f","#4a90d9","#b02a5b","#7c5cd6"];
+        var cols = ["#f2603c","#ffffff","#2fbf8f","#4a90d9","#b02a5b","#7c5cd6"];
         var conf = "";
-        for(var i = 0; i < 16; i++){
-          var left = (4 + (i * 37) % 92), top = (3 + (i * 23) % 30);
+        for(var i = 0; i < 24; i++){
+          var left = (3 + (i * 37) % 94), top = (2 + (i * 23) % 46);
           conf += '<i style="left:' + left + '%;top:' + top + '%;background:' + cols[i % cols.length] +
-            ';animation-delay:' + (i * 28) + 'ms;transform:rotate(' + ((i * 47) % 70 - 35) + 'deg)"></i>';
+            ';animation-delay:' + (i * 30) + 'ms;transform:rotate(' + ((i * 47) % 70 - 35) + 'deg)"></i>';
         }
         return '<div class="wr-confetti" aria-hidden="true">' + conf + "</div>" +
-          '<span class="wr-badge">转 到 了</span>' + ic +
+          '<span class="wr-badge">转到了</span>' + ic +
           '<div class="wr-name">' + esc(wheel.resultName) + "</div>" +
           '<div class="wr-sub">就它了，别纠结，开玩吧</div>' +
-          '<button type="button" class="wr-play" data-action="wheel-play" data-key="' + wheel.resultKey + '">就玩它，记时长</button>';
+          '<div class="wr-ops"><button type="button" class="wr-play" data-action="wheel-play" data-key="' + wheel.resultKey + '">就玩它，记时长</button>' +
+          '<button type="button" class="wr-again" data-action="wheel-spin">再转一次</button></div>';
       }
       function wheelCardHTML(){
         var items = wheelItems();
         var h = '<section class="glass card" data-test="wheel-card"><h2>随机选游戏</h2>' +
           '<p class="hint">纠结玩什么就转一下。点游戏名可以取消勾选，不参与这次转盘。</p>' +
           '<div class="wheel-wrap">' + wheelSVG(items) +
+          (wheel.resultName
+            ? '<div class="wheel-result wheel-result-card" data-test="wheel-result">' + wheelResultHTML() + "</div>"
+            : '<div class="wheel-result wheel-result-wait" data-test="wheel-result">还没转，点下面开始</div>' +
+              '<div class="wheel-ops"><button type="button" class="btn" data-action="wheel-spin"' + (wheel.spinning ? " disabled" : "") + ">开始转</button></div>") +
           '<div class="wheel-chips">' + GAME_ICON_PRESETS.map(function(p){
             var off = !!wheel.off[p.key];
             return '<button type="button" class="wheel-chip' + (off ? " off" : "") + '" data-action="wheel-toggle" data-key="' + p.key + '" aria-pressed="' + (!off) + '">' + esc(p.name) + "</button>";
-          }).join("") + "</div>" +
-          (wheel.resultName
-            ? '<div class="wheel-result wheel-result-card" data-test="wheel-result">' + wheelResultHTML() + "</div>"
-            : '<div class="wheel-result wheel-result-wait" data-test="wheel-result">还没转，点下面开始</div>') +
-          '<div class="wheel-ops"><button type="button" class="btn" data-action="wheel-spin"' + (wheel.spinning ? " disabled" : "") + ">" +
-          (wheel.resultName ? "再转一次" : "开始转") + "</button></div></div></section>";
+          }).join("") + "</div></div></section>";
         return h;
       }
       function wheelSpin(){
@@ -3168,6 +3323,10 @@
           wheel.resultName = items[idx].name;
           render();
           toast("转到：" + items[idx].name);
+          var card = document.querySelector(".wheel-result-card");
+          if(card && card.scrollIntoView){
+            try{ card.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); }catch(e){ card.scrollIntoView(); }
+          }
         }, reduce ? 60 : 3750);
       }
       function openGameLog(g){
@@ -3351,6 +3510,7 @@
           else if(a === "resume"){ pomoStart(); immPaint(); }
           else if(a === "exit"){ immClose(); }
           else if(a === "end"){ immClose(); pomoReset(); }
+          else if(a === "noise"){ noisePick(el.getAttribute("data-noise") || "off"); imm.sig = ""; immPaint(); }
         });
       }
       function immOpen(){
@@ -3398,14 +3558,15 @@
           '<button type="button" class="imm-clock" data-imm="toggle-style" aria-label="切换数字或圆环样式">' + clock + "</button>" +
           '<div class="imm-quote">' + esc(immQuote()) + "</div>" +
           '<div class="imm-hint">点时钟切换样式 · 退出后计时继续</div>' +
+          immNoiseHTML() +
           '<div class="imm-ops">' + mainBtn +
           '<button type="button" class="btn ghost" data-imm="exit">退出全屏</button>' +
           '<button type="button" class="btn ghost" data-imm="end">结束并重置</button></div>';
-        imm.sig = pomo.phase + "|" + pomo.running + "|" + imm.style + "|" + pomo.round;
+        imm.sig = pomo.phase + "|" + pomo.running + "|" + imm.style + "|" + pomo.round + "|" + noiseSettings().type + "|" + noise.playing;
       }
       function immTick(){
         if(!imm.open) return;
-        var sig = pomo.phase + "|" + pomo.running + "|" + imm.style + "|" + pomo.round;
+        var sig = pomo.phase + "|" + pomo.running + "|" + imm.style + "|" + pomo.round + "|" + noiseSettings().type + "|" + noise.playing;
         if(sig !== imm.sig){ immPaint(); return; }
         var t = document.getElementById("immTime");
         if(t) t.textContent = pomoFmt(pomoRemain());
@@ -4225,7 +4386,8 @@
         { key:"games", label:"游戏娱乐", title:function(x){ return x.name || ""; } },
         { key:"notes", label:"学习资料汇总", title:function(x){ return x.title || ""; } },
         { key:"infos", label:"信息搜集平台", title:function(x){ return x.title || ""; } },
-        { key:"resources", label:"学习资料平台", title:function(x){ return x.title || ""; } }
+        { key:"resources", label:"学习资料平台", title:function(x){ return x.title || ""; } },
+        { key:"habits", label:"习惯打卡", title:function(x){ return x.name || ""; } }
       ];
       function trashEntries(){
         var out = [];
@@ -4241,6 +4403,7 @@
           ["运动记录", liveList("workouts").length + " 条"],
           ["饮食记录", liveList("meals").length + " 条"],
           ["饮食热量", liveList("calLogs").length + " 条"],
+          ["习惯打卡", liveList("habits").length + " 个"],
           ["专注记录", liveList("focusLogs").length + " 条"],
           ["心情打卡", liveList("moodLogs").length + " 条"],
           ["游戏", liveList("games").length + " 个"],
@@ -4296,7 +4459,7 @@
           '语义角色：--g1~g4 背景 · --card · --card-strong · --glass-clear · --glass-regular · --stroke · --text · --text2 · --text3 · --accent · --accent-ink · --accent-soft · --honey · --honey-deep · --sel-bg · --sel-fg · --danger · --danger-bg · --warn · --warn-bg · --ok · --ok-bg · --input · --hover · --note-bg · --icon-bg · --shadow · --shadow-sm · --bar<br>' +
           '组件变量：--r-card · --r-panel · --gap-card · --pad-card · --btn-h · --input-h · --nav-h 等，随 data-style 切换。</p>', "");
         return headHTML("数据与设置", "备份、恢复、回收站、清空和外观设置都在这里。") + introHTML("settings") +
-          '<div class="stack">' + modeCard + styleCard + reduceCard + netCard + aiSettingsCardHTML() + tokenCard +
+          '<div class="stack">' + modeCard + styleCard + reduceCard + netCard + tokenCard +
           '<section class="glass card"><h2>备份与恢复</h2><p class="hint">导出成一个文件；换设备或清了数据，用导入恢复。</p>' +
             '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="btn big" data-action="export">导出备份</button>' +
             '<button type="button" class="btn ghost" data-action="import">导入备份恢复</button></div>' +
@@ -4402,7 +4565,7 @@
       };
 
       /* v45 记一餐热量：自定义弹窗（选食物＋份量，或手动填；可拍照存图）。 */
-      function openCalForm(existing){
+      function openCalForm(existing, opts){ opts = opts || {};
         var isEdit = !!existing;
         var st = {
           food: existing ? foodById(existing.foodId) : null,
@@ -4437,7 +4600,20 @@
           if(!st.food || !(amt > 0)) return "选一种食物、填份量，这里会算出合计。";
           return "合计约 " + calTotalKcal(st.food.kcal, st.food.unit, amt) + " 千卡（每" + st.food.unit + " " + st.food.kcal + " 千卡 × " + amt + " " + (st.food.unit === "100克" ? "克" : "份") + "）";
         }
+        function portionHTML(){
+          var unit = st.custom ? st.unit : (st.food ? st.food.unit : "100克");
+          if(unit === "份") return [0.5, 1, 1.5, 2].map(function(v){ return '<button type="button" data-cal-portion="' + v + '">' + (v === 0.5 ? "半份" : v === 1 ? "一份" : v === 1.5 ? "大份" : "两份") + "</button>"; }).join("");
+          return [50, 100, 200, 300].map(function(v){ return '<button type="button" data-cal-portion="' + v + '">' + v + "克</button>"; }).join("") +
+            '<input type="range" id="cal-amount-range" min="25" max="500" step="25" value="' + (parseFloat(st.amount) || 200) + '" aria-label="份量滑杆（克）" />';
+        }
         function refreshSum(){
+          var pEl = document.getElementById("cal-portion");
+          if(pEl && pEl.getAttribute("data-unit") !== (st.custom ? st.unit : (st.food ? st.food.unit : "100克"))){
+            pEl.innerHTML = portionHTML();
+            pEl.setAttribute("data-unit", st.custom ? st.unit : (st.food ? st.food.unit : "100克"));
+            var rg = document.getElementById("cal-amount-range");
+            if(rg) rg.addEventListener("input", function(e){ st.amount = e.target.value; var ai = document.getElementById("cal-amount"); if(ai) ai.value = st.amount; refreshSum(); });
+          }
           var sumEl = document.getElementById("cal-sum");
           if(sumEl) sumEl.textContent = sumText();
           var unitLab = document.getElementById("cal-unit-lab");
@@ -4456,9 +4632,10 @@
           var rm = document.getElementById("cal-photo-remove");
           if(rm) rm.addEventListener("click", function(){ st.photo = ""; var fi = document.getElementById("cal-photo"); if(fi) fi.value = ""; refresh(); });
         }
-        modalBox.innerHTML = '<div class="mhead"><h3>' + (isEdit ? "编辑热量记录" : "记一餐热量") + '</h3><button type="button" class="modal-x" id="mclose" aria-label="关闭">×</button></div>' +
+        modalBox.innerHTML = '<div class="mhead"><h3>' + (isEdit ? "编辑热量记录" : (opts.photoFirst ? "拍一下，记热量" : "记一餐热量")) + '</h3><button type="button" class="modal-x" id="mclose" aria-label="关闭">×</button></div>' +
           '<form id="mform" novalidate>' +
           '<div class="field"><label for="cal-meal">餐别</label><select id="cal-meal">' + ["早餐","午餐","晚餐","加餐"].map(function(m){ return '<option value="' + m + '"' + (m === mealVal ? " selected" : "") + ">" + m + "</option>"; }).join("") + "</select></div>" +
+          (calFreqFoods().length ? '<div class="field"><label>常吃（点一下选）</label><div class="chips" id="cal-freq">' + calFreqFoods().map(function(f){ return '<button type="button" class="chip" data-cal-freq="' + f.id + '">' + esc(f.name) + "</button>"; }).join("") + "</div></div>" : "") +
           '<div class="field"><label for="cal-q">搜食物（食物库 65 种）</label><input type="search" id="cal-q" placeholder="比如：米饭、鸡胸肉…" value="" /></div>' +
           '<div class="chips" id="cal-cats">' + FOOD_CATS.map(function(c){ return '<button type="button" class="chip' + (c === "全部" ? " active" : "") + '" data-cal-cat="' + c + '">' + c + "</button>"; }).join("") + "</div>" +
           '<div class="cal-food-list" id="cal-foods"></div>' +
@@ -4468,7 +4645,8 @@
           '<div class="field"><label for="cal-ckcal">热量（每 100 克 / 每份，千卡）</label><input type="number" id="cal-ckcal" min="0" step="any" placeholder="比如 150" /></div>' +
           '<div class="field"><label for="cal-cunit">按什么算</label><select id="cal-cunit"><option value="100克">按 100 克算</option><option value="份">按份算</option></select></div>' +
           "</div>" +
-          '<div class="field"><label for="cal-amount">份量</label><div style="display:flex;gap:8px;align-items:center"><input type="number" id="cal-amount" min="0" step="any" placeholder="比如 200" style="flex:1" /><span id="cal-unit-lab">克</span></div></div>' +
+          '<div class="field"><label for="cal-amount">份量</label><div style="display:flex;gap:8px;align-items:center"><input type="number" id="cal-amount" min="0" step="any" placeholder="比如 200" style="flex:1" /><span id="cal-unit-lab">克</span></div>' +
+          '<div class="cal-portion" id="cal-portion"></div></div>' +
           '<div class="cal-sum" id="cal-sum"></div>' +
           '<div class="field"><label for="cal-photo">拍照存图（可选，只存本机）</label><input type="file" id="cal-photo" accept="image/*" capture="environment" /><div class="cal-photo-prev" id="cal-photo-prev"></div><p class="hint" style="margin-top:6px">照片会压缩到 50KB 以内再存；最多存 20 张，满了先删旧的再拍。</p></div>' +
           '<div class="mfoot"><button type="button" class="btn ghost" id="mcancel">取消</button><button type="submit" class="btn">保存</button></div></form>';
@@ -4485,6 +4663,27 @@
         }
         refresh();
         document.getElementById("cal-q").addEventListener("input", function(e){ st.q = e.target.value; refresh(); });
+        var freqEl = document.getElementById("cal-freq");
+        if(freqEl) freqEl.addEventListener("click", function(e){
+          var b = e.target.closest("[data-cal-freq]"); if(!b) return;
+          st.food = foodById(b.getAttribute("data-cal-freq")); st.custom = false;
+          st.name = st.food.name; st.kcal = st.food.kcal; st.unit = st.food.unit;
+          if(!st.amount) st.amount = st.food.unit === "份" ? "1" : "200";
+          var ai2 = document.getElementById("cal-amount"); if(ai2) ai2.value = st.amount;
+          refresh();
+        });
+        var portionEl = document.getElementById("cal-portion");
+        if(portionEl) portionEl.addEventListener("click", function(e){
+          var b = e.target.closest("[data-cal-portion]"); if(!b) return;
+          st.amount = b.getAttribute("data-cal-portion");
+          var ai3 = document.getElementById("cal-amount"); if(ai3) ai3.value = st.amount;
+          var rg2 = document.getElementById("cal-amount-range"); if(rg2) rg2.value = st.amount;
+          refreshSum();
+        });
+        if(opts.photoFirst){
+          var pf = document.getElementById("cal-photo");
+          if(pf) setTimeout(function(){ try{ pf.click(); }catch(e){} }, 60);
+        }
         document.getElementById("cal-cats").addEventListener("click", function(e){
           var b = e.target.closest("[data-cal-cat]"); if(!b) return;
           st.cat = b.getAttribute("data-cal-cat");
@@ -4495,6 +4694,7 @@
           var b = e.target.closest("[data-cal-food]"); if(!b) return;
           st.food = foodById(b.getAttribute("data-cal-food")); st.custom = false;
           st.name = st.food.name; st.kcal = st.food.kcal; st.unit = st.food.unit;
+          if(!st.amount){ st.amount = st.food.unit === "份" ? "1" : "200"; var ai4 = document.getElementById("cal-amount"); if(ai4) ai4.value = st.amount; }
           refresh();
         });
         document.getElementById("cal-custom-toggle").addEventListener("click", function(){
@@ -4533,14 +4733,16 @@
             entry = { foodId: st.food.id, name: st.food.name, kcal: st.food.kcal, unit: st.food.unit };
           }
           var total = calTotalKcal(entry.kcal, entry.unit, amt);
+          var macro = calMacroOf({ foodId: entry.foodId, unit: entry.unit, amount: amt, totalKcal: total });
           if(isEdit){
             existing.date = ui.calDate; existing.meal = meal;
             existing.foodId = entry.foodId; existing.name = entry.name; existing.kcal = entry.kcal; existing.unit = entry.unit;
             existing.amount = amt; existing.totalKcal = total; existing.photo = st.photo;
+            existing.p = Math.round(macro.p * 10) / 10; existing.f = Math.round(macro.f * 10) / 10; existing.c = Math.round(macro.c * 10) / 10;
             save(); render(); closeModal(); toast("已改成约 " + total + " 千卡");
           } else {
             DB.calLogs = DB.calLogs || [];
-            DB.calLogs.push({ id: uid(), date: ui.calDate, meal: meal, foodId: entry.foodId, name: entry.name, kcal: entry.kcal, unit: entry.unit, amount: amt, totalKcal: total, photo: st.photo, createdAt: Date.now() });
+            DB.calLogs.push({ id: uid(), date: ui.calDate, meal: meal, foodId: entry.foodId, name: entry.name, kcal: entry.kcal, unit: entry.unit, amount: amt, totalKcal: total, photo: st.photo, p: Math.round(macro.p * 10) / 10, f: Math.round(macro.f * 10) / 10, c: Math.round(macro.c * 10) / 10, createdAt: Date.now() });
             save(); render(); closeModal(); toast("已记录约 " + total + " 千卡");
           }
         });
@@ -4561,7 +4763,7 @@
         return h < 12 ? "上午" : (h < 18 ? "下午" : "晚上");
       }
       function doSoftDelete(action, id){
-        var map = { "todo-del":"todos", "memo-del":"memos", "workout-del":"workouts", "meal-del":"meals", "cal-del":"calLogs", "focus-del":"focusLogs", "mood-del":"moodLogs", "sleep-del":"sleeps", "game-del":"games", "note-del":"notes", "info-del":"infos", "res-del":"resources" };
+        var map = { "todo-del":"todos", "memo-del":"memos", "workout-del":"workouts", "meal-del":"meals", "cal-del":"calLogs", "focus-del":"focusLogs", "mood-del":"moodLogs", "sleep-del":"sleeps", "game-del":"games", "note-del":"notes", "info-del":"infos", "res-del":"resources", "habit-del":"habits" };
         var key = map[action];
         if(!key) return;
         var it = findItem(key, id);
@@ -4705,7 +4907,7 @@
         try{ parsed = JSON.parse(text); }catch(e){ return null; }
         if(!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
         var data = (parsed.data && typeof parsed.data === "object" && !Array.isArray(parsed.data)) ? parsed.data : parsed;
-        var keys = ["todos","memos","workouts","templates","meals","calLogs","focusLogs","moodLogs","sleeps","games","notes","infos","resources","qaChat","focusBreaks"];
+        var keys = ["todos","memos","workouts","templates","meals","calLogs","focusLogs","moodLogs","sleeps","games","notes","infos","resources","qaChat","focusBreaks","habits","todoGroups"];
         var b = blankData(), found = 0;
         for(var i = 0; i < keys.length; i++){
           var k = keys[i];
@@ -4825,10 +5027,12 @@
             { name:"date", label:"日期", type:"date", value: ui.planSel || todayStr(), required:true },
             { name:"period", label:"时间段（选填）", type:"select", options:PERIODS, value: currentPeriod() },
             { name:"priority", label:"优先级（选填）", type:"select", options:["P4","P3","P2","P1"], value:"P4" },
-            { name:"estPomo", label:"预计几个番茄（选填）", type:"select", options:["不设","1","2","3","4","5","6","7","8"], value:"不设" }
+            { name:"estPomo", label:"预计几个番茄（选填）", type:"select", options:["不设","1","2","3","4","5","6","7","8"], value:"不设" },
+            { name:"group", label:"分组（选填）", type:"select", options:["未分组"].concat(todoGroupsLive().map(function(g){ return g.name; })), value:"未分组" }
           ], "添加", function(d){
             if(!d.title) return;
-            DB.todos.push({ id: uid(), title: d.title, period: d.period, priority: d.priority || "普通", date: d.date || todayStr(), done:false, estPomo: Math.max(0, Math.min(8, parseInt(d.estPomo, 10) || 0)), createdAt: Date.now() });
+            var grp = todoGroupsLive().filter(function(g){ return g.name === d.group; })[0];
+            DB.todos.push({ id: uid(), title: d.title, period: d.period, priority: d.priority || "普通", date: d.date || todayStr(), done:false, estPomo: Math.max(0, Math.min(8, parseInt(d.estPomo, 10) || 0)), groupId: grp ? grp.id : "", createdAt: Date.now() });
             save(); render(); toast("已添加");
           });
           return;
@@ -4845,6 +5049,73 @@
           });
           return;
         }
+
+        if(action === "habit-add"){ openHabitForm(null); return; }
+        if(action === "habit-edit"){ var hb0 = findItem("habits", id); if(hb0) openHabitForm(hb0); return; }
+        if(action === "habit-check"){
+          var hb1 = findItem("habits", id); if(!hb1) return;
+          hb1.logs = hb1.logs || {};
+          var td1 = todayStr();
+          var cur1 = habitCountOn(hb1, td1);
+          if(cur1 >= (hb1.target || 1)){ toast("今天「" + hb1.name + "」已经达标啦"); return; }
+          hb1.logs[td1] = cur1 + 1;
+          save(); render();
+          toast(hb1.logs[td1] >= (hb1.target || 1) ? "「" + hb1.name + "」今日达标，连续 " + habitStreak(hb1) + (hb1.period === "week" ? " 周" : " 天") : "「" + hb1.name + "」" + hb1.logs[td1] + "/" + (hb1.target || 1));
+          return;
+        }
+        if(action === "habit-undo"){
+          var hb2 = findItem("habits", id); if(!hb2) return;
+          hb2.logs = hb2.logs || {};
+          var td2 = todayStr();
+          if(habitCountOn(hb2, td2) > 0){ hb2.logs[td2] = habitCountOn(hb2, td2) - 1; if(!hb2.logs[td2]) delete hb2.logs[td2]; save(); render(); }
+          return;
+        }
+        if(action === "habit-del"){ doSoftDelete("habit-del", id); return; }
+        if(action === "todo-group-add"){
+          formModal("新建待办分组", [{ name: "name", label: "分组名", type: "text", placeholder: "比如：学习 / 生活 / 竞赛", required: true }], "新建", function(v){
+            DB.todoGroups = DB.todoGroups || [];
+            if(DB.todoGroups.some(function(g){ return g.name === v.name.trim(); })){ toast("已经有这个分组了"); return; }
+            DB.todoGroups.push({ id: uid(), name: v.name.trim(), createdAt: Date.now() });
+            save(); render(); toast("分组「" + v.name.trim() + "」建好了，待办上点分组标签就能挪进去");
+          });
+          return;
+        }
+        if(action === "todo-group-fold"){
+          var fk = "tg-" + id;
+          ui.folds[fk] = ui.folds[fk] === false ? true : false;
+          render(); return;
+        }
+        if(action === "todo-group-del"){
+          var g0 = (DB.todoGroups || []).filter(function(g){ return g.id === id; })[0];
+          if(!g0) return;
+          confirmModal("删掉分组「" + g0.name + "」？", "组里的待办不会删，会回到「未分组」。", "删掉分组", true, function(){
+            DB.todoGroups = (DB.todoGroups || []).filter(function(g){ return g.id !== id; });
+            (DB.todos || []).forEach(function(t){ if(t.groupId === id) t.groupId = ""; });
+            save(); render(); toast("分组已删，待办回到未分组");
+          });
+          return;
+        }
+        if(action === "todo-group-set"){
+          var t0 = findItem("todos", id); if(!t0) return;
+          var opts = ["未分组"].concat((DB.todoGroups || []).map(function(g){ return g.name; }));
+          formModal("把待办挪到哪个分组", [{ name: "g", label: "分组", type: "select", options: opts, value: groupNameOf(t0) || "未分组" }], "挪过去", function(v){
+            var g1 = (DB.todoGroups || []).filter(function(g){ return g.name === v.g; })[0];
+            t0.groupId = g1 ? g1.id : "";
+            save(); render(); toast(g1 ? "已挪到「" + g1.name + "」" : "已回到未分组");
+          });
+          return;
+        }
+        if(action === "noise-set"){ noisePick(el.getAttribute("data-noise") || "off"); return; }
+        if(action === "cal-snap"){ openCalForm(null, { photoFirst: true }); return; }
+        if(action === "cal-goal"){
+          formModal("每日热量目标", [{ name: "goal", label: "目标（千卡/天）", type: "number", value: String(calGoal()), required: true, placeholder: "一般男生约 2200、女生约 1800" }], "保存目标", function(v){
+            var g = Math.round(+v.goal);
+            if(!(g >= 800 && g <= 6000)){ toast("没存上：目标填 800–6000 之间的数"); return; }
+            DB.settings.calGoal = g; save(); render(); toast("热量目标已设为 " + g + " 千卡/天");
+          });
+          return;
+        }
+        if(action === "quote-next"){ ui.quoteOff = (ui.quoteOff || 0) + 1; render(); return; }
         if(action === "memo-add"){ addMemo(); return; }
         if(action === "memo-del"){ doSoftDelete("memo-del", id); return; }
 
@@ -4956,26 +5227,6 @@
         if(action === "cal-next"){ shiftCalDate(1); return; }
         if(action === "cal-today"){ ui.calDate = todayStr(); render(); return; }
         if(action === "cal-view-photo"){ viewCalPhoto(id); return; }
-        if(action === "cal-ai"){ openCalAI(); return; }
-        if(action === "ai-provider"){
-          var acfg = aiCfg(); acfg.provider = el.getAttribute("data-p"); aiSaveCfg(acfg); render();
-          toast("已切到" + AI_PROVIDERS[acfg.provider].name); return;
-        }
-        if(action === "ai-save"){
-          var scfg = aiCfg();
-          var kEl = document.getElementById("aiKeyInput");
-          var mEl = document.getElementById("aiModelInput");
-          var kv = kEl ? kEl.value.trim() : "";
-          if(kv) scfg.keys[scfg.provider] = kv;
-          if(mEl && mEl.value.trim()) scfg.models[scfg.provider] = mEl.value.trim();
-          aiSaveCfg(scfg); render();
-          toast(scfg.keys[scfg.provider] ? "已保存，去饮食热量卡点「拍照识别」试试" : "模型名已保存，key 还没填");
-          return;
-        }
-        if(action === "ai-clear"){
-          var ccfg = aiCfg(); delete ccfg.keys[ccfg.provider]; aiSaveCfg(ccfg); render();
-          toast("已清除" + AI_PROVIDERS[ccfg.provider].name + "的 key"); return;
-        }
         if(action === "pomo-preset"){ pomoSetPreset(+el.getAttribute("data-i") || 0); return; }
         if(action === "pomo-start"){ pomoStart(); immOpen(); return; }
         if(action === "pomo-immersive"){ immOpen(); return; }
@@ -5001,6 +5252,7 @@
         if(action === "pomo-pause"){ pomoPause(); return; }
         if(action === "pomo-reset"){ pomoReset(); return; }
         if(action === "pomo-skip-rest"){
+          noiseStop();
           pomoStopLoop(); pomo.phase = "idle"; pomo.running = false; pomo.endAt = 0; pomo.round += 1;
           pomo.totalMs = pomoPreset().focus * 60000; pomo.remainMs = pomo.totalMs; pomoSaveState();
           if(current === "plan") render();
@@ -5633,6 +5885,12 @@
         if(!gameDrag || e.pointerId !== gameDrag.pointerId) return;
         gameDragCleanup();
         setTimeout(function(){ window.__gameDragMoved = false; }, 200);
+      });
+      document.addEventListener("pointerdown", function(){
+        if(noise.playing && noise.ctx && noise.ctx.state === "suspended") noise.ctx.resume();
+      }, true);
+      document.addEventListener("input", function(e){
+        if(e.target && e.target.id === "noiseVol") noiseSetVol(e.target.value);
       });
       document.addEventListener("click", function(e){
         if(window.__gameDragClickBlock){ e.stopPropagation(); e.preventDefault(); }

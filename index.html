@@ -1973,9 +1973,160 @@
       .chat-emoji-panel .meme-sticker, .chat-bubble .meme-sticker.lg{ filter:drop-shadow(0 4px 6px rgba(0,0,0,.20)); }
       .wheel-result{ color:var(--text); }
       .pomo-presets .chip.active{ background-color:#f2b13d; }
-    </style>
+
+      /* ===== v53 转盘结果卡明显化：大卡/大图标/强对比/光晕/弹出 ===== */
+      .wheel-result-card{ margin:16px 0 4px; max-width:none; padding:24px 18px 20px; border-radius:26px; border:2.5px solid #d98a00;
+        background:radial-gradient(130% 100% at 50% 0%,#ffe9b0 0%,#ffd166 42%,#f6b93b 78%,#eda41f 100%);
+        box-shadow:0 0 0 4px rgba(246,185,59,.35), 0 22px 44px rgba(217,138,0,.45), inset 0 2px 0 rgba(255,255,255,.8);
+        animation:wrCardPop .55s cubic-bezier(.18,1.4,.36,1) both; }
+      html[data-dark="1"] .wheel-result-card{ border-color:#ffb62e;
+        background:radial-gradient(130% 100% at 50% 0%,#8a5a00 0%,#6e4700 45%,#543600 80%,#422b00 100%);
+        box-shadow:0 0 0 4px rgba(255,182,46,.30), 0 22px 44px rgba(0,0,0,.55), 0 0 34px rgba(255,182,46,.35), inset 0 2px 0 rgba(255,225,161,.5); }
+      @keyframes wrCardPop{ 0%{ transform:scale(.78) translateY(16px); opacity:0; } 60%{ transform:scale(1.045) translateY(-3px); opacity:1; } 100%{ transform:scale(1) translateY(0); opacity:1; } }
+      .wr-badge{ padding:6px 20px; font-size:15px; letter-spacing:.3em; text-indent:.3em; background:linear-gradient(135deg,#a81f28,#d63a1e); color:#fff;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 6px 16px rgba(168,31,40,.45); }
+      .wr-icon{ width:104px; height:104px; margin:16px auto 10px; border-radius:26px; border:3px solid rgba(255,255,255,.9);
+        box-shadow:0 18px 34px rgba(90,50,0,.42), 0 0 0 5px rgba(255,255,255,.35); }
+      span.wr-icon{ font-size:46px; }
+      .wr-name{ font-size:32px; font-weight:900; color:#3a2400; letter-spacing:.02em; text-shadow:0 2px 0 rgba(255,255,255,.45); }
+      html[data-dark="1"] .wr-name{ color:#ffe9b0; text-shadow:0 2px 10px rgba(0,0,0,.5); }
+      .wr-sub{ margin-top:5px; font-size:15px; font-weight:750; color:#6b4700; }
+      html[data-dark="1"] .wr-sub{ color:#ffd98a; }
+      .wr-ops{ display:flex; gap:10px; margin-top:18px; }
+      .wr-play{ flex:1.5; margin-top:0; min-height:58px; padding:13px 10px; font-size:18px; font-weight:900; }
+      .wr-again{ flex:1; min-height:58px; padding:13px 10px; font-size:16px; font-weight:850; border-radius:980px; cursor:pointer; font-family:inherit;
+        border:2.5px solid #7a4a00; background:rgba(255,255,255,.72); color:#5c3800; box-shadow:0 8px 18px rgba(122,74,0,.28); }
+      html[data-dark="1"] .wr-again{ border-color:#ffb62e; background:rgba(0,0,0,.35); color:#ffe9b0; }
+      .wr-confetti i{ width:9px; height:15px; }
+      .wheel-result-wait{ margin:16px 0 4px; padding:18px 14px; font-size:16px; }
+      @media (prefers-reduced-motion: reduce){
+        .wheel-result-card{ animation:none; }
+        .wr-confetti i{ animation:none; }
+      }
+    
+      /* ===== v54 创新三件套＋热量入口：习惯打卡 / 白噪音 / 待办分组 / 热量识别入口 ===== */
+      .habit-row{ display:flex; gap:12px; align-items:center; padding:13px 14px; margin-top:10px; border-radius:18px;
+        background:linear-gradient(150deg, rgba(255,255,255,.16), rgba(255,255,255,.04));
+        border:1px solid var(--line, rgba(127,127,127,.25)); box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 8px 18px rgba(60,40,0,.08); }
+      html[data-dark="1"] .habit-row{ background:linear-gradient(150deg, rgba(255,255,255,.09), rgba(255,255,255,.02)); box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 8px 18px rgba(0,0,0,.35); }
+      .habit-ic{ flex:0 0 auto; width:46px; height:46px; border-radius:15px; display:flex; align-items:center; justify-content:center;
+        font-size:21px; font-weight:900; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.35);
+        box-shadow:inset 0 2px 0 rgba(255,255,255,.45), 0 8px 16px rgba(60,40,0,.22); }
+      .habit-main{ flex:1 1 auto; min-width:0; }
+      .habit-name{ font-size:16.5px; font-weight:850; }
+      .habit-meta{ margin-top:2px; font-size:12.5px; color:var(--text2); }
+      .habit-week{ display:flex; gap:4px; margin-top:7px; }
+      .habit-cell{ flex:1 1 0; height:9px; border-radius:99px; background:var(--hover, rgba(127,127,127,.22)); overflow:hidden; }
+      .habit-cell i{ display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#f6c453,#f2603c); }
+      .habit-cell.today{ outline:2px solid #f2b13d; outline-offset:1px; }
+      .habit-ops{ flex:0 0 auto; display:flex; flex-direction:column; align-items:stretch; gap:6px; }
+      .habit-check{ min-width:76px; min-height:42px; padding:8px 12px; border:0; border-radius:980px; cursor:pointer; font-family:inherit;
+        font-size:14.5px; font-weight:900; color:#fff; background:linear-gradient(135deg,#f6c453,#f2603c 60%,#c93a2e);
+        box-shadow:inset 0 2px 0 rgba(255,255,255,.5), 0 10px 20px rgba(242,96,60,.38); }
+      .habit-check.done{ background:linear-gradient(135deg,#5fd0a5,#1e9e6a); box-shadow:inset 0 2px 0 rgba(255,255,255,.5), 0 10px 20px rgba(30,158,106,.35); }
+      .habit-mini{ display:flex; gap:6px; justify-content:flex-end; }
+      .habit-mini button{ min-height:32px; padding:4px 10px; border-radius:980px; cursor:pointer; font-family:inherit; font-size:12.5px; font-weight:750;
+        border:1px solid var(--line, rgba(127,127,127,.35)); background:transparent; color:var(--text2); }
+      .noise-row{ margin-top:14px; padding:12px 14px; border-radius:18px; border:1px solid var(--line, rgba(127,127,127,.25));
+        background:linear-gradient(150deg, rgba(255,255,255,.14), rgba(255,255,255,.03)); box-shadow:inset 0 1px 0 rgba(255,255,255,.3); }
+      html[data-dark="1"] .noise-row{ background:linear-gradient(150deg, rgba(255,255,255,.08), rgba(255,255,255,.02)); }
+      .noise-head{ display:flex; align-items:center; gap:8px; font-size:14px; font-weight:850; }
+      .noise-state{ margin-left:auto; font-size:12.5px; font-weight:750; color:var(--text2); }
+      .noise-chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+      .noise-chip{ min-height:40px; padding:8px 16px; border-radius:980px; cursor:pointer; font-family:inherit; font-size:14px; font-weight:800;
+        border:1.5px solid var(--line, rgba(127,127,127,.4)); background:transparent; color:var(--text); }
+      .noise-chip.on{ border-color:transparent; color:#fff; background:linear-gradient(135deg,#4a90d9,#2f6fb2);
+        box-shadow:inset 0 2px 0 rgba(255,255,255,.45), 0 8px 18px rgba(47,111,178,.4); }
+      .noise-vol{ display:flex; align-items:center; gap:10px; margin-top:10px; font-size:12.5px; font-weight:750; color:var(--text2); }
+      .noise-vol input[type="range"]{ flex:1 1 auto; min-height:36px; accent-color:#f2603c; }
+      .imm-noise{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:14px; }
+      .imm-noise button{ min-height:40px; padding:8px 16px; border-radius:980px; cursor:pointer; font-family:inherit; font-size:14px; font-weight:800;
+        border:1.5px solid rgba(90,90,90,.45); background:rgba(255,255,255,.45); color:var(--text); }
+      html[data-dark="1"] .imm-noise button{ border-color:rgba(255,255,255,.4); background:rgba(255,255,255,.08); color:#fff; }
+      .imm-noise button.on{ border-color:transparent; background:linear-gradient(135deg,#4a90d9,#2f6fb2); box-shadow:0 8px 18px rgba(47,111,178,.45); }
+      .todo-group-head{ display:flex; align-items:center; gap:8px; width:100%; margin-top:16px; padding:9px 12px; border:0; border-radius:14px;
+        cursor:pointer; font-family:inherit; text-align:left; color:var(--text);
+        background:linear-gradient(120deg, rgba(246,196,83,.30), rgba(242,96,60,.14));
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.4); }
+      html[data-dark="1"] .todo-group-head{ background:linear-gradient(120deg, rgba(246,196,83,.22), rgba(242,96,60,.10)); }
+      .todo-group-name{ font-size:15.5px; font-weight:900; }
+      .todo-group-count{ font-size:12.5px; font-weight:800; color:var(--text2); }
+      .todo-group-arrow{ margin-left:auto; font-size:14px; color:var(--text2); }
+      .todo-group-del{ flex:0 0 auto; min-height:36px; padding:5px 12px; border-radius:980px; cursor:pointer; font-family:inherit;
+        font-size:12.5px; font-weight:800; border:1px solid var(--line, rgba(127,127,127,.4)); background:transparent; color:var(--text2); }
+      .todo-group-tag{ flex:0 0 auto; min-height:32px; padding:4px 10px; border-radius:980px; cursor:pointer; font-family:inherit;
+        font-size:12px; font-weight:800; border:1px solid rgba(217,138,0,.55); background:rgba(246,196,83,.18); color:var(--text); }
+
+      /* v54 拍一下记热量:醒目入口+分析(环/营养素/7天柱) */
+      .cal-snap-entry{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;cursor:pointer;position:relative;overflow:hidden;border-radius:18px;padding:16px;margin:4px 0 12px;color:#fff;background:linear-gradient(120deg,#8f1d22 0%,#b02a20 45%,#c94a12 100%);box-shadow:0 10px 24px rgba(176,42,32,.38),inset 0 1px 0 rgba(255,255,255,.35)}
+      .cal-snap-entry::after{content:"";position:absolute;right:-34px;top:-46px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(255,214,150,.55),rgba(255,214,150,0) 68%);pointer-events:none}
+      .cal-snap-entry:active{transform:scale(.99)}
+      .cal-snap-ico{flex:0 0 auto;width:50px;height:50px;border-radius:16px;background:rgba(255,255,255,.96);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.22)}
+      .cal-snap-ico svg{width:34px;height:34px}
+      .cal-snap-txt{flex:1;min-width:0;position:relative;z-index:1}
+      .cal-snap-title{display:block;font-size:20px;white-space:nowrap;font-weight:900;letter-spacing:.02em;line-height:1.25}
+      .cal-snap-sub{display:block;font-size:13px;font-weight:600;color:#ffe9d6;margin-top:3px;line-height:1.45}
+      .cal-snap-go{flex:0 0 auto;position:relative;z-index:1;background:#fff;color:#a11f16;font-weight:900;font-size:14.5px;border-radius:999px;padding:9px 14px;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+      .cal-analysis{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+      .cal-an-head{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px}
+      .cal-an-head .sp{flex:1}
+      .cal-ring-row{display:flex;gap:14px;align-items:center;margin-top:10px}
+      .cal-ring{position:relative;flex:0 0 auto;width:104px;height:104px}
+      .cal-ring svg{width:104px;height:104px;transform:rotate(-90deg)}
+      .cal-ring-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+      .cal-ring-c b{font-size:21px;line-height:1.1}
+      .cal-ring-c span{font-size:11px;color:var(--muted)}
+      .cal-macro{flex:1;min-width:0}
+      .cal-macro-bar{display:flex;height:14px;border-radius:8px;overflow:hidden;background:var(--track,rgba(127,127,127,.18))}
+      .cal-macro-bar i{display:block;height:100%}
+      .cal-macro-leg{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:7px;font-size:12.5px;color:var(--muted)}
+      .cal-macro-leg b{color:var(--text)}
+      .cal-dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+      .cal-week{position:relative;margin-top:14px}
+      .cal-week-bars{display:flex;align-items:flex-end;gap:6px;height:86px}
+      .cal-week-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+      .cal-week-bar{width:100%;max-width:34px;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,#e08a3c,#c2541a);min-height:3px}
+      .cal-week-col.today .cal-week-bar{background:linear-gradient(180deg,#d64541,#a11f16)}
+      .cal-week-col span{font-size:11px;color:var(--muted)}
+      .cal-week-avg{position:absolute;left:0;right:0;border-top:2px dashed rgba(194,84,26,.75);pointer-events:none}
+      .cal-week-avg span{position:absolute;right:0;top:-16px;font-size:11px;font-weight:700;color:#b04a14;background:transparent}
+      .cal-week-sum{margin-top:10px;font-size:13.5px;line-height:1.65;background:rgba(224,138,60,.12);border:1px solid rgba(224,138,60,.35);border-radius:12px;padding:9px 11px}
+      .cal-portion{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}
+      .cal-portion button{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:700;cursor:pointer;min-height:34px}
+      .cal-portion input[type=range]{flex:1;min-width:110px;accent-color:#c2541a}
+
+      /* v54 学咖啡App排版:今日一句/圆形溢出图/大标题(渐变模拟玻璃,不加毛玻璃) */
+      .home-hero .greet{font-size:27px;font-weight:900;letter-spacing:.01em;line-height:1.3}
+      .page-head h1{font-weight:900;letter-spacing:.005em}
+      .page-head .sub{letter-spacing:.02em}
+      .quote-line{display:flex;gap:10px;align-items:flex-start;margin-top:12px;width:100%;text-align:left;border:1px solid rgba(255,255,255,.35);cursor:pointer;border-radius:14px;padding:10px 12px;color:var(--text);background:linear-gradient(120deg,rgba(255,255,255,.34),rgba(255,255,255,.10));box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 16px rgba(0,0,0,.07)}
+      .quote-no{flex:0 0 auto;font-size:12px;font-weight:900;letter-spacing:.08em;color:#7a4d00;border:1.5px solid currentColor;border-radius:8px;padding:2px 6px;margin-top:2px}
+      .quote-txt{flex:1;min-width:0}
+      .quote-zh{display:block;font-size:15.5px;font-weight:700;line-height:1.5}
+      .quote-en{display:block;font-size:12px;color:var(--muted);letter-spacing:.03em;margin-top:2px;line-height:1.45}
+      html[data-dark="1"] .quote-line{background:linear-gradient(120deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border-color:rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 6px 16px rgba(0,0,0,.3)}
+      html[data-dark="1"] .quote-no{color:#f6c453}
+      .quote-next{flex:0 0 auto;font-size:11.5px;color:var(--muted);align-self:center}
+      .cal-card-wrap{position:relative;overflow:visible}
+      .cal-hero-photo{position:absolute;top:-20px;right:14px;width:92px;height:92px;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 12px 26px rgba(0,0,0,.28);z-index:2;background:linear-gradient(135deg,#e08a3c,#b02a20)}
+      .cal-hero-photo.ph{display:flex;align-items:center;justify-content:center;color:#fff}
+      .cal-hero-photo.ph svg{width:42px;height:42px}
+      .cal-card-wrap h2{padding-right:104px}
+      .cal-card-wrap .hint{padding-right:96px}
+
+      /* v54 首页高度压缩2:语录卡并入 hero 后收紧间距,保 content<=1688 */
+      .home-hero{padding-top:16px;padding-bottom:14px;margin-bottom:12px}
+      .home-hero .greet{font-size:25px}
+      .quote-line{margin-top:9px;padding:8px 10px;align-items:center}
+      .quote-txt{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+      .quote-zh{font-size:14.5px;line-height:1.4}
+      .quote-en{font-size:11px;margin-top:0}
+      .home-intro{padding:8px 12px;margin-bottom:8px}
+      html[data-style="cartoon"] .home-hero{padding-top:13px;padding-bottom:11px}
+      html[data-style="cartoon"] .quote-line{margin-top:7px;padding:7px 10px}
+</style>
   <!-- GAME-ICONS-V2: 12 preset games, real icons now in icons.js (lazy, 80px) -->
-  <meta name="app-version" content="20261213-1120-v52">
+  <meta name="app-version" content="20261213-1223-v54">
   </head>
   <body>
     <div class="statusbar"><span class="save-status" id="saveStatus"><span class="dot" aria-hidden="true"></span><span id="saveStatusText">已保存 ✓</span><button type="button" id="saveRetry" hidden>重试</button></span></div>
