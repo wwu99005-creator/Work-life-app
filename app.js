@@ -17,7 +17,7 @@
           notes: [], infos: [], resources: [], moods: {},
           news: [], sleeps: [], focusBreaks: [],
           qaChat: [], qaAvatar: 0,
-          habits: [], todoGroups: [],
+          habits: [], todoGroups: [], photos: [],
           settings: { theme: "sky", hideGuide: false, lastBackupAt: 0, mode: "auto", focusGoals: { termHours: 0, dayMin: 0, weekMin: 0 }, noiseType: "off", noiseVol: 50, habitsSeeded: false, calGoal: 2000 }
         };
       }
@@ -38,7 +38,7 @@
       /* v36 保存回执：显示真实写入时间＋本地条目数，不再是写死的一句话 */
       function savedCount(){
         var n = 0;
-        ["todos","memos","workouts","meals","calLogs","focusLogs","moodLogs","sleeps","games","notes","focusBreaks","habits"].forEach(function(k){ n += liveList(k).length; });
+        ["todos","memos","workouts","meals","calLogs","focusLogs","moodLogs","sleeps","games","notes","focusBreaks","habits","photos"].forEach(function(k){ n += liveList(k).length; });
         return n;
       }
       function savedAtText(){
@@ -751,14 +751,14 @@
       }
       /* v39 模块介绍：一句话大白话说清每个模块是干什么的；饮食与学习资料平台标重点 */
       var PAGE_INTRO = {
-        home: "计划、运动、饮食、睡眠、游戏、学习资料都在这儿，数据只存本地、不登录。",
+        home: "计划、运动、饮食、学习都在这儿，数据只存本地。",
         plan: "今天要做的事都在这儿，做完打勾就行。",
-        health: "运动、吃饭、睡眠都记在这里，一周练了几次、吃了几顿一眼看清。",
+        health: "运动、吃饭、睡眠记在这里。",
         game: "想玩、在玩、已玩分开放，玩了多久随手记一笔。",
         info: "竞赛、考研、保研资讯和大学视频都在这里。",
-        resource: "考研、四六级、专业资料都在这里，点分类只看那一类。",
-        settings: "数据怎么存、怎么备份、长什么样，都在这里调。",
-        diet: "一日三餐吃什么、吃得怎么样，都记在这里。"
+        resource: "考研、四六级、专业资料，点分类只看那一类。",
+        settings: "备份、外观、数据都在这里调。",
+        diet: "一日三餐记在这里。"
       };
       var PAGE_INTRO_KEY = { resource: true, diet: true };
       function introHTML(page, test){
@@ -1059,7 +1059,7 @@
               sumCard("health", "fit", "运动与饮食", healthInner) +
               sumCard("game", "game", "本周游戏时间", gameInner) +
               sumCard("resource", "cap", "最新学习资料", resInner) +
-            '</div><div style="margin-top:18px">' + moodCardHTML() + "</div>", "margin-top:6px;padding-top:12px;padding-bottom:12px") +
+            '</div><div style="margin-top:14px">' + moodCardHTML() + "</div>", "margin-top:6px;padding-top:12px;padding-bottom:12px") +
           '<div style="margin-top:6px">' + attentionHTML() + "</div>";
       }
 
@@ -1095,21 +1095,23 @@
           .sort(function(a,b){ return a.date < b.date ? -1 : 1; });
         var future = DB.todos.filter(function(t){ return !t.deleted_at && t.date > today; })
           .sort(function(a,b){ return a.date < b.date ? -1 : 1; });
-        var h = headHTML("今日计划", "点日期只看当天，待办可以跨天改期。",
+        var h = headHTML("今日计划", "点日期只看当天。",
           '<button type="button" class="btn" data-action="todo-add">＋ 添加待办</button>') + introHTML("plan");
         h += '<div class="stack">';
         h += '<section class="glass card">' + calendarHTML() + "</section>";
         h += pomoCardHTML();
+        h += badgeWallHTML();
+        h += photoWallHTML();
         h += focusStatsCardHTML();
         h += goalCardHTML();
         h += habitCardHTML();
-        h += '<section class="glass card" data-test="fb-todo-card" style="margin-top:18px"><h2>本周反馈</h2><div class="ana-advice" style="margin-top:0" data-test="fb-todo">' + esc(todoFeedback()) + "</div></section>";
         if(overdue.length){
           h += '<section class="glass card"><h2>已过期未完成（置顶）</h2><p class="hint">之前没做完的，先处理或者删掉。</p>' +
             overdue.map(function(t){ return todoRow(t, true); }).join("") + "</section>";
         }
         var sdObj = parseD(sel);
         h += '<section class="glass card"><h2>' + (sel === today ? "今天" : esc(fmtDate(sel))) + " · " + (sdObj.getMonth()+1) + "月" + sdObj.getDate() + "日 · " + tList.length + " 条，已完成 " + doneCount + " 条</h2>" +
+          '<div class="ana-advice" style="margin:2px 0 8px" data-test="fb-todo">' + esc(todoFeedback()) + '</div>' +
           '<div style="margin:2px 0 8px"><button type="button" class="btn ghost sm" data-action="todo-group-add">＋ 新建分组</button></div>';
         if(!tList.length) h += emptyActionHTML(sel === today ? "今天还没有安排，先记一件最重要的事吧。" : "这一天还没有安排。", "记一件", "todo-add");
         h += planTodayListHTML(tList);
@@ -1284,7 +1286,7 @@
           : "本周已练 " + cnt + " 次，达到每周 3 次的目标，继续保持。";
         var pct = last ? Math.round((total - last) / last * 100) : null;
         var sub = !last ? "上周无记录" : (pct === 0 ? "与上周持平" : "与上周比 " + (pct > 0 ? "+" : "") + pct + "%（" + cmpText(total, last, " 分钟") + "）");
-        return '<section class="glass card" style="margin-bottom:18px"><h2>本周运动分析</h2>' +
+        return '<section class="glass card" style="margin-bottom:14px"><h2>本周运动分析</h2>' +
           '<div class="ana-num">' + esc(fmtDur(total)) + '</div><div class="ana-sub">本周运动总时长 · ' + esc(sub) + "</div>" +
           stackBarHTML(perDay) + stackLabHTML() +
           (recent.length ? '<div style="margin-top:10px">' + recent.map(function(w){
@@ -1308,7 +1310,7 @@
         week.forEach(function(m){ if(byMeal[m.meal] != null) byMeal[m.meal]++; });
         var least = ["早餐","午餐","晚餐"].sort(function(a,b){ return byMeal[a] - byMeal[b]; })[0];
         var advice = week.length ? least + "只记了 " + byMeal[least] + " 次，漏得最多。" : "本周还没记三餐，先记一顿早餐吧。";
-        return '<section class="glass card" style="margin-bottom:18px"><h2>本周饮食分析</h2>' +
+        return '<section class="glass card" style="margin-bottom:14px"><h2>本周饮食分析</h2>' +
           '<div class="ana-num">' + week.length + "<small>/21</small> " + pct + '%</div><div class="ana-sub">本周三餐打卡率 · ' + esc(sub) + "</div>" +
           stackBarHTML(perDay) + stackLabHTML() +
           '<div style="margin-top:10px;font-size:13px;font-weight:700">本周最常吃 Top 3</div>' +
@@ -1334,7 +1336,7 @@
         var advice = maxDay > 120
           ? "单日最长 " + fmtDur(maxDay) + "，已超过 2 小时的提醒线。"
           : (total ? "单日最长 " + fmtDur(maxDay) + "，在 2 小时提醒线内。" : "本周还没记游戏时长。");
-        return '<section class="glass card" style="margin-bottom:18px"><h2>本周游戏分析</h2>' +
+        return '<section class="glass card" style="margin-bottom:0"><h2>时长总览</h2>' +
           '<div class="ana-num">' + esc(fmtDur(total)) + '</div><div class="ana-sub">本周游戏总时长 · ' + esc(sub) + "</div>" +
           stackBarHTML(perDay) + stackLabHTML() +
           '<div style="margin-top:10px;font-size:13px;font-weight:700">最常玩 Top 3</div>' +
@@ -2248,7 +2250,7 @@
       /* 快捷记一笔（2026-12-05 简化轮）：模板一键记、常用项目一键记 30 分钟、记一餐 */
       function quickHealthHTML(){
         var tpls = DB.templates || [];
-        var h = '<section class="glass card quick-strip" style="margin-top:18px"><div class="qs-label">快捷记一笔</div><div class="qs-row">';
+        var h = '<section class="glass card quick-strip" style="margin-top:14px"><div class="qs-label">快捷记一笔</div><div class="qs-row">';
         tpls.slice(0, 4).forEach(function(tp){
           h += '<button type="button" class="btn" data-action="template-start" data-id="' + tp.id + '">▶ ' + esc(tp.name) + "</button>";
         });
@@ -2276,7 +2278,7 @@
         return h;
       }
       function sleepCardHTML(){
-        return '<section class="glass card" style="margin-top:18px" data-test="sleep-card"><h2>睡眠记录</h2><p class="hint">记下昨晚几点睡、几点起，或者直接填睡了几小时；会算进首页每日总结。</p>' +
+        return '<section class="glass card" style="margin-top:14px" data-test="sleep-card"><h2>睡眠记录</h2><p class="hint">记昨晚几点睡、几点起。</p>' +
           '<div style="margin-bottom:10px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-action="sleep-add">＋ 记录睡眠</button><button type="button" class="btn ghost" data-action="sleep-analyze">分析一下我的睡眠</button></div>' +
           '<div id="sleepList">' + sleepListHTML() + '</div>' +
           '<div class="ana-advice" data-test="fb-sleep">' + esc(sleepFeedback()) + "</div></section>";
@@ -2317,16 +2319,15 @@
           return b.createdAt - a.createdAt;
         });
         if(ui.fitSel) list = list.filter(function(w){ return w.date === ui.fitSel; });
-        var h = headHTML("健身与饮食", "运动和吃饭都记在这里，一周练了几次、吃了几顿一眼看清。",
+        var h = headHTML("健身与饮食", "运动、吃饭、睡眠。",
           '<button type="button" class="btn" data-action="workout-add">＋ 添加运动记录</button>') + introHTML("health");
         h += calCardHTML();
         h += qaHeroHTML();
         h += healthTrioHTML();
         h += quickHealthHTML();
         h += qaChatHTML();
-        h += fitnessAnaHTML(all);
-        h += foodAnaHTML();
-        h += foldSectionHTML("fitness-calendar", "打卡日历", "", '<p class="hint">点某天只看当天。</p>' + fitnessCalHTML(), "margin-top:18px");
+        h += foldSectionHTML("health-ana", "本周分析", "运动 · 饮食", fitnessAnaHTML(all) + foodAnaHTML(), "margin-top:14px");
+        h += foldSectionHTML("fitness-calendar", "打卡日历", "", '<p class="hint">点某天只看当天。</p>' + fitnessCalHTML(), "margin-top:14px");
         var tpls = DB.templates || [];
         var tplInner = '<p class="hint">存成模板，下次一键开始。</p>' +
           '<div style="margin-bottom:8px"><button type="button" class="btn ghost sm" data-action="template-add">＋ 新建模板</button></div>';
@@ -2335,8 +2336,8 @@
             '<button type="button" class="btn sm" data-action="template-start" data-id="' + tp.id + '">开始训练</button>' +
             '<button type="button" class="icon-btn" data-action="template-del" data-id="' + tp.id + '" aria-label="删除模板">×</button></div>';
         }).join("") : emptyActionHTML("还没有模板，常练的运动存一个，下次一键开始。", "＋ 新建模板", "template-add");
-        h += foldSectionHTML("fitness-templates", "常用模板", tpls.length + " 个", tplInner, "margin-top:18px");
-        h += '<section class="glass card" style="margin-top:18px"><h2>运动记录' + (ui.fitSel ? " · " + esc(fmtDate(ui.fitSel)) : "") + "</h2>";
+        h += foldSectionHTML("fitness-templates", "常用模板", tpls.length + " 个", tplInner, "margin-top:14px");
+        h += '<section class="glass card" style="margin-top:14px"><h2>运动记录' + (ui.fitSel ? " · " + esc(fmtDate(ui.fitSel)) : "") + "</h2>";
         if(ui.fitSel) h += '<div style="margin-bottom:8px"><button type="button" class="chip active" data-action="fit-cal-all">只看 ' + esc(fmtDate(ui.fitSel)) + " ×</button></div>";
         h += list.length ? list.map(function(w){
           return '<div class="row-item" data-swipe="workout-del" data-sid="' + w.id + '">' + workoutIconHTML(w, true) + '<div class="main"><div class="title">' + esc(w.type) + '</div><div class="meta">' +
@@ -2347,13 +2348,13 @@
         h += "</section>";
         var future = DB.meals.filter(function(m){ return !m.deleted_at && m.date > todayStr(); })
           .sort(function(a,b){ return a.date < b.date ? -1 : 1; });
-        h += '<section class="glass card" style="margin-top:18px"><h2>饮食记录</h2>' + introHTML("diet") + '<p class="hint">一天三餐记下来。</p>' +
+        h += '<section class="glass card" style="margin-top:14px"><h2>饮食记录</h2>' + introHTML("diet") +
           '<div style="margin-bottom:10px"><button type="button" class="btn" data-action="meal-add">＋ 记录一餐</button></div>' +
           '<div class="date-nav" style="margin-bottom:8px">' +
-          '<button type="button" class="btn ghost sm" data-action="meal-prev">← 前一天</button>' +
+          '<button type="button" class="btn ghost sm" data-action="meal-prev">← 前天</button>' +
           '<input type="date" id="mealDateInput" value="' + esc(ui.mealDate) + '" />' +
-          '<button type="button" class="btn ghost sm" data-action="meal-next">后一天 →</button>' +
-          '<button type="button" class="btn ghost sm" data-action="meal-today">回到今天</button>' +
+          '<button type="button" class="btn ghost sm" data-action="meal-next">后天 →</button>' +
+          '<button type="button" class="btn ghost sm" data-action="meal-today">今天</button>' +
           '<button type="button" class="btn ghost sm" data-action="meal-copy-yesterday">复制昨天</button>' +
           '<span style="font-size:14px;color:var(--text2)">' + esc(fmtDate(ui.mealDate)) + "（" + esc(ui.mealDate) + "）</span></div>" +
           '<div id="mealList">' + mealListHTML() + "</div></section>";
@@ -2363,7 +2364,7 @@
           h += foldSectionHTML("food-future", "已提前安排", future.length + " 餐", future.map(function(m){
             return '<div class="row-item"><div class="main"><div class="title">' + esc(m.meal) + " · " + esc(m.content) + '</div><div class="meta">' + esc(fmtDate(m.date)) + "（" + esc(m.date) + "）" + (m.eaten ? " · 已吃" : "") + "</div></div>" +
               '<button type="button" class="icon-btn" data-action="meal-del" data-id="' + m.id + '" aria-label="删除">×</button></div>';
-          }).join(""), "margin-top:18px");
+          }).join(""), "margin-top:14px");
         }
         return h;
       }
@@ -2628,7 +2629,7 @@
         else if(pomo.phase === "idle") mainBtn = '<button type="button" class="btn pomo-main" data-action="pomo-start">开始专注</button>';
         else mainBtn = '<button type="button" class="btn pomo-main" data-action="pomo-start">继续' + (pomo.phase === "rest" ? "休息" : "专注") + "</button>";
         var h = '<section class="glass card" data-test="pomo-card"><h2>番茄专注钟</h2>' +
-          '<p class="hint">专注一轮、休息一下，完成自动记一笔。切到后台或锁屏，回来时间不会错。</p>' +
+          '<p class="hint">专注一轮自动记一笔，锁屏不丢时。</p>' +
           '<div class="chips pomo-presets">' + POMO_PRESETS.map(function(p, i){
             return '<button type="button" class="chip' + (pomo.preset === i ? " active" : "") + '" data-action="pomo-preset" data-i="' + i + '">' + p.focus + " 分钟专注 · " + p.rest + " 分钟休息</button>";
           }).join("") + "</div>" +
@@ -2655,6 +2656,93 @@
           }).join("") + "</div>";
         }
         return h + "</section>";
+      }
+
+      /* ================= v55 成就照片墙（吃/学/游戏战绩，本地压缩存储） ================= */
+      var PHOTO_MAX = 30;
+      var PHOTO_CATS = [
+        { key: "eat", label: "吃", color: "#e2603c" },
+        { key: "study", label: "学", color: "#1d7fe0" },
+        { key: "game", label: "游戏战绩", color: "#7c5cd6" }
+      ];
+      function photoCat(key){ return PHOTO_CATS.filter(function(c){ return c.key === key; })[0] || PHOTO_CATS[0]; }
+      function livePhotos(){ return (DB.photos || []).filter(function(p){ return !p.deleted_at; })
+        .sort(function(a, b){ return b.createdAt - a.createdAt; }); }
+      function photoWallHTML(){
+        var all = livePhotos();
+        var cat = ui.photoCat || "all";
+        var list = cat === "all" ? all : all.filter(function(p){ return p.cat === cat; });
+        var showAll = !!ui.photoAll;
+        var shown = showAll ? list : list.slice(0, 6);
+        var chips = [{ key: "all", label: "全部" }].concat(PHOTO_CATS).map(function(c){
+          var n = c.key === "all" ? all.length : all.filter(function(p){ return p.cat === c.key; }).length;
+          return '<button type="button" class="chip' + (cat === c.key ? " active" : "") + '" data-action="photo-cat" data-cat="' + c.key + '">' + c.label + (n ? " " + n : "") + "</button>";
+        }).join("");
+        var inner = '<p class="hint">吃、学、游戏战绩拍下来，攒成就感。只存本机。</p>' +
+          '<button type="button" class="pw-add" data-action="photo-add">＋ 拍一张成就照</button>' +
+          '<div class="pw-chips">' + chips + "</div>" +
+          (list.length ? '<div class="pw-grid" data-test="photo-grid">' + shown.map(function(p){
+            var c = photoCat(p.cat);
+            return '<button type="button" class="pw-item" data-action="photo-view" data-id="' + p.id + '" data-cat="' + p.cat + '" aria-label="' + esc(c.label + "照片") + '">' +
+              '<img src="' + p.img + '" alt="" loading="lazy" decoding="async" />' +
+              '<span class="pw-cat" style="background:' + c.color + '">' + c.label + "</span>" +
+              (p.note ? '<span class="pw-note">' + esc(p.note) + "</span>" : "") + "</button>";
+          }).join("") + "</div>" +
+          (list.length > 6 ? '<div class="more-row"><button type="button" class="btn ghost sm" data-action="photo-more">' + (showAll ? "收起" : "展开全部 " + list.length + " 张") + "</button></div>" : "")
+          : emptyHTML(all.length ? "这一类还没有照片。" : "还没有照片，拍第一张吧。"));
+        return foldSectionHTML("photo-wall", "成就照片墙", all.length + " 张", inner, "margin-top:14px");
+      }
+      function openPhotoForm(){
+        if(livePhotos().length >= PHOTO_MAX){ toast("照片墙已满 " + PHOTO_MAX + " 张，删掉旧的再拍"); return; }
+        var picked = (ui.photoCat && ui.photoCat !== "all") ? ui.photoCat : "eat";
+        var imgData = "";
+        modalBox.innerHTML = '<div class="mhead"><h3>拍一张成就照</h3><button type="button" class="modal-x" id="mclose" aria-label="关闭">×</button></div>' +
+          '<form id="mform" novalidate>' +
+          '<div class="field"><label>是哪一类</label><div class="chips" id="pw-cats">' + PHOTO_CATS.map(function(c){
+            return '<button type="button" class="chip' + (c.key === picked ? " active" : "") + '" data-pw-cat="' + c.key + '">' + c.label + "</button>";
+          }).join("") + "</div></div>" +
+          '<div class="field"><label for="pw-photo">照片（只存本机，自动压缩）</label><input type="file" id="pw-photo" accept="image/*" capture="environment" /><div class="cal-photo-prev" id="pw-prev"></div></div>' +
+          '<div class="field"><label for="pw-note">一句话（可选）</label><input type="text" id="pw-note" maxlength="40" placeholder="比如：第一次跑完 5 公里" /></div>' +
+          '<div class="mfoot"><button type="button" class="btn ghost" id="mcancel">取消</button><button type="submit" class="btn">上墙</button></div></form>';
+        overlay.classList.add("open"); document.documentElement.classList.add("modal-open");
+        document.getElementById("mcancel").addEventListener("click", closeModal);
+        document.getElementById("mclose").addEventListener("click", closeModal);
+        document.getElementById("pw-cats").addEventListener("click", function(e){
+          var b = e.target.closest("[data-pw-cat]"); if(!b) return;
+          picked = b.getAttribute("data-pw-cat");
+          modalBox.querySelectorAll("[data-pw-cat]").forEach(function(x){ x.classList.toggle("active", x === b); });
+        });
+        document.getElementById("pw-photo").addEventListener("change", function(e){
+          var f = e.target.files && e.target.files[0];
+          if(!f) return;
+          compressCalPhoto(f, function(dataUrl, err){
+            if(!dataUrl){ toast(err === "tooBig" ? "这张照片压完还是太大，换一张试试" : "这张照片读不出来，换一张试试"); e.target.value = ""; return; }
+            imgData = dataUrl;
+            document.getElementById("pw-prev").innerHTML = '<img src="' + imgData + '" alt="已选照片" />';
+          });
+        });
+        document.getElementById("mform").addEventListener("submit", function(e){
+          e.preventDefault();
+          if(!imgData){ toast("先拍一张或选一张照片"); return; }
+          DB.photos = DB.photos || [];
+          DB.photos.push({ id: uid(), cat: picked, img: imgData,
+            note: document.getElementById("pw-note").value.trim(), date: todayStr(), createdAt: Date.now() });
+          ui.folds["photo-wall"] = true;
+          save(); render(); closeModal(); toast("已上墙");
+        });
+      }
+      function viewPhoto(id){
+        var p = findItem("photos", id);
+        if(!p) return;
+        var c = photoCat(p.cat);
+        modalBox.innerHTML = '<div class="mhead"><h3>' + esc(c.label) + (p.note ? " · " + esc(p.note) : "") + '</h3><button type="button" class="modal-x" id="mclose" aria-label="关闭">×</button></div>' +
+          '<img src="' + p.img + '" alt="成就照片" style="width:100%;border-radius:14px" />' +
+          '<p class="hint" style="margin-top:8px">' + esc(fmtDate(p.date)) + '</p>' +
+          '<div class="mfoot"><button type="button" class="btn ghost" id="pw-del">删除</button><button type="button" class="btn" id="mcancel">知道了</button></div>';
+        overlay.classList.add("open"); document.documentElement.classList.add("modal-open");
+        document.getElementById("mcancel").addEventListener("click", closeModal);
+        document.getElementById("mclose").addEventListener("click", closeModal);
+        document.getElementById("pw-del").addEventListener("click", function(){ closeModal(); doSoftDelete("photo-del", id); });
       }
       pomoLoadState();
 
@@ -2699,7 +2787,7 @@
         ensureHabitsSeeded();
         var list = habitsLive(), today = todayStr();
         var h = '<section class="glass card" data-test="habit-card"><h2>习惯打卡</h2>' +
-          '<p class="hint">小事天天做，攒起来就是大改变。断了也没关系，今天重新开始就好。</p>';
+          '<p class="hint">断了也没关系，今天重新开始就好。</p>';
         if(!list.length) h += emptyActionHTML("还没有习惯，先定一个小目标吧。", "＋ 新建习惯", "habit-add");
         h += list.map(function(hb, idx){
           var target = Math.max(1, +hb.target || 1);
@@ -3151,8 +3239,8 @@
         var rec = moodLogFor(today);
         var hist = (DB.moodLogs || []).filter(function(x){ return !x.deleted_at; })
           .slice().sort(function(a,b){ return a.date < b.date ? 1 : -1; }).slice(0, 10);
-        var h = '<section class="glass card" style="margin-top:18px" data-test="mood-card"><h2>心情与能量</h2>' +
-          '<p class="hint">每天记一下心情和能量，看看一周的变化。这是日常记录，不是医疗或心理诊断。</p>' +
+        var h = '<section class="glass card" style="margin-top:14px" data-test="mood-card"><h2>心情与能量</h2>' +
+          '<p class="hint">日常记录，不是医疗或心理诊断。</p>' +
           '<div class="moodlog-lab">今天心情怎么样？</div>' +
           '<div class="mood-faces">' + MOOD_LEVELS.map(function(lab, i){
             var v = i + 1;
@@ -3282,7 +3370,7 @@
       function wheelCardHTML(){
         var items = wheelItems();
         var h = '<section class="glass card" data-test="wheel-card"><h2>随机选游戏</h2>' +
-          '<p class="hint">纠结玩什么就转一下。点游戏名可以取消勾选，不参与这次转盘。</p>' +
+          '<p class="hint">纠结玩什么就转一下，点游戏名取消勾选。</p>' +
           '<div class="wheel-wrap">' + wheelSVG(items) +
           (wheel.resultName
             ? '<div class="wheel-result wheel-result-card" data-test="wheel-result">' + wheelResultHTML() + "</div>"
@@ -3667,8 +3755,8 @@
           if(!slotTotal) return name + " 还没记";
           return name + " " + slots[i] + " 分钟（" + Math.round(slots[i] / slotTotal * 100) + "%）";
         }
-        var h = '<section class="glass card" style="margin-top:18px" data-test="focus-stats-card"><h2>专注回顾</h2>' +
-          '<p class="hint">本月每一天专注了多久，颜色越深越久；下面是本周每天的专注时间块。</p>';
+        var h = '<section class="glass card" style="margin-top:14px" data-test="focus-stats-card"><h2>专注回顾</h2>' +
+          '<p class="hint">颜色越深，专注越久。</p>';
         if(!monthTotal) h += '<div class="empty" style="padding:12px">本月还没有专注记录，完成一轮番茄钟后这里会亮起第一格，连续天数也会开始累计。</div>';
         h += stats +
           '<div class="heat-month"><b>' + year + "年" + (month + 1) + '月专注热力图</b><span>点格子看当天时长</span></div>' +
@@ -3703,8 +3791,8 @@
         var todayMin = focusMinOn(todayStr());
         var weekMin = weekDates(0).reduce(function(s, ds){ return s + focusMinOn(ds); }, 0);
         var termText = (Math.round(totalMin / 6) / 10) + " / " + g.termHours + " 小时";
-        return '<section class="glass card" style="margin-top:18px" data-test="goal-card"><h2>专注目标</h2>' +
-          '<p class="hint">给自己定个学期大目标，再拆到每天和每周。进度只算已完成的专注轮次。</p>' +
+        return '<section class="glass card" style="margin-top:14px" data-test="goal-card"><h2>专注目标</h2>' +
+          '<p class="hint">学期大目标拆到每天、每周。</p>' +
           goalRowHTML("学期目标", totalMin, g.termHours * 60, termText) +
           goalRowHTML("今日目标", todayMin, g.dayMin, todayMin + " / " + g.dayMin + " 分钟") +
           goalRowHTML("本周目标", weekMin, g.weekMin, weekMin + " / " + g.weekMin + " 分钟") +
@@ -3712,7 +3800,7 @@
           '<div class="gi"><label for="goalTerm">学期总目标（小时）</label><input id="goalTerm" type="number" min="0" step="1" value="' + (g.termHours || "") + '" placeholder="100" /></div>' +
           '<div class="gi"><label for="goalDay">日目标（分钟）</label><input id="goalDay" type="number" min="0" step="5" value="' + (g.dayMin || "") + '" placeholder="50" /></div>' +
           '<div class="gi"><label for="goalWeek">周目标（分钟）</label><input id="goalWeek" type="number" min="0" step="10" value="' + (g.weekMin || "") + '" placeholder="300" /></div>' +
-          '<button type="button" class="btn" data-action="goal-save" style="min-height:48px">保存目标</button></div>' + badgeWallHTML() + "</section>";
+          '<button type="button" class="btn" data-action="goal-save" style="min-height:48px">保存目标</button></div>' + "</section>";
       }
       function goalSave(){
         var t = document.getElementById("goalTerm"), d = document.getElementById("goalDay"), w = document.getElementById("goalWeek");
@@ -3882,7 +3970,7 @@
         var defs = badgeDefs(badgeStats());
         var got = defs.filter(function(b){ return b.on; }).length;
         var sel = defs.filter(function(b){ return b.id === badgeSel; })[0];
-        return '<div class="badge-box" data-test="badge-wall"><div class="break-title">成就徽章（已点亮 ' + got + ' / ' + defs.length + '）· 点徽章看进度</div>' +
+        return '<section class="glass card" style="margin-top:14px" data-test="badge-card"><h2>成就徽章</h2><p class="hint">已点亮 ' + got + ' / ' + defs.length + '，点徽章看进度。</p><div class="badge-box" data-test="badge-wall">' +
           '<div class="badge-grid">' + defs.map(function(b){
             return '<button type="button" class="badge' + (b.on ? " on" : " locked") + (b.id === badgeSel ? " sel" : "") +
               '" data-action="badge-detail" data-badge="' + b.id + '" data-on="' + (b.on ? "1" : "0") +
@@ -3892,7 +3980,7 @@
           }).join("") + "</div>" +
           '<div class="badge-detail" data-test="badge-detail">' +
           (sel ? esc(sel.name + "：" + sel.detail + (sel.on ? "，已点亮" : "")) : "点任意一枚徽章，看它离点亮还差多少") +
-          "</div></div>";
+          "</div></div></section>";
       }
       function todoPomoDone(t){
         return (DB.focusLogs || []).filter(function(f){ return !f.deleted_at && f.taskId && f.taskId === t.id; }).length;
@@ -3946,7 +4034,7 @@
           '<button type="button" class="btn" data-action="game-add">＋ 添加游戏</button>') + introHTML("game");
         h += wheelCardHTML();
         h += gamePoolHTML();
-        h += gameAnaHTML();
+        h += foldSectionHTML("game-ana", "本周游戏分析", "", gameAnaHTML(), "margin-top:14px");
         h += '<div class="game-grid">';
         ["想玩","在玩","已玩"].forEach(function(st){
           var list = DB.games.filter(function(g){ return g.status === st && !g.deleted_at; });
@@ -4055,7 +4143,7 @@
       }
       /* 信息平台：按分类折叠分组，每组每页 10 条分页；默认只展开第一组，搜索时自动展开有结果的组 */
       var INFO_GROUP_ORDER = ["竞赛","考研","保研","科研学术","AI 工具","考公","期末考试","青年大学习","大学生活","职业与赚钱","专业与选科","学习方法与资源","考研复试","面试","其他"];
-      var INFO_PAGE_SIZE = 10;
+      var INFO_PAGE_SIZE = 5;
       /* v23 视频列表改横向行：缩略图＋标题＋一行元数据；状态/转事项/删除移到详情弹窗 */
       function videoRowHTML(i){
         var seen = (i.status === "已看" || i.status === "已报名");
@@ -4238,7 +4326,7 @@
         var upd = dataVersion() + " " + pad(now.getHours()) + ":" + pad(now.getMinutes());
         var headBtns = '<span style="display:inline-flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn" data-action="info-add">＋ 添加信息</button>' +
           (missing ? '<button type="button" class="btn ghost" data-action="info-restore-seeds">恢复内置信息（缺 ' + missing + " 条）</button>" : "") + "</span>";
-        return headHTML("信息搜集平台", "竞赛、考研、视频都在这里。",
+        return headHTML("信息搜集平台", "竞赛、考研、视频。",
           headBtns) + introHTML("info") +
           titleCardHTML("info", "radar", "信息搜集平台", "已收录 " + total + " 条 · 来源已核实 · 截止时间以官网为准") +
           '<div class="update-bar"><span class="daily-badge">每日更新</span><span style="font-size:12px">最后更新：' + upd + '</span>' +
@@ -4271,7 +4359,7 @@
             '</div>' +
             '<button type="button" class="up-enter" data-action="info-enter-videos">进入视频库 →</button>' +
           '</section>' +
-          '<section class="glass card" style="margin-bottom:20px"><div class="searchbar"><input type="search" id="infoSearch" placeholder="搜索标题、简介或来源…" value="' + esc(ui.infoQ) + '" /></div><p class="hint" data-test="info-search-hint" style="margin:8px 2px 0">在上面输入关键词，就能搜竞赛、考研、保研信息和 B 站视频，结果会以卡片列出来。</p></section>' +
+          '<section class="glass card" style="margin-bottom:14px"><div class="searchbar"><input type="search" id="infoSearch" placeholder="搜索标题、简介或来源…" value="' + esc(ui.infoQ) + '" /></div><p class="hint" data-test="info-search-hint" style="margin:8px 2px 0">搜竞赛、考研信息和 B 站视频。</p></section>' +
           '<div id="infosList">' + infosListHTML() + "</div>";
       }
 
@@ -4315,7 +4403,14 @@
         });
         if(!list.length) return liveList("resources").length ? emptyHTML("没有符合条件的资料，换个分类或关键词试试。") : emptyActionHTML("还没有资料，添加第一条考研或四六级资料吧。", "＋ 添加资料", "res-add");
         /* J 折叠分组：分类选「全部」且无搜索时按分类分组，默认只展开第一组，其余点开合（箭头＋条数角标）；选了具体分类或搜索时保持平铺列表 */
-        if(ui.resCat !== "全部" || q) return list.map(resRowHTML).join("");
+        if(ui.resCat !== "全部" || q){
+          var showAllFlat = !!(ui.resMore && ui.resMore.flat);
+          var orderedFlat = list.filter(function(r){ return !r.seed; }).concat(list.filter(function(r){ return !!r.seed; }));
+          var shownFlat = showAllFlat ? orderedFlat : orderedFlat.slice(0, 12);
+          var fh = shownFlat.map(resRowHTML).join("");
+          if(list.length > 12) fh += '<div class="more-row"><button type="button" class="btn ghost sm" data-action="res-flat-more">' + (showAllFlat ? "收起" : "展开全部 " + list.length + " 条") + "</button></div>";
+          return fh;
+        }
         return resGroupsHTML(list);
       }
       function resRowHTML(r){
@@ -4345,7 +4440,13 @@
           var open = resGroupOpen(key, first);
           first = false;
           h += '<section class="glass info-group" id="resgroup-' + esc(key) + '"><button type="button" class="fold-head" data-action="res-group-toggle" data-gkey="' + esc(key) + '" aria-expanded="' + open + '"><span class="fh-title">' + esc(cat) + '</span><span class="tag">' + gitems.length + ' 条</span><span class="fold-arrow">' + (open ? "▾" : "▸") + "</span></button>";
-          if(open) h += '<div class="fold-body">' + gitems.map(resRowHTML).join("") + "</div>";
+          if(open){
+            var showAll = !!(ui.resMore && ui.resMore[key]);
+            var shown = showAll ? gitems : gitems.slice(0, 6);
+            h += '<div class="fold-body">' + shown.map(resRowHTML).join("");
+            if(gitems.length > 6) h += '<div class="more-row"><button type="button" class="btn ghost sm" data-action="res-group-more" data-gkey="' + esc(key) + '">' + (showAll ? "收起" : "展开全部 " + gitems.length + " 条") + "</button></div>";
+            h += "</div>";
+          }
           h += "</section>";
         });
         return h;
@@ -4363,7 +4464,7 @@
         var counts = {};
         liveList("resources").forEach(function(r){ counts[r.category] = (counts[r.category] || 0) + 1; });
         var missingRes = (typeof SEED_RESOURCES === "undefined" ? 0 : SEED_RESOURCES.length) - liveList("resources").filter(function(r){ return r.seed; }).length;
-        return headHTML("学习资料平台", "内置 154 条已核实资料，点分类只看那一类。",
+        return headHTML("学习资料平台", "154 条已核实资料。",
           '<span style="display:inline-flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn" data-action="res-add">＋ 添加资料</button>' +
           (missingRes > 0 ? '<button type="button" class="btn ghost" data-action="res-restore-seeds">恢复内置资料（缺 ' + missingRes + " 条）</button>" : "") + "</span>") + introHTML("resource") +
           titleCardHTML("resource", "cap", "学习资料平台", "共 " + total + " 条 · 本地保存") +
@@ -4387,7 +4488,8 @@
         { key:"notes", label:"学习资料汇总", title:function(x){ return x.title || ""; } },
         { key:"infos", label:"信息搜集平台", title:function(x){ return x.title || ""; } },
         { key:"resources", label:"学习资料平台", title:function(x){ return x.title || ""; } },
-        { key:"habits", label:"习惯打卡", title:function(x){ return x.name || ""; } }
+        { key:"habits", label:"习惯打卡", title:function(x){ return x.name || ""; } },
+        { key:"photos", label:"成就照片墙", title:function(x){ return (x.note || "照片") + " · " + (x.date || ""); } }
       ];
       function trashEntries(){
         var out = [];
@@ -4464,7 +4566,7 @@
             '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="btn big" data-action="export">导出备份</button>' +
             '<button type="button" class="btn ghost" data-action="import">导入备份恢复</button></div>' +
             '<div class="kv" style="margin-top:10px"><span>最近一次备份</span><b>' + (lb ? esc(fmtTime(lb)) : "还没有备份过") + '</b></div></section>' +
-          foldSectionHTML("set-snaps", "自动备份快照", SNAPS.length + " 份", '<p class="hint">每天第一次打开自动存一份，只留最近 30 份。</p>' +
+          foldSectionHTML("set-snaps", "自动备份快照", SNAPS.length + " 份", '<p class="hint">每天自动存一份，留最近 30 份。</p>' +
             (SNAPS.length ? SNAPS.map(function(s){
               return '<div class="row-item"><div class="main"><div class="title">' + esc(fmtTime(s.at)) +
                 (s.label ? ' <span class="tag blue">' + esc(s.label) + "</span>" : "") +
@@ -4474,7 +4576,7 @@
                 '<button type="button" class="btn sm" data-action="snap-restore" data-id="' + s.id + '">恢复</button>' +
                 '<button type="button" class="icon-btn" data-action="snap-del" data-id="' + s.id + '" aria-label="删除快照">×</button></div>';
             }).join("") : '<div class="empty">还没有快照，下次打开时会自动生成一份。</div>'), "") +
-          foldSectionHTML("set-trash", "回收站", trash.length + " 条", '<p class="hint">删掉的东西先放在这里，点「恢复」就能找回来；「永久删除」之后就彻底没了。</p>' +
+          foldSectionHTML("set-trash", "回收站", trash.length + " 条", '<p class="hint">点「恢复」找回，「永久删除」不可逆。</p>' +
             (trash.length ? trash.map(function(t){
               return '<div class="row-item"><div class="main"><div class="title">' + esc(t.title) + '</div><div class="meta"><span class="tag">' + esc(t.label) + "</span> 删除于 " + esc(fmtTime(t.item.deleted_at)) + "</div></div>" +
                 '<button type="button" class="btn sm" data-action="trash-restore" data-key="' + t.key + '" data-id="' + t.item.id + '">恢复</button>' +
@@ -4484,13 +4586,13 @@
             '<ul class="guide-list">' + offlineGuideListHTML() + '</ul>' +
             '<div style="margin-top:14px">' + storageStatusHTML() + '</div>' +
             '<div class="kv" style="margin-top:8px"><span>本地存储状态</span><b>' + (STORAGE_OK ? "可用" : "不可用") + '</b></div>', "") +
-          foldSectionHTML("set-overview", "数据概览", "", '<p class="hint">现在这台设备上一共存了这些内容（不含回收站里的）。</p>' +
+          foldSectionHTML("set-overview", "数据概览", "", '<p class="hint">本机存了这些（不含回收站）。</p>' +
             counts.map(function(c){ return '<div class="kv"><span>' + esc(c[0]) + "</span><b>" + esc(c[1]) + "</b></div>"; }).join(""), "") +
-          '<section class="glass card"><h2>背景色调</h2><p class="hint">换个底色，毛玻璃卡片会跟着透出不同的颜色。</p><div class="theme-row">' +
+          '<section class="glass card"><h2>背景色调</h2><p class="hint">换个底色，卡片跟着变。</p><div class="theme-row">' +
             themes.map(function(t){
               return '<span style="text-align:center"><button type="button" class="theme-dot' + (theme === t[0] ? " on" : "") + '" data-action="theme" data-theme="' + t[0] + '" style="background:linear-gradient(125deg,var(--g1),var(--g2),var(--g3))" aria-label="' + t[1] + '"></button><div style="font-size:12.5px;color:var(--text2);margin-top:5px">' + t[1] + "</div></span>";
             }).join("") + "</div></section>" +
-          '<section class="glass card danger-zone"><h2>清空全部数据</h2><p class="hint">会把 7 个模块的数据一次清光，先导出备份更稳妥。</p>' +
+          '<section class="glass card danger-zone"><h2>清空全部数据</h2><p class="hint">清光全部数据，先导出备份。</p>' +
             '<button type="button" class="btn danger" data-action="clear">清空全部数据</button></section>' +
           "</div>";
       }
@@ -4648,7 +4750,8 @@
           '<div class="field"><label for="cal-amount">份量</label><div style="display:flex;gap:8px;align-items:center"><input type="number" id="cal-amount" min="0" step="any" placeholder="比如 200" style="flex:1" /><span id="cal-unit-lab">克</span></div>' +
           '<div class="cal-portion" id="cal-portion"></div></div>' +
           '<div class="cal-sum" id="cal-sum"></div>' +
-          '<div class="field"><label for="cal-photo">拍照存图（可选，只存本机）</label><input type="file" id="cal-photo" accept="image/*" capture="environment" /><div class="cal-photo-prev" id="cal-photo-prev"></div><p class="hint" style="margin-top:6px">照片会压缩到 50KB 以内再存；最多存 20 张，满了先删旧的再拍。</p></div>' +
+          '<div class="field"><label for="cal-photo">拍照存图（可选，只存本机）</label><input type="file" id="cal-photo" accept="image/*" capture="environment" /><div class="cal-photo-prev" id="cal-photo-prev"></div><p class="hint" style="margin-top:6px">照片压缩后存本机，最多 20 张。</p>' +
+          '<label style="display:flex;gap:8px;align-items:center;font-size:14px;font-weight:700;margin-top:4px"><input type="checkbox" id="cal-to-wall" /> 同步到成就照片墙「吃」</label></div>' +
           '<div class="mfoot"><button type="button" class="btn ghost" id="mcancel">取消</button><button type="submit" class="btn">保存</button></div></form>';
         overlay.classList.add("open"); document.documentElement.classList.add("modal-open");
         document.getElementById("mcancel").addEventListener("click", closeModal);
@@ -4743,6 +4846,11 @@
           } else {
             DB.calLogs = DB.calLogs || [];
             DB.calLogs.push({ id: uid(), date: ui.calDate, meal: meal, foodId: entry.foodId, name: entry.name, kcal: entry.kcal, unit: entry.unit, amount: amt, totalKcal: total, photo: st.photo, p: Math.round(macro.p * 10) / 10, f: Math.round(macro.f * 10) / 10, c: Math.round(macro.c * 10) / 10, createdAt: Date.now() });
+            var toWall = document.getElementById("cal-to-wall");
+            if(st.photo && toWall && toWall.checked && livePhotos().length < PHOTO_MAX){
+              DB.photos = DB.photos || [];
+              DB.photos.push({ id: uid(), cat: "eat", img: st.photo, note: entry.name + " · 约 " + total + " 千卡", date: ui.calDate, createdAt: Date.now() });
+            }
             save(); render(); closeModal(); toast("已记录约 " + total + " 千卡");
           }
         });
@@ -4763,7 +4871,7 @@
         return h < 12 ? "上午" : (h < 18 ? "下午" : "晚上");
       }
       function doSoftDelete(action, id){
-        var map = { "todo-del":"todos", "memo-del":"memos", "workout-del":"workouts", "meal-del":"meals", "cal-del":"calLogs", "focus-del":"focusLogs", "mood-del":"moodLogs", "sleep-del":"sleeps", "game-del":"games", "note-del":"notes", "info-del":"infos", "res-del":"resources", "habit-del":"habits" };
+        var map = { "todo-del":"todos", "memo-del":"memos", "workout-del":"workouts", "meal-del":"meals", "cal-del":"calLogs", "focus-del":"focusLogs", "mood-del":"moodLogs", "sleep-del":"sleeps", "game-del":"games", "note-del":"notes", "info-del":"infos", "res-del":"resources", "habit-del":"habits", "photo-del":"photos" };
         var key = map[action];
         if(!key) return;
         var it = findItem(key, id);
@@ -4907,7 +5015,7 @@
         try{ parsed = JSON.parse(text); }catch(e){ return null; }
         if(!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
         var data = (parsed.data && typeof parsed.data === "object" && !Array.isArray(parsed.data)) ? parsed.data : parsed;
-        var keys = ["todos","memos","workouts","templates","meals","calLogs","focusLogs","moodLogs","sleeps","games","notes","infos","resources","qaChat","focusBreaks","habits","todoGroups"];
+        var keys = ["todos","memos","workouts","templates","meals","calLogs","focusLogs","moodLogs","sleeps","games","notes","infos","resources","qaChat","focusBreaks","habits","todoGroups","photos"];
         var b = blankData(), found = 0;
         for(var i = 0; i < keys.length; i++){
           var k = keys[i];
@@ -5616,6 +5724,23 @@
         if(action === "res-group-toggle"){
           var rkey = el.getAttribute("data-gkey");
           ui.resOpen[rkey] = !(el.getAttribute("aria-expanded") === "true");
+          document.getElementById("resList").innerHTML = resListHTML();
+          return;
+        }
+        if(action === "photo-add"){ openPhotoForm(); return; }
+        if(action === "photo-cat"){ ui.photoCat = el.getAttribute("data-cat"); ui.photoAll = false; render(); return; }
+        if(action === "photo-more"){ ui.photoAll = !ui.photoAll; render(); return; }
+        if(action === "photo-view"){ viewPhoto(id); return; }
+        if(action === "res-group-more"){
+          ui.resMore = ui.resMore || {};
+          var mk = el.getAttribute("data-gkey");
+          ui.resMore[mk] = !ui.resMore[mk];
+          document.getElementById("resList").innerHTML = resListHTML();
+          return;
+        }
+        if(action === "res-flat-more"){
+          ui.resMore = ui.resMore || {};
+          ui.resMore.flat = !ui.resMore.flat;
           document.getElementById("resList").innerHTML = resListHTML();
           return;
         }

@@ -2124,9 +2124,71 @@
       .home-intro{padding:8px 12px;margin-bottom:8px}
       html[data-style="cartoon"] .home-hero{padding-top:13px;padding-bottom:11px}
       html[data-style="cartoon"] .quote-line{margin-top:7px;padding:7px 10px}
+
+      /* ===== v55 简洁化：间距收紧/层级拉开，质感保留，不新增毛玻璃与无限动画 ===== */
+      .card:not(.home-hero):not(.news-card):not(.sum-strip){ padding:20px; }
+      html[data-style="mono"] .card:not(.home-hero):not(.news-card):not(.sum-strip){ padding:20px; }
+      .home-hero{ padding-top:14px; padding-bottom:12px; margin-bottom:10px; }
+      .news-card{ padding:12px 16px; margin-bottom:10px; }
+      .sum-strip{ padding:10px 16px; margin-bottom:10px; }
+      #resList .info-group:has(.fold-head[aria-expanded="false"]){ contain-intrinsic-size:auto 71px; }
+      .stack{ gap:16px; }
+      html[data-style="mono"] .stack{ gap:16px; }
+      .card h2{ font-size:18px; font-weight:800; margin-bottom:6px; letter-spacing:.01em; }
+      .card .hint{ font-size:12px; margin-bottom:10px; line-height:1.55; }
+      .page-intro{ margin-bottom:10px; font-size:12px; }
+      .page-head .sub{ font-size:13px; margin-top:3px; }
+      .home-intro{ padding:10px 14px; font-size:12.5px; }
+      .info-group{ padding:16px; margin-bottom:14px; }
+      .title-card{ min-height:54px; padding:8px 16px; margin-bottom:12px; }
+      .row-item{ padding:10px 8px; min-height:50px; }
+      .fold-body{ margin-top:8px; }
+      .fold-head{ min-height:2.3rem; }
+      .up-hero{ padding:18px 20px 16px; margin-bottom:12px; }
+      .up-stat{ padding:7px 12px; }
+      .chat-log{ max-height:190px; }
+      .mood-face-btn{ padding:8px 2px 6px; }
+      .pomo-clock{ width:min(216px,68vw); margin:4px auto 0; }
+      .pomo-clock .pomo-time{ font-size:42px; }
+      .badge-grid{ gap:6px; }
+      .heat-grid{ gap:4px; }
+      .more-row{ margin-top:10px; text-align:center; }
+      .more-row .btn{ min-width:180px; }
+      .ana-num{ font-size:30px; }
+      .habit-row{ padding:10px 12px; margin-top:8px; }
+      .noise-row{ margin-top:10px; padding:10px 12px; }
+      .goal-bar{ height:9px; }
+      .goal-inputs{ margin-top:10px; }
+      .goal-inputs input{ padding:8px 10px; }
+      .badge{ padding:7px 2px 5px; }
+      .badge svg{ width:26px; height:26px; }
+      .badge-box{ margin-top:12px; }
+      .cal-grid{ gap:3px; }
+      .chat-card .chat-chips{ gap:6px; }
+      .wheel-chips{ gap:6px; }
+      /* v55 勋章明显化：未解锁保留色彩轮廓，解锁更亮更饱和 */
+      .badge{ background:linear-gradient(160deg, color-mix(in srgb,var(--bc) 20%,transparent), color-mix(in srgb,var(--bc) 7%,transparent));
+        border:1.5px solid color-mix(in srgb,var(--bc) 55%,transparent); }
+      .badge.locked{ background:linear-gradient(160deg, color-mix(in srgb,var(--bc) 16%,transparent), color-mix(in srgb,var(--bc) 5%,transparent)); }
+      .badge.locked svg{ filter:saturate(.75); opacity:.92; }
+      .badge.locked .b-name{ color:var(--text); }
+      .badge.on{ background:linear-gradient(160deg, color-mix(in srgb,var(--bc) 42%,transparent), color-mix(in srgb,var(--bc) 16%,transparent));
+        border-color:var(--bc); box-shadow:0 6px 16px color-mix(in srgb,var(--bc) 38%,transparent), inset 0 1px 0 rgba(255,255,255,.45); }
+      .badge.on svg{ filter:saturate(1.25); }
+      /* v55 成就照片墙 */
+      .pw-chips{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+      .pw-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+      .pw-item{ position:relative; border:0; padding:0; border-radius:16px; overflow:hidden; cursor:pointer; aspect-ratio:1;
+        background:linear-gradient(150deg, rgba(255,255,255,.18), rgba(255,255,255,.04)); box-shadow:0 8px 18px rgba(60,40,0,.14); font:inherit; }
+      .pw-item img{ width:100%; height:100%; object-fit:cover; display:block; }
+      .pw-cat{ position:absolute; left:6px; top:6px; padding:2px 8px; border-radius:980px; font-size:11px; font-weight:850; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.4); }
+      .pw-note{ position:absolute; left:0; right:0; bottom:0; padding:14px 8px 6px; font-size:11.5px; font-weight:700; color:#fff; text-align:left;
+        background:linear-gradient(180deg, transparent, rgba(0,0,0,.55)); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .pw-add{ width:100%; min-height:48px; margin-bottom:10px; border-radius:16px; border:1.5px dashed var(--stroke); background:transparent;
+        color:var(--text); font:inherit; font-size:15px; font-weight:850; cursor:pointer; }
 </style>
   <!-- GAME-ICONS-V2: 12 preset games, real icons now in icons.js (lazy, 80px) -->
-  <meta name="app-version" content="20261213-1223-v54">
+  <meta name="app-version" content="20261213-1451-v55">
   </head>
   <body>
     <div class="statusbar"><span class="save-status" id="saveStatus"><span class="dot" aria-hidden="true"></span><span id="saveStatusText">已保存 ✓</span><button type="button" id="saveRetry" hidden>重试</button></span></div>
