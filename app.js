@@ -15,7 +15,7 @@
         return {
           todos: [], memos: [], workouts: [], templates: [], meals: [], calLogs: [], focusLogs: [], moodLogs: [], games: [],
           notes: [], infos: [], resources: [], moods: {},
-          news: [], sleeps: [],
+          news: [], sleeps: [], focusBreaks: [],
           qaChat: [], qaAvatar: 0,
           settings: { theme: "sky", hideGuide: false, lastBackupAt: 0, mode: "auto", focusGoals: { termHours: 0, dayMin: 0, weekMin: 0 } }
         };
@@ -37,7 +37,7 @@
       /* v36 保存回执：显示真实写入时间＋本地条目数，不再是写死的一句话 */
       function savedCount(){
         var n = 0;
-        ["todos","memos","workouts","meals","calLogs","focusLogs","moodLogs","sleeps","games","notes"].forEach(function(k){ n += liveList(k).length; });
+        ["todos","memos","workouts","meals","calLogs","focusLogs","moodLogs","sleeps","games","notes","focusBreaks"].forEach(function(k){ n += liveList(k).length; });
         return n;
       }
       function savedAtText(){
@@ -56,7 +56,7 @@
         box.classList.remove("saving", "error");
         if(state === "saving"){ box.classList.add("saving"); txt.textContent = "保存中…"; retry.hidden = true; }
         else if(state === "error"){ box.classList.add("error"); txt.textContent = "没存上，点一下重试"; retry.hidden = false; }
-        else { var at = savedAtText(); txt.textContent = "已保存" + (at ? " " + at : " ✓") + " · " + savedCount() + " 条"; retry.hidden = true; }
+        else { var at = savedAtText(); txt.textContent = "已保存" + (at ? " " + at : " ✓") + " · 自己记的 " + savedCount() + " 条"; retry.hidden = true; }
       }
       function save(){
         setSaveStatus("saving");
@@ -616,7 +616,7 @@
           STYLE_LIST.map(function(t){
             var on = cur === t[0];
             return '<button type="button" class="hts-pill' + (on ? " on" : "") + '" data-action="style-set" data-style-val="' + t[0] + '" aria-pressed="' + on + '">' +
-              '<span class="hts-deco" aria-hidden="true">' + (STYLE_DECO[t[0]] || "") + '</span><span class="hts-name">' + t[1] + "</span></button>";
+              '<span class="hts-name">' + t[1] + "</span></button>";
           }).join("") + "</span>";
       }
       /* v47 首页背景色调胶囊：与设置页同一 DB.settings.theme、同一 data-action=theme */
@@ -719,10 +719,10 @@
         var meta = esc(t.period || "") + (showDate || overdue ? " · " + esc(fmtDate(t.date)) + "（" + esc(t.date) + "）" : "");
         var h = '<div class="todo' + (t.done ? " done" : "") + (overdue ? " overdue" : "") + '" data-prio="' + pr.k + '" data-swipe="todo-del" data-sid="' + t.id + '">' +
           '<button type="button" class="check' + (t.done ? " done" : "") + '" style="border-color:var(--mc)' + (t.done ? ";background:var(--mc)" : "") + '" data-action="todo-toggle" data-id="' + t.id + '" aria-label="标记完成">' + checkSVG() + "</button>" +
-          '<span class="t">' + esc(t.title) + '<span class="tmeta">' + meta + "</span></span>" +
+          '<span class="t">' + esc(t.title) + '<span class="tmeta">' + meta + "</span></span>" + pomoChipHTML(t) +
           '<span class="prio" style="color:var(--mc)">' + pr.label + "</span>";
         if(overdue) h += '<span class="tag red">已过期</span>';
-        if(!t.done) h += '<button type="button" class="btn ghost sm" data-action="todo-tomorrow" data-id="' + t.id + '">移到明天</button>';
+        if(!t.done) h += '<button type="button" class="btn ghost sm" data-action="todo-tomorrow" data-id="' + t.id + '">改明天</button>';
         h += '<button type="button" class="icon-btn" data-action="todo-del" data-id="' + t.id + '" aria-label="删除">×</button></div>';
         return h;
       }
@@ -731,7 +731,7 @@
         if(!url) return "";
         var u = url;
         if(!/^https?:\/\//i.test(u)) u = "https://" + u;
-        return '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">打开链接 ↗</a>';
+        return '<a class="res-link" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">打开链接 ↗</a>';
       }
       function headHTML(title, sub, btnHTML){
         return '<div class="page-head"><div><h1>' + esc(title) + '</h1><div class="sub">' + esc(sub) + "</div></div>" + (btnHTML || "") + "</div>";
@@ -764,7 +764,7 @@
       /* 折叠分组：默认收起，点标题展开/收起，状态记在 ui.folds（仅本次打开期间） */
       function foldSectionHTML(id, title, countText, inner, extraStyle){
         var open = !!ui.folds[id];
-        return '<section class="glass card"' + (extraStyle ? ' style="' + extraStyle + '"' : "") + '><button type="button" class="fold-head" data-action="fold-toggle" data-fold="' + id + '" aria-expanded="' + open + '"><span class="fh-title">' + esc(title) + "</span>" +
+        return '<section class="glass card"' + (extraStyle ? ' style="' + extraStyle + '"' : "") + '><button type="button" class="fold-head" data-action="fold-toggle" data-fold="' + id + '" aria-expanded="' + open + '"><h2 class="fh-title">' + esc(title) + "</h2>" +
           (countText ? '<span class="tag">' + esc(countText) + "</span>" : "") +
           '<span class="fold-arrow">' + (open ? "▾" : "▸") + "</span></button>" +
           (open ? '<div class="fold-body">' + inner + "</div>" : "") + "</section>";
@@ -816,7 +816,7 @@
         liveList("infos").filter(function(i){
           if(!i.deadline) return false;
           var dl = daysLeft(i.deadline);
-          return dl >= 0 && dl <= 3;
+          return dl >= 0 && dl <= 7;
         }).sort(function(a,b){ return a.deadline < b.deadline ? -1 : 1; }).forEach(function(i){
           var dl = daysLeft(i.deadline);
           items.push({ text: i.title + (dl === 0 ? " · 今天截止" : " · 还剩 " + dl + " 天截止"), page: "info", tone: dl === 0 ? "red" : "amber" });
@@ -2557,7 +2557,7 @@
          刷新/重开恢复；完成一轮专注记一条 DB.focusLogs，只存本地、不登录。 */
       var POMO_PRESETS = [ { focus: 25, rest: 5 }, { focus: 45, rest: 10 }, { focus: 50, rest: 10 } ];
       var POMO_KEY = "worklife.pomo.v1";
-      var pomo = { preset: 0, phase: "idle", running: false, endAt: 0, remainMs: 25 * 60000, totalMs: 25 * 60000, round: 1, taskId: "", taskTitle: "" };
+      var pomo = { preset: 0, phase: "idle", running: false, endAt: 0, remainMs: 25 * 60000, totalMs: 25 * 60000, round: 1, taskId: "", taskTitle: "", pausedAt: 0 };
       var pomoTimer = null, pomoAudio = null;
       function pomoPreset(){ return POMO_PRESETS[pomo.preset] || POMO_PRESETS[0]; }
       function pomoFmt(ms){
@@ -2579,9 +2579,19 @@
       }
       function focusLogsFor(date){ return (DB.focusLogs || []).filter(function(x){ return x.date === date && !x.deleted_at; }); }
       function pomoRecordFocus(endedAt){
+        badgeEnsureSeen();
         DB.focusLogs = DB.focusLogs || [];
-        DB.focusLogs.push({ id: uid(), date: dateStr(new Date(endedAt)), minutes: pomoPreset().focus, taskTitle: pomo.taskTitle || "", endedAt: endedAt, createdAt: Date.now() });
+        DB.focusLogs.push({ id: uid(), date: dateStr(new Date(endedAt)), minutes: pomoPreset().focus, taskId: pomo.taskId || "", taskTitle: pomo.taskTitle || "", endedAt: endedAt, createdAt: Date.now() });
+        var msgs = [];
+        if(pomo.taskId){
+          var t = findItem("todos", pomo.taskId);
+          var est = t ? Math.max(0, Math.min(8, +t.estPomo || 0)) : 0;
+          if(t && est > 0 && todoPomoDone(t) === est) msgs.push("「" + t.title + "」预计的 " + est + " 个番茄已完成");
+        }
+        var nb = badgeCheckNew();
+        if(nb.length) msgs.push("新徽章点亮：" + nb.join("、"));
         save();
+        return msgs.join("；");
       }
       function pomoBeep(){
         try{
@@ -2631,7 +2641,7 @@
         var endedAt = pomo.endAt || Date.now();
         pomoStopLoop();
         if(pomo.phase === "focus"){
-          pomoRecordFocus(endedAt);
+          var extraMsg = pomoRecordFocus(endedAt);
           pomo.phase = "rest";
           pomo.totalMs = pomoPreset().rest * 60000;
           pomo.remainMs = pomo.totalMs;
@@ -2639,7 +2649,7 @@
           pomo.running = true;
           pomoSaveState();
           pomoBeep();
-          toast("专注完成，已记一轮，休息 " + pomoPreset().rest + " 分钟");
+          toast("专注完成，已记一轮，休息 " + pomoPreset().rest + " 分钟" + (extraMsg ? "。" + extraMsg : ""));
           pomoStartLoop();
         } else if(pomo.phase === "rest"){
           pomo.phase = "idle";
@@ -2655,6 +2665,8 @@
         if(current === "plan") render();
       }
       function pomoStart(){
+        if(pomo.phase === "focus" && !pomo.running && pomo.pausedAt && Date.now() - pomo.pausedAt > 5 * 60000){ breakModal("resume"); return; }
+        pomo.pausedAt = 0;
         if(pomo.phase === "idle"){
           pomo.phase = "focus";
           pomo.totalMs = pomoPreset().focus * 60000;
@@ -2676,11 +2688,14 @@
         pomo.remainMs = Math.max(0, pomo.endAt - Date.now());
         pomo.running = false;
         pomo.endAt = 0;
+        pomo.pausedAt = Date.now();
         pomoStopLoop();
         pomoSaveState();
         if(current === "plan") render();
       }
-      function pomoReset(){
+      function pomoReset(force){
+        if(!force && pomo.phase === "focus" && pomoElapsedMin() >= 1){ breakModal("end"); return; }
+        pomo.pausedAt = 0;
         pomoStopLoop();
         pomo.phase = "idle";
         pomo.running = false;
@@ -2709,6 +2724,7 @@
           pomo.phase = (s.phase === "focus" || s.phase === "rest") ? s.phase : "idle";
           pomo.round = Math.max(1, +s.round || 1);
           pomo.taskId = s.taskId || "";
+          pomo.pausedAt = +s.pausedAt || 0;
           pomo.taskTitle = s.taskTitle || "";
           pomo.totalMs = +s.totalMs || pomoPreset().focus * 60000;
           pomo.remainMs = +s.remainMs || pomo.totalMs;
@@ -2720,11 +2736,11 @@
             pomo.running = false;
             pomo.endAt = 0;
             if(pomo.phase === "focus"){
-              pomoRecordFocus(endedAt);
+              var extraMsg2 = pomoRecordFocus(endedAt);
               pomo.phase = "rest";
               pomo.totalMs = pomoPreset().rest * 60000;
               pomo.remainMs = pomo.totalMs;
-              setTimeout(function(){ toast("离开期间专注已完成，已记一轮"); }, 900);
+              setTimeout(function(){ toast("离开期间专注已完成，已记一轮" + (extraMsg2 ? "。" + extraMsg2 : "")); }, 900);
             } else {
               pomo.phase = "idle";
               pomo.round += 1;
@@ -2772,7 +2788,7 @@
           }).join("") + "</div>" +
           '<div class="pomo-taskrow"><label for="pomoTask">关联今日任务（可选）</label>' +
           '<select id="pomoTask" data-change="pomo-task"><option value="">不关联任务</option>' +
-          tasks.map(function(t){ return '<option value="' + esc(t.id) + '"' + (pomo.taskId === t.id ? " selected" : "") + ">" + esc(t.title) + "</option>"; }).join("") +
+          tasks.map(function(t){ var est = Math.max(0, Math.min(8, +t.estPomo || 0)); var tail = est ? "（番茄 " + todoPomoDone(t) + "/" + est + "）" : ""; return '<option value="' + esc(t.id) + '"' + (pomo.taskId === t.id ? " selected" : "") + ">" + esc(t.title + tail) + "</option>"; }).join("") +
           "</select></div>" +
           '<div class="pomo-clock"><div class="pomo-time" id="pomoTime" data-test="pomo-time">' + pomoFmt(pomoRemain()) + "</div>" +
           '<div class="pomo-phase" id="pomoPhase">' + pomoPhaseText() + " · 第 " + pomo.round + " 轮" + (pomo.taskTitle ? " · " + esc(pomo.taskTitle) : "") + "</div>" +
@@ -2878,8 +2894,8 @@
       }
       function moodSave(){
         moodDraftSync();
-        if(!moodDraft.mood){ toast("先选一下今天的心情"); return; }
-        if(!moodDraft.energy){ toast("再选一下今天的能量"); return; }
+        if(!moodDraft.mood){ toast("先选一下今天的心情"); var mf = document.querySelector(".mood-faces"); if(mf) mf.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+        if(!moodDraft.energy){ toast("再选一下今天的能量"); var er = document.querySelector(".energy-row"); if(er){ er.classList.add("need-pick"); er.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(function(){ er.classList.remove("need-pick"); }, 2400); } return; }
         var noteEl = document.getElementById("moodNote");
         var note = noteEl ? noteEl.value.trim() : moodDraft.note;
         var today = todayStr();
@@ -3278,7 +3294,7 @@
           '<div class="heat-legend"><span>少</span><span class="heat-cell l0"></span><span class="heat-cell l1"></span><span class="heat-cell l2"></span><span class="heat-cell l3"></span><span class="heat-cell l4"></span><span>多 · 描边是今天</span></div>' +
           '<div class="week-blocks">' + blocks + "</div>" +
           '<div class="slot-row" data-test="focus-slots"><span><b>高效时段</b>（近 5 周）</span>' +
-          "<span>" + slotText(0, "上午") + "</span><span>" + slotText(1, "下午") + "</span><span>" + slotText(2, "晚间") + "</span></div></section>";
+          "<span>" + slotText(0, "上午") + "</span><span>" + slotText(1, "下午") + "</span><span>" + slotText(2, "晚间") + "</span></div>" + breakWeekHTML() + "</section>";
         return h;
       }
 
@@ -3313,7 +3329,7 @@
           '<div class="gi"><label for="goalTerm">学期总目标（小时）</label><input id="goalTerm" type="number" min="0" step="1" value="' + (g.termHours || "") + '" placeholder="100" /></div>' +
           '<div class="gi"><label for="goalDay">日目标（分钟）</label><input id="goalDay" type="number" min="0" step="5" value="' + (g.dayMin || "") + '" placeholder="50" /></div>' +
           '<div class="gi"><label for="goalWeek">周目标（分钟）</label><input id="goalWeek" type="number" min="0" step="10" value="' + (g.weekMin || "") + '" placeholder="300" /></div>' +
-          '<button type="button" class="btn" data-action="goal-save" style="min-height:48px">保存目标</button></div></section>';
+          '<button type="button" class="btn" data-action="goal-save" style="min-height:48px">保存目标</button></div>' + badgeWallHTML() + "</section>";
       }
       function goalSave(){
         var t = document.getElementById("goalTerm"), d = document.getElementById("goalDay"), w = document.getElementById("goalWeek");
@@ -3323,7 +3339,169 @@
           dayMin: Math.max(0, Math.round(+((d && d.value) || 0))),
           weekMin: Math.max(0, Math.round(+((w && w.value) || 0)))
         };
-        save(); render(); toast("专注目标已保存");
+        save(); var nb = badgeCheckNew(); render(); toast(nb.length ? "新徽章点亮：" + nb.join("、") : "专注目标已保存");
+      }
+
+      /* ================= v50 番茄Todo 靠拢三件套 =================
+         打断/放弃原因记录 + 成就徽章墙 + 待办预计番茄数。只借思路，文案图标自制。 */
+      var BREAK_REASONS = ["被打断", "太难了", "没状态", "临时有事", "其他"];
+      function pomoElapsedMin(){
+        if(pomo.phase !== "focus") return 0;
+        var used = pomo.totalMs - pomoRemain();
+        return Math.max(0, Math.round(used / 60000));
+      }
+      function breakModal(mode){
+        var picked = "";
+        var title = mode === "resume" ? "刚才暂停了好一会儿" : "这一轮先到这里";
+        var sub = mode === "resume"
+          ? "记一下刚才为什么停下来，方便以后复盘。不记也可以，直接继续。"
+          : "已经专注了约 " + pomoElapsedMin() + " 分钟。记一下为什么停下来，方便以后复盘；不记也可以。";
+        modalBox.innerHTML = '<div class="mhead"><h3>' + title + '</h3><button type="button" class="modal-x" id="mclose" aria-label="关闭">×</button></div>' +
+          '<p class="hint">' + sub + '</p>' +
+          '<div class="break-opts" data-test="break-opts">' + BREAK_REASONS.map(function(r){
+            return '<button type="button" class="chip break-opt" data-break-reason="' + r + '" aria-pressed="false">' + r + '</button>';
+          }).join("") + '</div>' +
+          '<div class="field"><label for="breakNote">补一句（可选）</label><input id="breakNote" type="text" maxlength="60" placeholder="比如：室友喊我去拿快递" /></div>' +
+          '<div class="mfoot"><button type="button" class="btn ghost" id="breakSkip">' + (mode === "resume" ? "跳过，继续专注" : "跳过，直接结束") + '</button>' +
+          '<button type="button" class="btn" id="breakSave">' + (mode === "resume" ? "记下并继续" : "记下并结束") + '</button></div>';
+        overlay.classList.add("open"); document.documentElement.classList.add("modal-open");
+        function finish(record){
+          if(record && picked){
+            DB.focusBreaks = DB.focusBreaks || [];
+            var noteEl = document.getElementById("breakNote");
+            DB.focusBreaks.push({ id: uid(), date: todayStr(), reason: picked, note: noteEl ? noteEl.value.trim() : "",
+              taskTitle: pomo.taskTitle || "", elapsedMin: pomoElapsedMin(), kind: mode === "resume" ? "pause" : "giveup", createdAt: Date.now() });
+            save();
+          }
+          closeModal();
+          if(mode === "resume"){ pomo.pausedAt = 0; pomoStart(); immOpen(); }
+          else pomoReset(true);
+        }
+        modalBox.querySelectorAll("[data-break-reason]").forEach(function(b){
+          b.addEventListener("click", function(){
+            picked = b.getAttribute("data-break-reason");
+            modalBox.querySelectorAll("[data-break-reason]").forEach(function(x){
+              var on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on));
+            });
+          });
+        });
+        document.getElementById("mclose").addEventListener("click", function(){ closeModal(); });
+        document.getElementById("breakSkip").addEventListener("click", function(){ finish(false); });
+        document.getElementById("breakSave").addEventListener("click", function(){
+          if(!picked){ toast("先选一个原因，或者点跳过"); return; }
+          finish(true);
+        });
+      }
+      function breakWeekHTML(){
+        var counts = {}, total = 0;
+        var start = new Date(); start.setDate(start.getDate() - 6);
+        (DB.focusBreaks || []).forEach(function(b){
+          if(b.deleted_at || !b.date) return;
+          if(parseD(b.date) < parseD(dateStr(start))) return;
+          counts[b.reason] = (counts[b.reason] || 0) + 1; total++;
+        });
+        var h = '<div class="break-box" data-test="break-box"><div class="break-title">近 7 天打断原因' + (total ? "（共 " + total + " 次）" : "") + '</div>';
+        if(!total) return h + '<div class="break-empty">近 7 天没有中途停下的记录。放弃一轮或暂停太久时，会请你选个原因记在这里。</div></div>';
+        var max = 0; BREAK_REASONS.forEach(function(r){ if((counts[r] || 0) > max) max = counts[r]; });
+        h += BREAK_REASONS.filter(function(r){ return counts[r]; }).map(function(r){
+          var pct = max ? Math.round(counts[r] / max * 100) : 0;
+          return '<div class="break-row"><span class="break-lab">' + esc(r) + '</span><span class="break-barwrap"><i class="break-bar" style="width:' + pct + '%"></i></span><span class="break-n">' + counts[r] + ' 次</span></div>';
+        }).join("");
+        return h + "</div>";
+      }
+      function badgeStats(){
+        var logs = (DB.focusLogs || []).filter(function(f){ return !f.deleted_at; });
+        var totalMin = logs.reduce(function(s, f){ return s + (+f.minutes || 0); }, 0);
+        var byDay = {}, early = false, night = false;
+        logs.forEach(function(f){
+          byDay[f.date] = byDay[f.date] || { rounds: 0, min: 0 };
+          byDay[f.date].rounds++; byDay[f.date].min += (+f.minutes || 0);
+          var hr = new Date(f.endedAt || f.createdAt || 0).getHours();
+          if(hr > 0 && hr < 9) early = true;
+          if(hr >= 22) night = true;
+        });
+        var streak = 0, d = new Date();
+        if(!byDay[dateStr(d)]) d.setDate(d.getDate() - 1);
+        while(byDay[dateStr(d)]){ streak++; d.setDate(d.getDate() - 1); }
+        var maxRounds = 0, maxDayMin = 0;
+        Object.keys(byDay).forEach(function(k){
+          if(byDay[k].rounds > maxRounds) maxRounds = byDay[k].rounds;
+          if(byDay[k].min > maxDayMin) maxDayMin = byDay[k].min;
+        });
+        var g = focusGoals();
+        return { rounds: logs.length, totalMin: totalMin, streak: streak, maxRounds: maxRounds,
+          maxDayMin: maxDayMin, early: early, night: night,
+          goalMet: g.dayMin > 0 && focusMinOn(todayStr()) >= g.dayMin };
+      }
+      function badgeIcon(kind, on){
+        var c = on ? "var(--honey)" : "var(--text3)";
+        var shapes = {
+          sprout: '<path d="M15 26 V16 M15 16 C15 11 11 8 6 8 C6 13 9 16 15 16 M15 13 C15 9 18 6 23 6 C23 11 20 13 15 13" fill="none" stroke="' + c + '" stroke-width="2.2" stroke-linecap="round"/>',
+          flame: '<path d="M15 4 C18 9 22 12 22 18 A7 7 0 1 1 8 18 C8 13 12 10 15 4 Z" fill="' + c + '"/>',
+          crown: '<path d="M5 22 L7 10 L12 16 L15 7 L18 16 L23 10 L25 22 Z" fill="' + c + '"/>',
+          clock: '<circle cx="15" cy="15" r="10" fill="none" stroke="' + c + '" stroke-width="2.4"/><path d="M15 10 V15 L19 18" fill="none" stroke="' + c + '" stroke-width="2.4" stroke-linecap="round"/>',
+          gem: '<path d="M8 8 H22 L26 14 L15 26 L4 14 Z" fill="' + c + '"/>',
+          bolt: '<path d="M17 3 L7 17 H14 L12 27 L23 12 H16 Z" fill="' + c + '"/>',
+          sun: '<circle cx="15" cy="15" r="6" fill="' + c + '"/><path d="M15 3 V6 M15 24 V27 M3 15 H6 M24 15 H27 M6 6 L8 8 M22 22 L24 24 M24 6 L22 8 M8 22 L6 24" stroke="' + c + '" stroke-width="2.2" stroke-linecap="round"/>',
+          moon: '<path d="M22 20 A10 10 0 1 1 10 5 A8 8 0 0 0 22 20 Z" fill="' + c + '"/>',
+          target: '<circle cx="15" cy="15" r="11" fill="none" stroke="' + c + '" stroke-width="2.4"/><circle cx="15" cy="15" r="6" fill="none" stroke="' + c + '" stroke-width="2.4"/><circle cx="15" cy="15" r="2.2" fill="' + c + '"/>',
+          star: '<path d="M15 4 L18 11 L26 12 L20 17 L22 25 L15 21 L8 25 L10 17 L4 12 L12 11 Z" fill="' + c + '"/>'
+        };
+        return '<svg viewBox="0 0 30 30" aria-hidden="true" focusable="false">' + (shapes[kind] || shapes.star) + '</svg>';
+      }
+      function badgeDefs(st){
+        return [
+          { id: "first", name: "初露锋芒", cond: "完成第 1 轮专注", icon: "sprout", on: st.rounds >= 1 },
+          { id: "streak3", name: "三日连专注", cond: "连续 3 天有专注", icon: "flame", on: st.streak >= 3 },
+          { id: "streak7", name: "七日连专注", cond: "连续 7 天有专注", icon: "crown", on: st.streak >= 7 },
+          { id: "hours10", name: "十小时俱乐部", cond: "累计专注 10 小时", icon: "clock", on: st.totalMin >= 600 },
+          { id: "hours50", name: "五十小时", cond: "累计专注 50 小时", icon: "gem", on: st.totalMin >= 3000 },
+          { id: "day4", name: "单日四轮", cond: "一天完成 4 轮", icon: "bolt", on: st.maxRounds >= 4 },
+          { id: "day100", name: "单日百分钟", cond: "一天专注满 100 分钟", icon: "star", on: st.maxDayMin >= 100 },
+          { id: "early", name: "晨光专注", cond: "早上 9 点前完成一轮", icon: "sun", on: st.early },
+          { id: "night", name: "夜猫子专注", cond: "晚上 10 点后完成一轮", icon: "moon", on: st.night },
+          { id: "goal", name: "目标达成者", cond: "设日目标并在今天达标", icon: "target", on: st.goalMet }
+        ];
+      }
+      function badgeEnsureSeen(){
+        DB.settings = DB.settings || {};
+        if(!Array.isArray(DB.settings.badgesSeen)){
+          DB.settings.badgesSeen = badgeDefs(badgeStats()).filter(function(b){ return b.on; }).map(function(b){ return b.id; });
+        }
+        return DB.settings.badgesSeen;
+      }
+      function badgeCheckNew(){
+        var seen = badgeEnsureSeen();
+        var fresh = badgeDefs(badgeStats()).filter(function(b){ return b.on && seen.indexOf(b.id) < 0; });
+        if(fresh.length){
+          fresh.forEach(function(b){ seen.push(b.id); });
+          save();
+          return fresh.map(function(b){ return b.name; });
+        }
+        return [];
+      }
+      function badgeWallHTML(){
+        badgeEnsureSeen();
+        var defs = badgeDefs(badgeStats());
+        var got = defs.filter(function(b){ return b.on; }).length;
+        return '<div class="badge-box" data-test="badge-wall"><div class="break-title">成就徽章（已点亮 ' + got + ' / ' + defs.length + '）</div>' +
+          '<div class="badge-grid">' + defs.map(function(b){
+            return '<div class="badge' + (b.on ? " on" : " locked") + '" data-badge="' + b.id + '" data-on="' + (b.on ? "1" : "0") + '">' +
+              badgeIcon(b.icon, b.on) + '<span class="b-name">' + esc(b.name) + '</span><span class="b-cond">' + esc(b.cond) + '</span></div>';
+          }).join("") + '</div></div>';
+      }
+      function todoPomoDone(t){
+        return (DB.focusLogs || []).filter(function(f){ return !f.deleted_at && f.taskId && f.taskId === t.id; }).length;
+      }
+      function pomoChipHTML(t){
+        var est = Math.max(0, Math.min(8, +t.estPomo || 0));
+        var done = todoPomoDone(t);
+        var tomato = '<svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="17" r="10" fill="#c93a2e"/><path d="M15 8 C14 5 11 4 8 5 C11 7 13 8 15 8 C17 8 19 7 22 5 C19 4 16 5 15 8 Z" fill="#2f6b2a"/></svg>';
+        if(est > 0){
+          return '<button type="button" class="pomo-chip' + (done >= est ? " met" : "") + '" data-action="todo-pomo-set" data-id="' + t.id + '" aria-label="预计番茄进度，点一下修改">' + tomato + done + "/" + est + '</button>';
+        }
+        if(t.done) return "";
+        return '<button type="button" class="pomo-chip" data-action="todo-pomo-set" data-id="' + t.id + '" aria-label="设置预计番茄数">' + tomato + '设番茄</button>';
       }
       /* ================= 游戏娱乐 ================= */
       function gameCardHTML(g){
@@ -3505,7 +3683,8 @@
             return b.createdAt - a.createdAt;
           });
           var key = prefix + "-" + cat;
-          var open = infoGroupOpen(key, hasSearch, first && firstDefaultOpen);
+          var urgent = gitems.some(function(i){ return i.deadline && daysLeft(i.deadline) >= 0 && daysLeft(i.deadline) <= 7; });
+          var open = infoGroupOpen(key, hasSearch, (first && firstDefaultOpen) || urgent);
           first = false;
           var pages = Math.max(1, Math.ceil(gitems.length / INFO_PAGE_SIZE));
           var page = Math.min(Math.max(1, ui.infoPages[key] || 1), pages);
@@ -4283,7 +4462,7 @@
         try{ parsed = JSON.parse(text); }catch(e){ return null; }
         if(!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
         var data = (parsed.data && typeof parsed.data === "object" && !Array.isArray(parsed.data)) ? parsed.data : parsed;
-        var keys = ["todos","memos","workouts","templates","meals","calLogs","focusLogs","moodLogs","sleeps","games","notes","infos","resources"];
+        var keys = ["todos","memos","workouts","templates","meals","calLogs","focusLogs","moodLogs","sleeps","games","notes","infos","resources","qaChat","focusBreaks"];
         var b = blankData(), found = 0;
         for(var i = 0; i < keys.length; i++){
           var k = keys[i];
@@ -4293,6 +4472,7 @@
           }
         }
         if(data.moods && typeof data.moods === "object" && !Array.isArray(data.moods)) b.moods = data.moods;
+        if(typeof data.qaAvatar === "number") b.qaAvatar = data.qaAvatar;
         if(!found) return null;
         if(data.settings !== undefined){
           if(!data.settings || typeof data.settings !== "object" || Array.isArray(data.settings)) return null;
@@ -4401,15 +4581,27 @@
             { name:"title", label:"要做什么", required:true, placeholder:"比如：复习高数第三章" },
             { name:"date", label:"日期", type:"date", value: ui.planSel || todayStr(), required:true },
             { name:"period", label:"时间段（选填）", type:"select", options:PERIODS, value: currentPeriod() },
-            { name:"priority", label:"优先级（选填）", type:"select", options:["P4","P3","P2","P1"], value:"P4" }
+            { name:"priority", label:"优先级（选填）", type:"select", options:["P4","P3","P2","P1"], value:"P4" },
+            { name:"estPomo", label:"预计几个番茄（选填）", type:"select", options:["不设","1","2","3","4","5","6","7","8"], value:"不设" }
           ], "添加", function(d){
             if(!d.title) return;
-            DB.todos.push({ id: uid(), title: d.title, period: d.period, priority: d.priority || "普通", date: d.date || todayStr(), done:false, createdAt: Date.now() });
+            DB.todos.push({ id: uid(), title: d.title, period: d.period, priority: d.priority || "普通", date: d.date || todayStr(), done:false, estPomo: Math.max(0, Math.min(8, parseInt(d.estPomo, 10) || 0)), createdAt: Date.now() });
             save(); render(); toast("已添加");
           });
           return;
         }
 
+        if(action === "todo-pomo-set"){
+          var pt = findItem("todos", id); if(!pt) return;
+          var curEst = Math.max(0, Math.min(8, +pt.estPomo || 0));
+          formModal("预计番茄数", [
+            { name:"estPomo", label:"这件事预计几个番茄", type:"select", options:["不设","1","2","3","4","5","6","7","8"], value: curEst ? String(curEst) : "不设" }
+          ], "保存", function(d){
+            pt.estPomo = Math.max(0, Math.min(8, parseInt(d.estPomo, 10) || 0));
+            save(); render(); toast(pt.estPomo ? "已设预计 " + pt.estPomo + " 个番茄" : "已取消预计番茄");
+          });
+          return;
+        }
         if(action === "memo-add"){ addMemo(); return; }
         if(action === "memo-del"){ doSoftDelete("memo-del", id); return; }
 
@@ -5293,7 +5485,7 @@
           if(existing[id] || dismissed.indexOf(id) >= 0) return;
           DB.infos.push({
             id: id, seed: true,
-            title: s.title, category: s.category, deadline: "",
+            title: s.title, category: s.category, deadline: s.deadline || "",
             source: "助手搜集 · " + s.source, link: s.link, note: s.note,
             status: "未看", createdAt: base - idx * 1000, updated: dataVersion()
           });
@@ -5315,6 +5507,10 @@
           });
           added++;
         });
+        /* v50 老用户种子资讯对齐 deadline（蓝桥杯截止倒计时，离线也生效） */
+        var dlByTitle = {};
+        SEED_INFOS.forEach(function(s){ if(s.deadline) dlByTitle[s.title] = s.deadline; });
+        DB.infos.forEach(function(i){ if(i.seed && !i.video && dlByTitle[i.title]) i.deadline = dlByTitle[i.title]; });
         /* 老用户已有的种子条目：按 BV 号对齐新版字段（补封面、简介、更新日期），不动状态和删除标记 */
         var byBv = {};
         SEED_VIDEOS.forEach(function(s){ byBv[s.bv] = s; });
