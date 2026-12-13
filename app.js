@@ -294,6 +294,16 @@
           var el = h.querySelector(".gic");
           if(el && el.tagName !== "IMG") el.outerHTML = gameIconHTML(g, el.classList.contains("gic-sm"));
         });
+        document.querySelectorAll(".wheel-seg-ic[data-key]").forEach(function(g){
+          var key = g.getAttribute("data-key");
+          if(key && IMGS[key] && !g.querySelector("image")){
+            g.innerHTML = '<image href="' + IMGS[key] + '" x="-19" y="-19" width="38" height="38" clip-path="url(#wheelIcClip)" preserveAspectRatio="xMidYMid slice"/>';
+          }
+        });
+        document.querySelectorAll("span.wheel-result-ic[data-key]").forEach(function(el){
+          var key = el.getAttribute("data-key");
+          if(key && IMGS[key]) el.outerHTML = '<img class="wheel-result-ic" src="' + IMGS[key] + '" alt="" />';
+        });
         document.querySelectorAll(".top3-row .top3-left .gic").forEach(function(el){
           if(el.tagName === "IMG") return;
           var nm = el.nextElementSibling ? el.nextElementSibling.textContent : "";
@@ -2923,7 +2933,7 @@
       var wheel = { off: {}, angle: 0, spinning: false, resultKey: "", resultName: "" };
       function wheelItems(){
         return GAME_ICON_PRESETS.filter(function(p){ return !wheel.off[p.key]; }).map(function(p){
-          return { key: p.key, name: p.name, short: WHEEL_SHORT[p.key] || p.name.slice(0, 2),
+          return { key: p.key, name: p.name, short: WHEEL_SHORT[p.key] || p.name.slice(0, 2), bg: p.bg, initial: p.initial,
             color: WHEEL_COLORS[GAME_ICON_PRESETS.indexOf(p) % WHEEL_COLORS.length] };
         });
       }
@@ -2932,24 +2942,57 @@
         return [cx + r * Math.sin(a), cy - r * Math.cos(a)];
       }
       function wheelSVG(items){
-        var cx = 130, cy = 130, r = 122, n = items.length, seg = 360 / Math.max(1, n);
+        var cx = 150, cy = 152, r = 124, n = items.length, seg = 360 / Math.max(1, n);
+        var IMGS = gameIconImgs();
         var paths = items.map(function(it, i){
           var a0 = i * seg - seg / 2, a1 = i * seg + seg / 2;
           var p0 = wheelPt(cx, cy, r, a0), p1 = wheelPt(cx, cy, r, a1);
           var large = seg > 180 ? 1 : 0;
           var d = "M" + cx + " " + cy + " L" + p0[0].toFixed(1) + " " + p0[1].toFixed(1) +
             " A" + r + " " + r + " 0 " + large + " 1 " + p1[0].toFixed(1) + " " + p1[1].toFixed(1) + " Z";
-          var mid = i * seg, lp = wheelPt(cx, cy, 86, mid);
-          var rot = (mid > 90 && mid < 270) ? mid + 180 : mid;
-          return '<path d="' + d + '" fill="' + it.color + '" stroke="rgba(255,255,255,.85)" stroke-width="2"/>' +
-            '<text x="' + lp[0].toFixed(1) + '" y="' + lp[1].toFixed(1) + '" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="middle" transform="rotate(' + rot.toFixed(1) + " " + lp[0].toFixed(1) + " " + lp[1].toFixed(1) + ')">' + esc(it.short) + "</text>";
+          var win = !!(wheel.resultKey && it.key === wheel.resultKey);
+          var ic = IMGS[it.key]
+            ? '<image href="' + IMGS[it.key] + '" x="-19" y="-19" width="38" height="38" clip-path="url(#wheelIcClip)" preserveAspectRatio="xMidYMid slice"/>'
+            : '<rect x="-19" y="-19" width="38" height="38" rx="9" fill="' + it.bg + '"/>' +
+              '<text x="0" y="1" fill="#ffffff" font-size="17" font-weight="800" text-anchor="middle" dominant-baseline="middle">' + esc(it.initial) + "</text>";
+          return '<path class="wheel-seg' + (win ? " win" : "") + '" d="' + d + '" fill="' + it.color + '"/>' +
+            (win ? '<path d="' + d + '" fill="rgba(255,209,102,.30)" pointer-events="none"/>' : "") +
+            '<g transform="rotate(' + (i * seg).toFixed(1) + " " + cx + " " + cy + ')">' +
+            '<g class="wheel-seg-ic" data-key="' + it.key + '" transform="translate(' + cx + " " + (cy - 99) + ')">' + ic + "</g>" +
+            '<text class="wheel-seg-lab" x="' + cx + '" y="' + (cy - 64) + '">' + esc(it.short) + "</text></g>";
         }).join("");
-        return '<svg class="wheel-svg" viewBox="0 0 260 268" role="img" aria-label="随机选游戏转盘">' +
-          '<polygon points="130,0 117,24 143,24" fill="#e8a93d" stroke="#33270a" stroke-width="2"/>' +
-          '<g id="wheelG" style="transform:rotate(' + wheel.angle + 'deg);transform-origin:130px 134px">' +
-          '<g transform="translate(0,4)">' + paths + "</g></g>" +
-          '<circle cx="130" cy="134" r="34" fill="var(--card-strong)" stroke="var(--stroke)" stroke-width="2"/>' +
-          '<text x="130" y="134" fill="var(--text)" font-size="15" font-weight="800" text-anchor="middle" dominant-baseline="middle">转盘</text></svg>';
+        var studs = "";
+        for(var s = 0; s < 24; s++){
+          var sp = wheelPt(cx, cy, 136, s * 15);
+          studs += '<circle cx="' + sp[0].toFixed(1) + '" cy="' + sp[1].toFixed(1) + '" r="3" fill="' + (s % 2 ? "rgba(255,255,255,.55)" : "#ffd166") + '"/>';
+        }
+        return '<svg class="wheel-svg" id="wheelSvg" viewBox="0 0 300 312" role="img" aria-label="随机选游戏转盘">' +
+          "<defs>" +
+          '<radialGradient id="wheelHub" cx="38%" cy="32%" r="80%">' +
+          '<stop offset="0%" stop-color="#ffe1a1"/><stop offset="55%" stop-color="#f2b544"/><stop offset="100%" stop-color="#c47f17"/></radialGradient>' +
+          '<linearGradient id="wheelRing" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0%" stop-color="#f6c453"/><stop offset="50%" stop-color="#b97e14"/><stop offset="100%" stop-color="#f6c453"/></linearGradient>' +
+          '<clipPath id="wheelIcClip"><rect x="-19" y="-19" width="38" height="38" rx="9"/></clipPath>' +
+          "</defs>" +
+          '<circle cx="' + cx + '" cy="' + cy + '" r="136" fill="none" stroke="url(#wheelRing)" stroke-width="11"/>' +
+          '<circle cx="' + cx + '" cy="' + cy + '" r="142.5" fill="none" stroke="rgba(122,82,0,.55)" stroke-width="1.5"/>' +
+          '<circle cx="' + cx + '" cy="' + cy + '" r="130" fill="var(--hover)"/>' +
+          '<g id="wheelG" style="transform:rotate(' + wheel.angle + 'deg);transform-origin:150px 152px">' +
+          paths + studs + "</g>" +
+          '<g class="wheel-hub" data-action="wheel-spin" role="button" aria-label="开始转">' +
+          '<circle cx="' + cx + '" cy="' + cy + '" r="38" fill="url(#wheelHub)" stroke="rgba(255,255,255,.9)" stroke-width="2.5"/>' +
+          '<circle cx="' + cx + '" cy="' + cy + '" r="30" fill="none" stroke="rgba(74,47,0,.35)" stroke-width="1.5" stroke-dasharray="3 4"/>' +
+          '<text x="' + cx + '" y="' + (cy - 3) + '" fill="#4a2f00" font-size="16" font-weight="800" text-anchor="middle" dominant-baseline="middle">转盘</text>' +
+          '<text x="' + cx + '" y="' + (cy + 14) + '" fill="#6b4700" font-size="9.5" font-weight="700" text-anchor="middle" dominant-baseline="middle">点我转</text></g>' +
+          '<g class="wheel-pointer"><path d="M150 2 L164 29 Q150 38 136 29 Z" fill="#e8a93d" stroke="#7a5200" stroke-width="2" stroke-linejoin="round"/>' +
+          '<circle cx="150" cy="16" r="4.5" fill="#ffffff" stroke="#7a5200" stroke-width="1.5"/></g></svg>';
+      }
+      function wheelResultHTML(){
+        var p = gamePresetByKey(wheel.resultKey);
+        var img = p ? gameIconImgs()[p.key] : "";
+        var ic = img ? '<img class="wheel-result-ic" src="' + img + '" alt="" />'
+          : '<span class="wheel-result-ic" data-key="' + wheel.resultKey + '" style="background:' + (p ? p.bg : "#7c3aed") + '">' + esc(p ? p.initial : "游") + "</span>";
+        return ic + "<span>转到：" + esc(wheel.resultName) + "</span>";
       }
       function wheelCardHTML(){
         var items = wheelItems();
@@ -2961,7 +3004,7 @@
             return '<button type="button" class="wheel-chip' + (off ? " off" : "") + '" data-action="wheel-toggle" data-key="' + p.key + '" aria-pressed="' + (!off) + '">' + esc(p.name) + "</button>";
           }).join("") + "</div>" +
           '<div class="wheel-result" data-test="wheel-result">' +
-          (wheel.resultName ? "转到：" + esc(wheel.resultName) : "还没转，点下面开始") + "</div>" +
+          (wheel.resultName ? wheelResultHTML() : "还没转，点下面开始") + "</div>" +
           '<div class="wheel-ops"><button type="button" class="btn" data-action="wheel-spin"' + (wheel.spinning ? " disabled" : "") + ">" +
           (wheel.resultName ? "再转一次" : "开始转") + "</button>" +
           (wheel.resultKey ? '<button type="button" class="btn ghost" data-action="wheel-play" data-key="' + wheel.resultKey + '">就玩它，记时长</button>' : "") +
@@ -2981,12 +3024,13 @@
         if(target <= cur + 720) target += 360;
         wheel.spinning = true; wheel.resultKey = ""; wheel.resultName = "";
         var g = document.getElementById("wheelG");
-        var btn = document.querySelector('[data-action="wheel-spin"]');
-        if(btn) btn.disabled = true;
+        document.querySelectorAll('[data-action="wheel-spin"]').forEach(function(b){ b.disabled = true; });
+        var wsvg = document.getElementById("wheelSvg");
+        if(wsvg && !reduce) wsvg.classList.add("spinning");
         var res = document.querySelector('[data-test="wheel-result"]');
         if(res) res.textContent = "转起来了…";
         if(g){
-          g.style.transition = reduce ? "none" : "transform 3.6s cubic-bezier(.12,.75,.08,1)";
+          g.style.transition = reduce ? "none" : "transform 3.6s cubic-bezier(.12,.82,.08,1.005)";
           requestAnimationFrame(function(){ g.style.transform = "rotate(" + target + "deg)"; });
         }
         wheel.angle = target;
@@ -3247,38 +3291,79 @@
       }
       function heatLevel(min){
         if(min <= 0) return 0;
-        if(min < 25) return 1;
-        if(min < 50) return 2;
-        if(min < 100) return 3;
-        return 4;
+        if(min < 15) return 1;
+        if(min < 30) return 2;
+        if(min < 60) return 3;
+        if(min < 100) return 4;
+        return 5;
+      }
+      var heatSel = "";
+      function heatDetailText(ds){
+        var d = parseD(ds), today = todayStr();
+        var lab = (ds === today ? "今天 " : "") + (d.getMonth() + 1) + "月" + d.getDate() + "日 周" + "一二三四五六日"[(d.getDay() + 6) % 7];
+        if(ds > today) return lab + " · 还没到";
+        var logs = focusLogsFor(ds);
+        var min = logs.reduce(function(s, x){ return s + (+x.minutes || 0); }, 0);
+        if(!min) return lab + " · 还没专注记录";
+        return lab + " · 专注 " + min + " 分钟 · " + logs.length + " 轮";
+      }
+      function focusStreakDays(){
+        var set = {};
+        (DB.focusLogs || []).forEach(function(f){ if(!f.deleted_at && f.date && (+f.minutes || 0) > 0) set[f.date] = 1; });
+        var total = Object.keys(set).length;
+        var d = new Date(); d.setHours(0, 0, 0, 0);
+        if(!set[dateStr(d)]) d.setDate(d.getDate() - 1);
+        var streak = 0;
+        while(set[dateStr(d)]){ streak++; d.setDate(d.getDate() - 1); }
+        return { streak: streak, totalDays: total };
       }
       function focusStatsCardHTML(){
-        var wr = weekRange();
-        var start = new Date(wr.start); start.setDate(start.getDate() - 28);
-        var cells = "", total35 = 0;
-        for(var i = 0; i < 35; i++){
-          var d = new Date(start); d.setDate(start.getDate() + i);
-          var ds = dateStr(d), min = focusMinOn(ds), lv = heatLevel(min);
-          total35 += min;
-          cells += '<span class="heat-cell l' + lv + (ds === todayStr() ? " today" : "") + '" data-test="heat-cell" data-date="' + ds +
-            '" data-min="' + min + '" data-level="' + lv + '" title="' + ds + " 专注 " + min + ' 分钟"></span>';
+        var now = new Date(), today = todayStr();
+        var year = now.getFullYear(), month = now.getMonth();
+        var first = new Date(year, month, 1);
+        var daysInMonth = new Date(year, month + 1, 0).getDate();
+        var leadBlanks = (first.getDay() + 6) % 7;
+        var cells = "", monthTotal = 0, monthDays = 0;
+        for(var b = 0; b < leadBlanks; b++) cells += '<span class="heat-blank" aria-hidden="true"></span>';
+        for(var day = 1; day <= daysInMonth; day++){
+          var d = new Date(year, month, day), ds = dateStr(d);
+          var logs = focusLogsFor(ds);
+          var min = logs.reduce(function(s, x){ return s + (+x.minutes || 0); }, 0);
+          var lv = heatLevel(min), future = ds > today;
+          monthTotal += min;
+          if(min > 0) monthDays++;
+          cells += '<button type="button" class="heat-cell l' + lv + (ds === today ? " today" : "") + (future ? " future" : "") +
+            (ds === (heatSel || today) ? " sel" : "") + '" data-action="heat-cell" data-test="heat-cell" data-date="' + ds +
+            '" data-min="' + min + '" data-level="' + lv + '" data-rounds="' + logs.length +
+            '" aria-label="' + (month + 1) + "月" + day + "日 专注 " + min + ' 分钟"><span class="heat-d">' + day + "</span></button>";
         }
+        var sd = focusStreakDays();
+        var totalText = monthTotal >= 60 ? (Math.floor(monthTotal / 60) + "小时" + (monthTotal % 60 ? (monthTotal % 60) + "分" : "")) : (monthTotal + " 分钟");
+        var stats = '<div class="heat-stats" data-test="heat-stats">' +
+          '<div class="heat-stat" data-k="total"><b>' + totalText + '</b><span>本月总时长</span></div>' +
+          '<div class="heat-stat" data-k="days"><b>' + monthDays + ' 天</b><span>本月专注天数</span></div>' +
+          '<div class="heat-stat" data-k="streak"><b>' + sd.streak + ' 天</b><span>连续专注</span></div>' +
+          '<div class="heat-stat" data-k="alldays"><b>' + sd.totalDays + ' 天</b><span>共专注</span></div></div>';
+        var head = '<div class="heat-head" aria-hidden="true">' + "一二三四五六日".split("").map(function(w, wi){
+          var isToday = wi === ((now.getDay() + 6) % 7);
+          return '<span' + (isToday ? ' class="today"' : "") + ">" + w + "</span>";
+        }).join("") + "</div>";
         var weekDays = weekDates(0);
         var blocks = weekDays.map(function(ds, di){
           var logs = focusLogsFor(ds).slice().sort(function(a, b){ return (a.endedAt || 0) - (b.endedAt || 0); });
           var min = logs.reduce(function(s, x){ return s + (+x.minutes || 0); }, 0);
           var inner = logs.map(function(x, li){
             var hgt = Math.max(10, Math.min(64, Math.round((+x.minutes || 0) * 0.9)));
-            return '<i class="wb-block" data-test="wb-block" style="height:' + hgt + "px;background:" + WB_COLORS[(di + li) % WB_COLORS.length] + '"></i>';
+            return '<i class="wb-block" data-test="wb-block" style="height:' + hgt + "px;background:" + WB_COLORS[(di + li) % WB_COLORS.length] + '\"></i>';
           }).join("");
-          return '<div class="wb-day' + (ds === todayStr() ? " today" : "") + '"><span class="wb-min">' + (min || "") + '</span>' +
+          return '<div class="wb-day' + (ds === today ? " today" : "") + '"><span class="wb-min">' + (min || "") + '</span>' +
             '<span class="wb-col">' + inner + '</span><span class="wb-lab">周' + "一二三四五六日"[di] + "</span></div>";
         }).join("");
         var slots = [0, 0, 0];
+        var slotStart = new Date(); slotStart.setDate(slotStart.getDate() - 34);
         (DB.focusLogs || []).forEach(function(f){
           if(f.deleted_at || !f.date) return;
-          var fd = parseD(f.date);
-          if(fd < start) return;
+          if(parseD(f.date) < parseD(dateStr(slotStart))) return;
           var hr = new Date(f.endedAt || f.createdAt || Date.now()).getHours();
           slots[hr < 12 ? 0 : (hr < 18 ? 1 : 2)] += (+f.minutes || 0);
         });
@@ -3288,10 +3373,13 @@
           return name + " " + slots[i] + " 分钟（" + Math.round(slots[i] / slotTotal * 100) + "%）";
         }
         var h = '<section class="glass card" style="margin-top:18px" data-test="focus-stats-card"><h2>专注回顾</h2>' +
-          '<p class="hint">近 5 周热力图，颜色越深专注越久；下面是本周每天的专注时间块。</p>';
-        if(!total35) h += '<div class="empty" style="padding:12px">还没有专注记录，完成一轮番茄钟后这里会亮起来。</div>';
-        h += '<div class="heat-grid">' + cells + "</div>" +
-          '<div class="heat-legend"><span>少</span><span class="heat-cell l0"></span><span class="heat-cell l1"></span><span class="heat-cell l2"></span><span class="heat-cell l3"></span><span class="heat-cell l4"></span><span>多 · 描边是今天</span></div>' +
+          '<p class="hint">本月每一天专注了多久，颜色越深越久；下面是本周每天的专注时间块。</p>';
+        if(!monthTotal) h += '<div class="empty" style="padding:12px">本月还没有专注记录，完成一轮番茄钟后这里会亮起第一格，连续天数也会开始累计。</div>';
+        h += stats +
+          '<div class="heat-month"><b>' + year + "年" + (month + 1) + '月专注热力图</b><span>点格子看当天时长</span></div>' +
+          head + '<div class="heat-grid">' + cells + "</div>" +
+          '<div class="heat-detail" data-test="heat-detail">' + heatDetailText(heatSel || today) + "</div>" +
+          '<div class="heat-legend"><span>少</span><span class="heat-cell l0"></span><span class="heat-cell l1"></span><span class="heat-cell l2"></span><span class="heat-cell l3"></span><span class="heat-cell l4"></span><span class="heat-cell l5"></span><span>多 · 描边是今天</span></div>' +
           '<div class="week-blocks">' + blocks + "</div>" +
           '<div class="slot-row" data-test="focus-slots"><span><b>高效时段</b>（近 5 周）</span>' +
           "<span>" + slotText(0, "上午") + "</span><span>" + slotText(1, "下午") + "</span><span>" + slotText(2, "晚间") + "</span></div>" + breakWeekHTML() + "</section>";
@@ -4744,6 +4832,14 @@
         }
         if(action === "wheel-spin"){ wheelSpin(); return; }
         if(action === "wheel-play"){ wheelPlay(el.getAttribute("data-key")); return; }
+        if(action === "heat-cell"){
+          heatSel = el.getAttribute("data-date") || "";
+          document.querySelectorAll(".heat-cell.sel").forEach(function(c){ c.classList.remove("sel"); });
+          el.classList.add("sel");
+          var det = document.querySelector('[data-test="heat-detail"]');
+          if(det) det.textContent = heatDetailText(heatSel);
+          return;
+        }
         if(action === "portrait-save"){ portraitSave(); return; }
         if(action === "goal-save"){ goalSave(); return; }
         if(action === "pomo-pause"){ pomoPause(); return; }

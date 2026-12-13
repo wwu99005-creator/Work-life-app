@@ -1845,9 +1845,53 @@
       }
       .todo{ gap:8px; }
       .pomo-chip{ padding:4px 7px; }
+
+      /* ===== v51 转盘图标化 + 热力图丰富化 ===== */
+      .wheel-svg{ width:min(300px,84vw); }
+      .wheel-seg{ stroke:rgba(255,255,255,.9); stroke-width:2.5; }
+      .wheel-seg.win{ stroke:#ffd166; stroke-width:4.5; }
+      .wheel-seg-lab{ fill:#ffffff; font-size:12.5px; font-weight:800; text-anchor:middle; dominant-baseline:middle; paint-order:stroke; stroke:rgba(0,0,0,.38); stroke-width:3px; stroke-linejoin:round; }
+      .wheel-hub{ cursor:pointer; }
+      .wheel-pointer{ transform-origin:150px 16px; }
+      .wheel-svg.spinning .wheel-pointer{ animation:wheelTick .18s ease-in-out 20 alternate; }
+      @keyframes wheelTick{ from{ transform:rotate(-7deg); } to{ transform:rotate(7deg); } }
+      html[data-reduce="1"] .wheel-svg.spinning .wheel-pointer{ animation:none; }
+      @media (prefers-reduced-motion: reduce){ .wheel-svg.spinning .wheel-pointer{ animation:none; } }
+      .wheel-result{ display:flex; align-items:center; justify-content:center; gap:9px; }
+      .wheel-result-ic{ width:28px; height:28px; border-radius:8px; object-fit:cover; flex:0 0 auto; }
+      span.wheel-result-ic{ display:inline-flex; align-items:center; justify-content:center; color:#fff; font-size:14px; font-weight:800; }
+      .heat-stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:12px; }
+      .heat-stat{ background:var(--hover); border:1px solid var(--stroke); border-radius:14px; padding:9px 4px 7px; text-align:center; }
+      .heat-stat b{ display:block; font-size:15.5px; white-space:nowrap; font-weight:800; color:var(--text); line-height:1.25; }
+      .heat-stat span{ font-size:11px; color:var(--text2); }
+      .heat-range{ font-size:12px; color:var(--text2); margin-top:12px; }
+      .heat-head{ display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-top:6px; }
+      .heat-head span{ text-align:center; font-size:11.5px; color:var(--text2); font-weight:650; }
+      .heat-head span.today{ color:var(--accent); font-weight:800; }
+      .heat-grid{ gap:5px; margin-top:5px; }
+      button.heat-cell{ border:1px solid transparent; padding:0; font:inherit; cursor:pointer; display:flex; align-items:center; justify-content:center; border-radius:9px; }
+      .heat-d{ font-size:11px; font-weight:650; color:var(--text2); pointer-events:none; }
+      .heat-cell.l1{ background:color-mix(in srgb,var(--honey) 20%,transparent); }
+      .heat-cell.l2{ background:color-mix(in srgb,var(--honey) 38%,transparent); }
+      .heat-cell.l2 .heat-d{ color:var(--text); }
+      .heat-cell.l3{ background:color-mix(in srgb,var(--honey) 58%,transparent); }
+      .heat-cell.l4{ background:color-mix(in srgb,var(--honey) 82%,transparent); }
+      .heat-cell.l5{ background:var(--honey); box-shadow:inset 0 0 0 1.5px rgba(122,82,0,.45); }
+      .heat-cell.l3 .heat-d,.heat-cell.l4 .heat-d,.heat-cell.l5 .heat-d{ color:#4a2f00; font-weight:800; }
+      .heat-cell.today .heat-d{ font-weight:800; }
+      .heat-cell.sel{ outline:2px solid var(--honey); outline-offset:1px; }
+      .heat-cell.future{ background:transparent; border:1px dashed var(--stroke); }
+      .heat-cell.future .heat-d{ opacity:.55; }
+      .heat-detail{ margin-top:10px; font-size:13.5px; font-weight:700; color:var(--text); background:var(--hover); border:1px solid var(--stroke); border-radius:12px; padding:9px 12px; text-align:center; }
+      .heat-legend .heat-cell{ border-radius:4px; border:1px solid var(--stroke); }
+
+      .heat-month{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-top:14px; }
+      .heat-month b{ font-size:15px; font-weight:800; color:var(--text); }
+      .heat-month span{ font-size:12px; color:var(--text2); }
+      .heat-blank{ aspect-ratio:1; }
     </style>
   <!-- GAME-ICONS-V2: 12 preset games, real icons now in icons.js (lazy, 80px) -->
-  <meta name="app-version" content="20261213-0820-v50">
+  <meta name="app-version" content="20261213-1029-v51">
   </head>
   <body>
     <div class="statusbar"><span class="save-status" id="saveStatus"><span class="dot" aria-hidden="true"></span><span id="saveStatusText">已保存 ✓</span><button type="button" id="saveRetry" hidden>重试</button></span></div>
