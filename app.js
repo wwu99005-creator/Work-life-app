@@ -300,9 +300,9 @@
             g.innerHTML = '<image href="' + IMGS[key] + '" x="-19" y="-19" width="38" height="38" clip-path="url(#wheelIcClip)" preserveAspectRatio="xMidYMid slice"/>';
           }
         });
-        document.querySelectorAll("span.wheel-result-ic[data-key]").forEach(function(el){
+        document.querySelectorAll("span.wheel-result-ic[data-key], span.wr-icon[data-key]").forEach(function(el){
           var key = el.getAttribute("data-key");
-          if(key && IMGS[key]) el.outerHTML = '<img class="wheel-result-ic" src="' + IMGS[key] + '" alt="" />';
+          if(key && IMGS[key]) el.outerHTML = '<img class="' + (el.className.indexOf("wr-icon") >= 0 ? "wr-icon" : "wheel-result-ic") + '" src="' + IMGS[key] + '" alt="" />';
         });
         document.querySelectorAll(".top3-row .top3-left .gic").forEach(function(el){
           if(el.tagName === "IMG") return;
@@ -1561,7 +1561,7 @@
         return '<path d="M' + cx + ' ' + (cy - 5*s) + ' C ' + (cx - 3.5*s) + ' ' + (cy - 0.5*s) + ' ' + (cx - 3.5*s) + ' ' + (cy + 2.5*s) + ' ' + cx + ' ' + (cy + 2.5*s) + ' C ' + (cx + 3.5*s) + ' ' + (cy + 2.5*s) + ' ' + (cx + 3.5*s) + ' ' + (cy - 0.5*s) + ' ' + cx + ' ' + (cy - 5*s) + ' Z" fill="#7EC8F7" stroke="#5A9BD4" stroke-width="0.8"/>';
       }
       function memeEyes(e){
-        var L = "#262626", W = 2.6;
+        var L = "#262626", W = 3.2;
         var st = 'stroke="' + L + '" stroke-width="' + W + '" stroke-linecap="round" fill="none"';
         if(e === "joy") return '<path d="M16.5 30 Q22 22.5 27.5 30" ' + st + '/><path d="M36.5 30 Q42 22.5 47.5 30" ' + st + '/>';
         if(e === "dot") return '<circle cx="22" cy="28" r="3.2" fill="' + L + '"/><circle cx="42" cy="28" r="3.2" fill="' + L + '"/>';
@@ -1579,7 +1579,7 @@
         return '<circle cx="22" cy="28" r="3.2" fill="' + L + '"/><circle cx="42" cy="28" r="3.2" fill="' + L + '"/>';
       }
       function memeMouth(m){
-        var L = "#262626", W = 2.6;
+        var L = "#262626", W = 3.2;
         var st = 'stroke="' + L + '" stroke-width="' + W + '" stroke-linecap="round" fill="none"';
         if(m === "smile") return '<path d="M24 40 Q32 48.5 40 40" ' + st + '/>';
         if(m === "open") return '<ellipse cx="32" cy="43" rx="7.5" ry="5.5" fill="#7A3B2E" stroke="' + L + '" stroke-width="2"/><ellipse cx="32" cy="45.5" rx="4" ry="2" fill="#FF8A80"/>';
@@ -1613,15 +1613,107 @@
         if(x === "drool") return memeDrop(38, 50, 0.9);
         return "";
       }
+/* v52 表情学抖音风格原创重画：黄豆圆脸/粗描边/表情夸张/配小字/主体占满，
+         只学风格（黄豆人、线条小狗的极简圆润、熊猫头配字、Q版贴纸白描边），不搬原图 */
+      function memeCap(txt, color){
+        return '<text x="32" y="61" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="900" fill="' + (color || "#262626") + '" stroke="#FFFDF6" stroke-width="3" paint-order="stroke" stroke-linejoin="round">' + txt + '</text>';
+      }
       function memeSVG(key){
-        if(key === "doge") return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M12 20 L18 4 L28 16 Z" fill="#C98F3D" stroke="#262626" stroke-width="3" stroke-linejoin="round"/><path d="M52 20 L46 4 L36 16 Z" fill="#C98F3D" stroke="#262626" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="34" r="26" fill="#EBC07A" stroke="#262626" stroke-width="3"/><circle cx="22" cy="29" r="5" fill="#fff" stroke="#262626" stroke-width="2"/><circle cx="42" cy="29" r="5" fill="#fff" stroke="#262626" stroke-width="2"/><circle cx="23.5" cy="29" r="2.6" fill="#262626"/><circle cx="43.5" cy="29" r="2.6" fill="#262626"/><circle cx="24.8" cy="27.4" r="1" fill="#fff"/><circle cx="44.8" cy="27.4" r="1" fill="#fff"/><path d="M16 21 Q22 17.5 28 21" fill="none" stroke="#262626" stroke-width="2.4" stroke-linecap="round"/><path d="M36 20 Q42 18.5 48 20" fill="none" stroke="#262626" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="32" cy="44" rx="11" ry="8" fill="#F6DCA8" stroke="#262626" stroke-width="2"/><ellipse cx="32" cy="40" rx="4.5" ry="3.2" fill="#262626"/><path d="M27 47 Q32 50.5 38 46.5" fill="none" stroke="#262626" stroke-width="2" stroke-linecap="round"/><ellipse cx="15" cy="40" rx="3.6" ry="2.4" fill="#FF9EBB" opacity="0.8"/><ellipse cx="49" cy="40" rx="3.6" ry="2.4" fill="#FF9EBB" opacity="0.8"/></svg>';
-        if(key === "panda") return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="14" cy="13" r="8.5" fill="#262626"/><circle cx="50" cy="13" r="8.5" fill="#262626"/><circle cx="32" cy="34" r="26" fill="#FFFDF6" stroke="#262626" stroke-width="3"/><ellipse cx="22" cy="30" rx="6.5" ry="9.5" fill="#262626" transform="rotate(20 22 30)"/><ellipse cx="42" cy="30" rx="6.5" ry="9.5" fill="#262626" transform="rotate(-20 42 30)"/><circle cx="23" cy="28.5" r="2.6" fill="#fff"/><circle cx="41" cy="28.5" r="2.6" fill="#fff"/><ellipse cx="32" cy="41" rx="4" ry="2.8" fill="#262626"/><ellipse cx="32" cy="46.5" rx="4.2" ry="3.2" fill="#FF8A80" stroke="#262626" stroke-width="1.5"/><ellipse cx="15" cy="40" rx="4" ry="2.6" fill="#FF9EBB" opacity="0.85"/><ellipse cx="49" cy="40" rx="4" ry="2.6" fill="#FF9EBB" opacity="0.85"/></svg>';
-        if(key === "frog") return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="20" cy="17" r="7" fill="#8BC34A" stroke="#33691E" stroke-width="2.5"/><circle cx="44" cy="15" r="8" fill="#8BC34A" stroke="#33691E" stroke-width="2.5"/><ellipse cx="32" cy="37" rx="24" ry="19" fill="#8BC34A" stroke="#33691E" stroke-width="2.5"/><circle cx="20" cy="17" r="4.6" fill="#fff"/><circle cx="44" cy="15" r="5.6" fill="#fff"/><circle cx="21" cy="18" r="2.2" fill="#262626"/><circle cx="43" cy="14" r="2.8" fill="#262626"/><circle cx="22" cy="16.6" r="0.9" fill="#fff"/><circle cx="44.2" cy="12.4" r="0.9" fill="#fff"/><circle cx="28" cy="33" r="1" fill="#33691E"/><circle cx="36" cy="33" r="1" fill="#33691E"/><path d="M19 40 Q26 46 33 42 Q40 38 47 41" fill="none" stroke="#262626" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="14" cy="42" rx="3.6" ry="2.4" fill="#FF9EBB" opacity="0.6"/><ellipse cx="50" cy="42" rx="3.6" ry="2.4" fill="#FF9EBB" opacity="0.6"/></svg>';
-        if(key === "possum") return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="22" cy="11" r="4" fill="#9E9E9E" stroke="#616161" stroke-width="1.8"/><circle cx="42" cy="11" r="4" fill="#9E9E9E" stroke="#616161" stroke-width="1.8"/><circle cx="22" cy="11" r="2" fill="#F8BBD0"/><circle cx="42" cy="11" r="2" fill="#F8BBD0"/><ellipse cx="32" cy="19" rx="14.5" ry="11.5" fill="#BDBDBD" stroke="#616161" stroke-width="2.2"/><ellipse cx="32" cy="25" rx="6.5" ry="4.5" fill="#E0E0E0" stroke="#616161" stroke-width="1.5"/><path d="M20 17 H27" stroke="#262626" stroke-width="2" stroke-linecap="round"/><path d="M37 17 H44" stroke="#262626" stroke-width="2" stroke-linecap="round"/><circle cx="23.5" cy="20" r="1.4" fill="#262626"/><circle cx="40.5" cy="20" r="1.4" fill="#262626"/><path d="M20 22.5 Q23.5 24.5 27 22.5" fill="none" stroke="#9E9E9E" stroke-width="1.4" stroke-linecap="round"/><path d="M37 22.5 Q40.5 24.5 44 22.5" fill="none" stroke="#9E9E9E" stroke-width="1.4" stroke-linecap="round"/><ellipse cx="32" cy="23" rx="2.6" ry="2" fill="#F48FB1" stroke="#616161" stroke-width="1.3"/><path d="M29 28 H35" stroke="#616161" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="21.5" cy="45" rx="3.2" ry="2.4" fill="#9E9E9E" stroke="#616161" stroke-width="1.4"/><ellipse cx="42.5" cy="45" rx="3.2" ry="2.4" fill="#9E9E9E" stroke="#616161" stroke-width="1.4"/><ellipse cx="32" cy="39.5" rx="10" ry="9.5" fill="#BDBDBD" stroke="#616161" stroke-width="2.2"/><ellipse cx="32" cy="41.5" rx="5.5" ry="6" fill="#E0E0E0" stroke="#616161" stroke-width="1.5"/><path d="M21.5 43.8 V46.2" stroke="#616161" stroke-width="1.2" stroke-linecap="round"/><path d="M42.5 43.8 V46.2" stroke="#616161" stroke-width="1.2" stroke-linecap="round"/><ellipse cx="26.5" cy="49" rx="2.8" ry="1.8" fill="#9E9E9E" stroke="#616161" stroke-width="1.4"/><ellipse cx="37.5" cy="49" rx="2.8" ry="1.8" fill="#9E9E9E" stroke="#616161" stroke-width="1.4"/><rect x="9" y="52" width="46" height="11" rx="5.5" fill="#FFFDF6" stroke="#616161" stroke-width="1"/><text x="32" y="60.2" text-anchor="middle" font-family="sans-serif" font-size="8.5" font-weight="700" fill="#616161">又搞砸了</text></svg>';
+        var L = "#262626";
+        if(key === "crylaugh") return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+          '<path d="M7 30 C3 22 2 16 5 12 C9 16 11 23 10 30 Z" fill="#7EC8F7" stroke="#4A90C4" stroke-width="2" stroke-linejoin="round"/>' +
+          '<path d="M57 30 C61 22 62 16 59 12 C55 16 53 23 54 30 Z" fill="#7EC8F7" stroke="#4A90C4" stroke-width="2" stroke-linejoin="round"/>' +
+          '<circle cx="32" cy="30" r="25" fill="#FFD93B" stroke="' + L + '" stroke-width="3.5"/>' +
+          '<ellipse cx="23" cy="17" rx="9" ry="5" fill="#fff" opacity="0.35"/>' +
+          '<path d="M15 29 Q21 21 27 29" fill="none" stroke="' + L + '" stroke-width="3.6" stroke-linecap="round"/>' +
+          '<path d="M37 29 Q43 21 49 29" fill="none" stroke="' + L + '" stroke-width="3.6" stroke-linecap="round"/>' +
+          '<ellipse cx="32" cy="41" rx="10" ry="7.5" fill="#7A3B2E" stroke="' + L + '" stroke-width="2.6"/>' +
+          '<ellipse cx="32" cy="44.5" rx="5.5" ry="3" fill="#FF8A80"/>' +
+          '<path d="M23 37.5 Q32 41 41 37.5 L41 35 Q32 38 23 35 Z" fill="#fff"/>' +
+          '<ellipse cx="15" cy="38" rx="4.5" ry="3" fill="#FF9E57" opacity="0.85"/>' +
+          '<ellipse cx="49" cy="38" rx="4.5" ry="3" fill="#FF9E57" opacity="0.85"/>' +
+          memeCap("笑死") + '</svg>';
+        if(key === "doge") return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+          '<ellipse cx="13" cy="24" rx="7" ry="13" fill="#B07A3F" stroke="' + L + '" stroke-width="3" transform="rotate(14 13 24)"/>' +
+          '<ellipse cx="51" cy="24" rx="7" ry="13" fill="#B07A3F" stroke="' + L + '" stroke-width="3" transform="rotate(-14 51 24)"/>' +
+          '<circle cx="32" cy="31" r="24" fill="#FFF3DC" stroke="' + L + '" stroke-width="3.5"/>' +
+          '<path d="M14 22 Q32 8 50 22 Q44 13 32 13 Q20 13 14 22 Z" fill="#E8B96F"/>' +
+          '<circle cx="23" cy="29" r="3.4" fill="' + L + '"/><circle cx="41" cy="29" r="3.4" fill="' + L + '"/>' +
+          '<circle cx="24.2" cy="27.8" r="1.2" fill="#fff"/><circle cx="42.2" cy="27.8" r="1.2" fill="#fff"/>' +
+          '<path d="M17 22 Q23 19 28 22" fill="none" stroke="' + L + '" stroke-width="2.6" stroke-linecap="round"/>' +
+          '<path d="M36 22 Q41 19 47 22" fill="none" stroke="' + L + '" stroke-width="2.6" stroke-linecap="round"/>' +
+          '<ellipse cx="32" cy="42" rx="10" ry="7" fill="#fff" stroke="' + L + '" stroke-width="2.2"/>' +
+          '<ellipse cx="32" cy="38.5" rx="4.2" ry="3" fill="' + L + '"/>' +
+          '<path d="M32 41.5 V44 M32 44 Q28 47 25 45 M32 44 Q36 47 39 45" fill="none" stroke="' + L + '" stroke-width="2.2" stroke-linecap="round"/>' +
+          '<path d="M28.5 47 Q32 52 35.5 47 Q35.5 44 32 44 Q28.5 44 28.5 47 Z" fill="#FF8FA3" stroke="' + L + '" stroke-width="1.8" stroke-linejoin="round"/>' +
+          '<ellipse cx="16" cy="38" rx="4" ry="2.8" fill="#FFB3C2" opacity="0.9"/>' +
+          '<ellipse cx="48" cy="38" rx="4" ry="2.8" fill="#FFB3C2" opacity="0.9"/>' +
+          memeCap("汪", "#8A5A1E") + '</svg>';
+        if(key === "panda") return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+          '<circle cx="15" cy="14" r="9" fill="' + L + '"/><circle cx="49" cy="14" r="9" fill="' + L + '"/>' +
+          '<circle cx="15" cy="14" r="4" fill="#4A4A4A"/><circle cx="49" cy="14" r="4" fill="#4A4A4A"/>' +
+          '<circle cx="32" cy="32" r="25" fill="#FFFDF6" stroke="' + L + '" stroke-width="3.5"/>' +
+          '<ellipse cx="22" cy="30" rx="6.5" ry="9.5" fill="' + L + '" transform="rotate(18 22 30)"/>' +
+          '<ellipse cx="42" cy="30" rx="6.5" ry="9.5" fill="' + L + '" transform="rotate(-18 42 30)"/>' +
+          '<circle cx="24" cy="28" r="2.8" fill="#fff"/><circle cx="25" cy="28" r="1.3" fill="' + L + '"/>' +
+          '<path d="M37 28 Q41 24.5 45 28" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>' +
+          '<ellipse cx="32" cy="40" rx="3.8" ry="2.7" fill="' + L + '"/>' +
+          '<path d="M27 47 Q34 50 39 44" fill="none" stroke="' + L + '" stroke-width="2.8" stroke-linecap="round"/>' +
+          '<path d="M54 22 C51 16 51 12 53 9 C56 12 57 17 56 22 Z" fill="#7EC8F7" stroke="#4A90C4" stroke-width="1.8" stroke-linejoin="round"/>' +
+          '<ellipse cx="16" cy="41" rx="4" ry="2.8" fill="#FFB3C2" opacity="0.85"/>' +
+          memeCap("就这？") + '</svg>';
+        if(key === "frog") return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+          '<circle cx="20" cy="16" r="8.5" fill="#7BC950" stroke="#2E6B1E" stroke-width="3"/>' +
+          '<circle cx="44" cy="16" r="8.5" fill="#7BC950" stroke="#2E6B1E" stroke-width="3"/>' +
+          '<ellipse cx="32" cy="37" rx="25" ry="20" fill="#8FD65E" stroke="#2E6B1E" stroke-width="3.5"/>' +
+          '<ellipse cx="32" cy="45" rx="14" ry="9" fill="#EAF7D8"/>' +
+          '<circle cx="20" cy="16" r="5.6" fill="#fff"/><circle cx="44" cy="16" r="5.6" fill="#fff"/>' +
+          '<circle cx="22" cy="14.5" r="2.8" fill="' + L + '"/><circle cx="46" cy="14.5" r="2.8" fill="' + L + '"/>' +
+          '<circle cx="23" cy="13.5" r="1" fill="#fff"/><circle cx="47" cy="13.5" r="1" fill="#fff"/>' +
+          '<circle cx="27" cy="32" r="1.2" fill="#2E6B1E"/><circle cx="37" cy="32" r="1.2" fill="#2E6B1E"/>' +
+          '<path d="M18 39 Q32 50 46 39" fill="none" stroke="' + L + '" stroke-width="3" stroke-linecap="round"/>' +
+          '<ellipse cx="14" cy="42" rx="4.2" ry="3" fill="#FF9EBB" opacity="0.8"/>' +
+          '<ellipse cx="50" cy="42" rx="4.2" ry="3" fill="#FF9EBB" opacity="0.8"/>' +
+          memeCap("呱呱", "#2E6B1E") + '</svg>';
+        if(key === "possum") return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+          '<circle cx="21" cy="10" r="4.6" fill="#9E9E9E" stroke="#4A4A4A" stroke-width="2.2"/>' +
+          '<circle cx="43" cy="10" r="4.6" fill="#9E9E9E" stroke="#4A4A4A" stroke-width="2.2"/>' +
+          '<circle cx="21" cy="10" r="2.2" fill="#F8BBD0"/><circle cx="43" cy="10" r="2.2" fill="#F8BBD0"/>' +
+          '<ellipse cx="32" cy="19" rx="15.5" ry="12" fill="#C4C4C4" stroke="#4A4A4A" stroke-width="2.8"/>' +
+          '<ellipse cx="32" cy="25.5" rx="7" ry="4.8" fill="#ECECEC" stroke="#4A4A4A" stroke-width="1.8"/>' +
+          '<path d="M19 16.5 H27" stroke="' + L + '" stroke-width="2.6" stroke-linecap="round"/>' +
+          '<path d="M37 16.5 H45" stroke="' + L + '" stroke-width="2.6" stroke-linecap="round"/>' +
+          '<circle cx="23" cy="20" r="1.7" fill="' + L + '"/><circle cx="41" cy="20" r="1.7" fill="' + L + '"/>' +
+          '<path d="M19 23 Q23 25.5 27 23" fill="none" stroke="#8A8A8A" stroke-width="1.8" stroke-linecap="round"/>' +
+          '<path d="M37 23 Q41 25.5 45 23" fill="none" stroke="#8A8A8A" stroke-width="1.8" stroke-linecap="round"/>' +
+          '<ellipse cx="32" cy="23" rx="3" ry="2.3" fill="#F48FB1" stroke="#4A4A4A" stroke-width="1.6"/>' +
+          '<path d="M28.5 28.5 H35.5" stroke="#4A4A4A" stroke-width="2.2" stroke-linecap="round"/>' +
+          '<ellipse cx="32" cy="40" rx="11" ry="10" fill="#C4C4C4" stroke="#4A4A4A" stroke-width="2.8"/>' +
+          '<ellipse cx="32" cy="42" rx="6" ry="6.5" fill="#ECECEC" stroke="#4A4A4A" stroke-width="1.8"/>' +
+          '<ellipse cx="20.5" cy="45" rx="3.6" ry="2.7" fill="#9E9E9E" stroke="#4A4A4A" stroke-width="1.8"/>' +
+          '<ellipse cx="43.5" cy="45" rx="3.6" ry="2.7" fill="#9E9E9E" stroke="#4A4A4A" stroke-width="1.8"/>' +
+          '<ellipse cx="25.5" cy="50" rx="3.2" ry="2" fill="#9E9E9E" stroke="#4A4A4A" stroke-width="1.8"/>' +
+          '<ellipse cx="38.5" cy="50" rx="3.2" ry="2" fill="#9E9E9E" stroke="#4A4A4A" stroke-width="1.8"/>' +
+          '<rect x="8" y="52" width="48" height="11.5" rx="5.75" fill="#FFFDF6" stroke="#4A4A4A" stroke-width="1.4"/>' +
+          '<text x="32" y="60.6" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="800" fill="#4A4A4A">又搞砸了</text></svg>';
+        if(key === "love") return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+          '<circle cx="32" cy="30" r="25" fill="#FFC7D6" stroke="' + L + '" stroke-width="3.5"/>' +
+          '<ellipse cx="23" cy="17" rx="9" ry="5" fill="#fff" opacity="0.45"/>' +
+          memeHeart(21, 28, 1.15) + memeHeart(43, 28, 1.15) +
+          '<ellipse cx="32" cy="42" rx="7.5" ry="5.5" fill="#7A3B2E" stroke="' + L + '" stroke-width="2.4"/>' +
+          '<ellipse cx="32" cy="44.5" rx="4" ry="2.2" fill="#FF8A80"/>' +
+          '<ellipse cx="15" cy="39" rx="5" ry="3.4" fill="#FF7A9E" opacity="0.9"/>' +
+          '<ellipse cx="49" cy="39" rx="5" ry="3.4" fill="#FF7A9E" opacity="0.9"/>' +
+          memeHeart(9, 12, 0.55) + memeHeart(55, 10, 0.7) + memeHeart(57, 24, 0.45) +
+          memeCap("爱了", "#C2185B") + '</svg>';
         var f = MEME_FACE[key] || MEME_FACE.happy;
-        var s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="#FFFDF6" stroke="#262626" stroke-width="3"/>';
+        var s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+          '<circle cx="32" cy="32" r="27" fill="#FFD93B" stroke="#262626" stroke-width="3.5"/>' +
+          '<ellipse cx="23" cy="18" rx="10" ry="5.5" fill="#fff" opacity="0.35"/>';
         (f.x || []).forEach(function(x){ s += memeExtraPre(x); });
         s += memeEyes(f.e) + memeMouth(f.m);
+        s += '<ellipse cx="15" cy="39" rx="4.2" ry="2.9" fill="#FF9E57" opacity="0.75"/>' +
+             '<ellipse cx="49" cy="39" rx="4.2" ry="2.9" fill="#FF9E57" opacity="0.75"/>';
         (f.x || []).forEach(function(x){ s += memeExtraPost(x); });
         return s + '</svg>';
       }
@@ -2623,14 +2715,40 @@
         }catch(e){}
         try{ if(navigator.vibrate) navigator.vibrate([200, 100, 200]); }catch(e){}
       }
+/* v52 番茄环形计时盘：渐变环＋刻度，专注番茄红橙、休息绿；逻辑不动 */
+      function pomoRingTicks(cx, cy, r1, r2, cls){
+        var out = "";
+        for(var i = 0; i < 12; i++){
+          var a = i * 30 * Math.PI / 180;
+          out += '<line class="' + cls + '" x1="' + (cx + r1 * Math.sin(a)).toFixed(1) + '" y1="' + (cy - r1 * Math.cos(a)).toFixed(1) +
+            '" x2="' + (cx + r2 * Math.sin(a)).toFixed(1) + '" y2="' + (cy - r2 * Math.cos(a)).toFixed(1) + '"/>';
+        }
+        return out;
+      }
+      function pomoRingSVG(){
+        var C = 2 * Math.PI * 96;
+        var frac = pomo.totalMs > 0 ? Math.max(0, Math.min(1, pomoRemain() / pomo.totalMs)) : 0;
+        return '<svg class="pomo-ring-svg" viewBox="0 0 220 220" aria-hidden="true"><defs>' +
+          '<linearGradient id="pomoGradFocus" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0%" stop-color="#f6c453"/><stop offset="55%" stop-color="#f2603c"/><stop offset="100%" stop-color="#c93a2e"/></linearGradient>' +
+          '<linearGradient id="pomoGradRest" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0%" stop-color="#5fd0a5"/><stop offset="100%" stop-color="#1e9e6a"/></linearGradient></defs>' +
+          '<circle class="pomo-ring-track" cx="110" cy="110" r="96" fill="none" stroke-width="15"/>' +
+          pomoRingTicks(110, 110, 80, 86, "pomo-ring-tick") +
+          '<circle class="pomo-ring-fg" id="pomoRingFg" cx="110" cy="110" r="96" fill="none" stroke-width="15" stroke-linecap="round" ' +
+          'stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - frac)).toFixed(1) + '" transform="rotate(-90 110 110)"/></svg>';
+      }
       function pomoPaint(){
         var t = document.getElementById("pomoTime");
         if(t) t.textContent = pomoFmt(pomoRemain());
-        var bar = document.getElementById("pomoBarFill");
-        if(bar){
-          var pct = pomo.totalMs > 0 ? Math.min(100, Math.max(0, (1 - pomoRemain() / pomo.totalMs) * 100)) : 0;
-          bar.style.width = pct.toFixed(1) + "%";
+        var ring = document.getElementById("pomoRingFg");
+        if(ring){
+          var C = 2 * Math.PI * 96;
+          var frac = pomo.totalMs > 0 ? Math.max(0, Math.min(1, pomoRemain() / pomo.totalMs)) : 0;
+          ring.setAttribute("stroke-dashoffset", (C * (1 - frac)).toFixed(1));
         }
+        var clock = document.getElementById("pomoClock");
+        if(clock) clock.className = "pomo-clock " + (pomo.phase === "rest" ? "rest" : (pomo.phase === "focus" ? "focus" : "idle"));
         var ph = document.getElementById("pomoPhase");
         if(ph) ph.textContent = pomoPhaseText() + " · 第 " + pomo.round + " 轮" + (pomo.taskTitle ? " · " + pomo.taskTitle : "");
         immTick();
@@ -2788,9 +2906,9 @@
         var tasks = todosFor(today).filter(function(t){ return !t.done; });
         var pct = pomo.totalMs > 0 ? Math.min(100, Math.max(0, (1 - pomoRemain() / pomo.totalMs) * 100)) : 0;
         var mainBtn;
-        if(pomo.running) mainBtn = '<button type="button" class="btn" data-action="pomo-pause">暂停</button>';
-        else if(pomo.phase === "idle") mainBtn = '<button type="button" class="btn" data-action="pomo-start">开始专注</button>';
-        else mainBtn = '<button type="button" class="btn" data-action="pomo-start">继续' + (pomo.phase === "rest" ? "休息" : "专注") + "</button>";
+        if(pomo.running) mainBtn = '<button type="button" class="btn pomo-main" data-action="pomo-pause">暂停</button>';
+        else if(pomo.phase === "idle") mainBtn = '<button type="button" class="btn pomo-main" data-action="pomo-start">开始专注</button>';
+        else mainBtn = '<button type="button" class="btn pomo-main" data-action="pomo-start">继续' + (pomo.phase === "rest" ? "休息" : "专注") + "</button>";
         var h = '<section class="glass card" data-test="pomo-card"><h2>番茄专注钟</h2>' +
           '<p class="hint">专注一轮、休息一下，完成自动记一笔。切到后台或锁屏，回来时间不会错。</p>' +
           '<div class="chips pomo-presets">' + POMO_PRESETS.map(function(p, i){
@@ -2800,9 +2918,9 @@
           '<select id="pomoTask" data-change="pomo-task"><option value="">不关联任务</option>' +
           tasks.map(function(t){ var est = Math.max(0, Math.min(8, +t.estPomo || 0)); var tail = est ? "（番茄 " + todoPomoDone(t) + "/" + est + "）" : ""; return '<option value="' + esc(t.id) + '"' + (pomo.taskId === t.id ? " selected" : "") + ">" + esc(t.title + tail) + "</option>"; }).join("") +
           "</select></div>" +
-          '<div class="pomo-clock"><div class="pomo-time" id="pomoTime" data-test="pomo-time">' + pomoFmt(pomoRemain()) + "</div>" +
-          '<div class="pomo-phase" id="pomoPhase">' + pomoPhaseText() + " · 第 " + pomo.round + " 轮" + (pomo.taskTitle ? " · " + esc(pomo.taskTitle) : "") + "</div>" +
-          '<div class="pomo-bar"><i id="pomoBarFill" style="width:' + pct.toFixed(1) + '%"></i></div></div>' +
+          '<div class="pomo-clock ' + (pomo.phase === "rest" ? "rest" : (pomo.phase === "focus" ? "focus" : "idle")) + '" id="pomoClock" data-test="pomo-clock">' + pomoRingSVG() +
+          '<div class="pomo-ring-center"><div class="pomo-time" id="pomoTime" data-test="pomo-time">' + pomoFmt(pomoRemain()) + "</div>" +
+          '<div class="pomo-phase" id="pomoPhase">' + pomoPhaseText() + " · 第 " + pomo.round + " 轮" + (pomo.taskTitle ? " · " + esc(pomo.taskTitle) : "") + "</div></div></div>" +
           '<div class="pomo-ops">' + mainBtn +
           (pomo.phase === "rest" ? '<button type="button" class="btn ghost" data-action="pomo-skip-rest">跳过休息</button>' : "") +
           '<button type="button" class="btn ghost" data-action="pomo-immersive">沉浸专注</button>' +
@@ -2990,9 +3108,20 @@
       function wheelResultHTML(){
         var p = gamePresetByKey(wheel.resultKey);
         var img = p ? gameIconImgs()[p.key] : "";
-        var ic = img ? '<img class="wheel-result-ic" src="' + img + '" alt="" />'
-          : '<span class="wheel-result-ic" data-key="' + wheel.resultKey + '" style="background:' + (p ? p.bg : "#7c3aed") + '">' + esc(p ? p.initial : "游") + "</span>";
-        return ic + "<span>转到：" + esc(wheel.resultName) + "</span>";
+        var ic = img ? '<img class="wr-icon" src="' + img + '" alt="" />'
+          : '<span class="wr-icon" data-key="' + wheel.resultKey + '" style="background:' + (p ? p.bg : "#7c3aed") + '">' + esc(p ? p.initial : "游") + "</span>";
+        var cols = ["#f2603c","#f6c453","#2fbf8f","#4a90d9","#b02a5b","#7c5cd6"];
+        var conf = "";
+        for(var i = 0; i < 16; i++){
+          var left = (4 + (i * 37) % 92), top = (3 + (i * 23) % 30);
+          conf += '<i style="left:' + left + '%;top:' + top + '%;background:' + cols[i % cols.length] +
+            ';animation-delay:' + (i * 28) + 'ms;transform:rotate(' + ((i * 47) % 70 - 35) + 'deg)"></i>';
+        }
+        return '<div class="wr-confetti" aria-hidden="true">' + conf + "</div>" +
+          '<span class="wr-badge">转 到 了</span>' + ic +
+          '<div class="wr-name">' + esc(wheel.resultName) + "</div>" +
+          '<div class="wr-sub">就它了，别纠结，开玩吧</div>' +
+          '<button type="button" class="wr-play" data-action="wheel-play" data-key="' + wheel.resultKey + '">就玩它，记时长</button>';
       }
       function wheelCardHTML(){
         var items = wheelItems();
@@ -3003,12 +3132,11 @@
             var off = !!wheel.off[p.key];
             return '<button type="button" class="wheel-chip' + (off ? " off" : "") + '" data-action="wheel-toggle" data-key="' + p.key + '" aria-pressed="' + (!off) + '">' + esc(p.name) + "</button>";
           }).join("") + "</div>" +
-          '<div class="wheel-result" data-test="wheel-result">' +
-          (wheel.resultName ? wheelResultHTML() : "还没转，点下面开始") + "</div>" +
+          (wheel.resultName
+            ? '<div class="wheel-result wheel-result-card" data-test="wheel-result">' + wheelResultHTML() + "</div>"
+            : '<div class="wheel-result wheel-result-wait" data-test="wheel-result">还没转，点下面开始</div>') +
           '<div class="wheel-ops"><button type="button" class="btn" data-action="wheel-spin"' + (wheel.spinning ? " disabled" : "") + ">" +
-          (wheel.resultName ? "再转一次" : "开始转") + "</button>" +
-          (wheel.resultKey ? '<button type="button" class="btn ghost" data-action="wheel-play" data-key="' + wheel.resultKey + '">就玩它，记时长</button>' : "") +
-          "</div></div></section>";
+          (wheel.resultName ? "再转一次" : "开始转") + "</button></div></div></section>";
         return h;
       }
       function wheelSpin(){
@@ -3028,7 +3156,7 @@
         var wsvg = document.getElementById("wheelSvg");
         if(wsvg && !reduce) wsvg.classList.add("spinning");
         var res = document.querySelector('[data-test="wheel-result"]');
-        if(res) res.textContent = "转起来了…";
+        if(res){ res.className = "wheel-result wheel-result-wait"; res.textContent = "转起来了…"; }
         if(g){
           g.style.transition = reduce ? "none" : "transform 3.6s cubic-bezier(.12,.82,.08,1.005)";
           requestAnimationFrame(function(){ g.style.transform = "rotate(" + target + "deg)"; });
@@ -3247,9 +3375,14 @@
         var C = 2 * Math.PI * 124;
         var clock;
         if(imm.style === "ring"){
-          clock = '<div class="imm-ringwrap"><svg viewBox="0 0 300 300" aria-hidden="true">' +
-            '<circle cx="150" cy="150" r="124" fill="none" stroke="var(--hover)" stroke-width="14"/>' +
-            '<circle id="immRing" cx="150" cy="150" r="124" fill="none" stroke="var(--honey)" stroke-width="14" stroke-linecap="round" ' +
+          clock = '<div class="imm-ringwrap"><svg viewBox="0 0 300 300" aria-hidden="true"><defs>' +
+            '<linearGradient id="immGradFocus" x1="0" y1="0" x2="1" y2="1">' +
+            '<stop offset="0%" stop-color="#f6c453"/><stop offset="55%" stop-color="#f2603c"/><stop offset="100%" stop-color="#c93a2e"/></linearGradient>' +
+            '<linearGradient id="immGradRest" x1="0" y1="0" x2="1" y2="1">' +
+            '<stop offset="0%" stop-color="#5fd0a5"/><stop offset="100%" stop-color="#1e9e6a"/></linearGradient></defs>' +
+            '<circle cx="150" cy="150" r="124" fill="none" stroke="var(--hover)" stroke-width="16"/>' +
+            pomoRingTicks(150, 150, 104, 112, "imm-ring-tick") +
+            '<circle class="imm-ring-fg" id="immRing" cx="150" cy="150" r="124" fill="none" stroke-width="16" stroke-linecap="round" ' +
             'stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - frac)).toFixed(1) + '" transform="rotate(-90 150 150)"/></svg>' +
             '<div class="imm-ring-time" id="immTime">' + pomoFmt(remain) + "</div></div>";
         } else {
@@ -3258,6 +3391,7 @@
         var mainBtn = pomo.running
           ? '<button type="button" class="btn" data-imm="pause">暂停</button>'
           : '<button type="button" class="btn" data-imm="resume">' + (pomo.phase === "idle" ? "开始专注" : "继续") + "</button>";
+        el.className = "pomo-imm open" + (pomo.phase === "rest" ? " rest" : "");
         el.innerHTML =
           '<div class="imm-phase" id="immPhase">' + pomoPhaseText() + " · 第 " + pomo.round + " 轮" +
           (pomo.taskTitle ? " · " + esc(pomo.taskTitle) : "") + "</div>" +
@@ -3519,38 +3653,52 @@
         var g = focusGoals();
         return { rounds: logs.length, totalMin: totalMin, streak: streak, maxRounds: maxRounds,
           maxDayMin: maxDayMin, early: early, night: night,
+          todayMin: focusMinOn(todayStr()), dayGoal: g.dayMin || 0,
           goalMet: g.dayMin > 0 && focusMinOn(todayStr()) >= g.dayMin };
       }
       function badgeIcon(kind, on){
-        var c = on ? "var(--honey)" : "var(--text3)";
+        var c = "var(--bc)", lite = "color-mix(in srgb,var(--bc) 45%,#ffffff)", deep = "color-mix(in srgb,var(--bc) 68%,#3a2400)";
         var shapes = {
-          sprout: '<path d="M15 26 V16 M15 16 C15 11 11 8 6 8 C6 13 9 16 15 16 M15 13 C15 9 18 6 23 6 C23 11 20 13 15 13" fill="none" stroke="' + c + '" stroke-width="2.2" stroke-linecap="round"/>',
-          flame: '<path d="M15 4 C18 9 22 12 22 18 A7 7 0 1 1 8 18 C8 13 12 10 15 4 Z" fill="' + c + '"/>',
-          crown: '<path d="M5 22 L7 10 L12 16 L15 7 L18 16 L23 10 L25 22 Z" fill="' + c + '"/>',
-          clock: '<circle cx="15" cy="15" r="10" fill="none" stroke="' + c + '" stroke-width="2.4"/><path d="M15 10 V15 L19 18" fill="none" stroke="' + c + '" stroke-width="2.4" stroke-linecap="round"/>',
-          gem: '<path d="M8 8 H22 L26 14 L15 26 L4 14 Z" fill="' + c + '"/>',
-          bolt: '<path d="M17 3 L7 17 H14 L12 27 L23 12 H16 Z" fill="' + c + '"/>',
-          sun: '<circle cx="15" cy="15" r="6" fill="' + c + '"/><path d="M15 3 V6 M15 24 V27 M3 15 H6 M24 15 H27 M6 6 L8 8 M22 22 L24 24 M24 6 L22 8 M8 22 L6 24" stroke="' + c + '" stroke-width="2.2" stroke-linecap="round"/>',
-          moon: '<path d="M22 20 A10 10 0 1 1 10 5 A8 8 0 0 0 22 20 Z" fill="' + c + '"/>',
-          target: '<circle cx="15" cy="15" r="11" fill="none" stroke="' + c + '" stroke-width="2.4"/><circle cx="15" cy="15" r="6" fill="none" stroke="' + c + '" stroke-width="2.4"/><circle cx="15" cy="15" r="2.2" fill="' + c + '"/>',
-          star: '<path d="M15 4 L18 11 L26 12 L20 17 L22 25 L15 21 L8 25 L10 17 L4 12 L12 11 Z" fill="' + c + '"/>'
+          sprout: '<path d="M15 27 V17" stroke="' + deep + '" stroke-width="2.6" stroke-linecap="round"/><path d="M15 17 C15 11 11 7.5 5.5 7.5 C5.5 13.5 9.5 17 15 17 Z" fill="' + c + '"/><path d="M15 14 C15 8.5 18.5 5.5 24 5.5 C24 11 20.5 14 15 14 Z" fill="' + lite + '"/><path d="M8 27 H22" stroke="' + deep + '" stroke-width="2.6" stroke-linecap="round"/>',
+          flame: '<path d="M15 3 C19 9 23 12.5 23 18.5 A8 8 0 1 1 7 18.5 C7 12.5 11.5 9.5 15 3 Z" fill="' + c + '"/><path d="M15 12 C17.2 15 19 16.8 19 19.5 A4 4 0 1 1 11 19.5 C11 16.5 13 15 15 12 Z" fill="' + lite + '"/>',
+          crown: '<path d="M4 23 L6.5 9 L12 15.5 L15 6 L18 15.5 L23.5 9 L26 23 Z" fill="' + c + '"/><circle cx="6.5" cy="8" r="2" fill="' + lite + '"/><circle cx="15" cy="5" r="2.2" fill="' + lite + '"/><circle cx="23.5" cy="8" r="2" fill="' + lite + '"/><rect x="4" y="23" width="22" height="3.4" rx="1.7" fill="' + deep + '"/><circle cx="15" cy="18.5" r="2.4" fill="#e5484d"/><circle cx="9.5" cy="19.5" r="1.6" fill="#4a90d9"/><circle cx="20.5" cy="19.5" r="1.6" fill="#2fbf8f"/>',
+          clock: '<circle cx="15" cy="15" r="11" fill="' + lite + '"/><circle cx="15" cy="15" r="11" fill="none" stroke="' + c + '" stroke-width="2.8"/><path d="M15 9 V15 L19.5 18" fill="none" stroke="' + deep + '" stroke-width="2.8" stroke-linecap="round"/><circle cx="15" cy="15" r="1.8" fill="' + deep + '"/>',
+          gem: '<path d="M8 6 H22 L27 13 L15 26 L3 13 Z" fill="' + c + '"/><path d="M8 6 L12 13 L15 26 L3 13 Z" fill="' + lite + '"/><path d="M22 6 L18 13 L15 26 L27 13 Z" fill="' + deep + '" opacity="0.55"/><path d="M3 13 H27 M8 6 L12 13 H18 L22 6" fill="none" stroke="#ffffff" stroke-width="1.4" opacity="0.8"/>',
+          bolt: '<path d="M17.5 2.5 L6.5 17.5 H13.5 L11.5 27.5 L23.5 11.5 H16.5 Z" fill="' + c + '" stroke="' + deep + '" stroke-width="1.4" stroke-linejoin="round"/>',
+          sun: '<circle cx="15" cy="15" r="6.5" fill="' + c + '"/><circle cx="15" cy="15" r="6.5" fill="none" stroke="' + deep + '" stroke-width="1.6"/><path d="M15 2.5 V6 M15 24 V27.5 M2.5 15 H6 M24 15 H27.5 M6 6 L8.5 8.5 M21.5 21.5 L24 24 M24 6 L21.5 8.5 M8.5 21.5 L6 24" stroke="' + c + '" stroke-width="2.6" stroke-linecap="round"/><circle cx="12.8" cy="14" r="1.1" fill="#7a3c00"/><circle cx="17.2" cy="14" r="1.1" fill="#7a3c00"/><path d="M12.8 17.5 Q15 19.3 17.2 17.5" fill="none" stroke="#7a3c00" stroke-width="1.6" stroke-linecap="round"/>',
+          moon: '<path d="M23 20.5 A10.5 10.5 0 1 1 9.5 4.5 A8.5 8.5 0 0 0 23 20.5 Z" fill="' + c + '"/><path d="M22 5 L23 8 L26 9 L23 10 L22 13 L21 10 L18 9 L21 8 Z" fill="' + lite + '"/>',
+          target: '<circle cx="15" cy="15" r="11.5" fill="#ffffff" stroke="' + c + '" stroke-width="2.6"/><circle cx="15" cy="15" r="7.5" fill="' + lite + '"/><circle cx="15" cy="15" r="4" fill="' + c + '"/><circle cx="15" cy="15" r="1.6" fill="#ffffff"/>',
+          star: '<path d="M15 3.5 L18.3 11 L26.5 12 L20.3 17.3 L22.2 25.5 L15 21 L7.8 25.5 L9.7 17.3 L3.5 12 L11.7 11 Z" fill="' + c + '" stroke="' + deep + '" stroke-width="1.4" stroke-linejoin="round"/><circle cx="12.8" cy="14.5" r="1.1" fill="#7a4a00"/><circle cx="17.2" cy="14.5" r="1.1" fill="#7a4a00"/><path d="M12.8 17.6 Q15 19.2 17.2 17.6" fill="none" stroke="#7a4a00" stroke-width="1.5" stroke-linecap="round"/>'
         };
-        return '<svg viewBox="0 0 30 30" aria-hidden="true" focusable="false">' + (shapes[kind] || shapes.star) + '</svg>';
+        return '<span class="badge-ic"><svg viewBox="0 0 30 30" aria-hidden="true" focusable="false">' + (shapes[kind] || shapes.star) + '</svg></span>';
       }
       function badgeDefs(st){
+        function hrs(min){ return (Math.round(min / 6) / 10) + ""; }
         return [
-          { id: "first", name: "初露锋芒", cond: "完成第 1 轮专注", icon: "sprout", on: st.rounds >= 1 },
-          { id: "streak3", name: "三日连专注", cond: "连续 3 天有专注", icon: "flame", on: st.streak >= 3 },
-          { id: "streak7", name: "七日连专注", cond: "连续 7 天有专注", icon: "crown", on: st.streak >= 7 },
-          { id: "hours10", name: "十小时俱乐部", cond: "累计专注 10 小时", icon: "clock", on: st.totalMin >= 600 },
-          { id: "hours50", name: "五十小时", cond: "累计专注 50 小时", icon: "gem", on: st.totalMin >= 3000 },
-          { id: "day4", name: "单日四轮", cond: "一天完成 4 轮", icon: "bolt", on: st.maxRounds >= 4 },
-          { id: "day100", name: "单日百分钟", cond: "一天专注满 100 分钟", icon: "star", on: st.maxDayMin >= 100 },
-          { id: "early", name: "晨光专注", cond: "早上 9 点前完成一轮", icon: "sun", on: st.early },
-          { id: "night", name: "夜猫子专注", cond: "晚上 10 点后完成一轮", icon: "moon", on: st.night },
-          { id: "goal", name: "目标达成者", cond: "设日目标并在今天达标", icon: "target", on: st.goalMet }
+          { id: "first", name: "初露锋芒", cond: "完成第 1 轮专注", icon: "sprout", color: "#2e9e4f", on: st.rounds >= 1,
+            prog: Math.min(1, st.rounds), detail: "已完成 " + st.rounds + " / 1 轮专注" },
+          { id: "streak3", name: "三日连专注", cond: "连续 3 天有专注", icon: "flame", color: "#f2603c", on: st.streak >= 3,
+            prog: Math.min(1, st.streak / 3), detail: "当前连续 " + st.streak + " / 3 天" },
+          { id: "streak7", name: "七日连专注", cond: "连续 7 天有专注", icon: "crown", color: "#e8a93d", on: st.streak >= 7,
+            prog: Math.min(1, st.streak / 7), detail: "当前连续 " + st.streak + " / 7 天" },
+          { id: "hours10", name: "十小时俱乐部", cond: "累计专注 10 小时", icon: "clock", color: "#7c5cd6", on: st.totalMin >= 600,
+            prog: Math.min(1, st.totalMin / 600), detail: "已专注 " + hrs(st.totalMin) + " / 10 小时" },
+          { id: "hours50", name: "五十小时", cond: "累计专注 50 小时", icon: "gem", color: "#1fa8c9", on: st.totalMin >= 3000,
+            prog: Math.min(1, st.totalMin / 3000), detail: "已专注 " + hrs(st.totalMin) + " / 50 小时" },
+          { id: "day4", name: "单日四轮", cond: "一天完成 4 轮", icon: "bolt", color: "#f2b705", on: st.maxRounds >= 4,
+            prog: Math.min(1, st.maxRounds / 4), detail: "单日最多 " + st.maxRounds + " / 4 轮" },
+          { id: "day100", name: "单日百分钟", cond: "一天专注满 100 分钟", icon: "star", color: "#ff8a3d", on: st.maxDayMin >= 100,
+            prog: Math.min(1, st.maxDayMin / 100), detail: "单日最多 " + st.maxDayMin + " / 100 分钟" },
+          { id: "early", name: "晨光专注", cond: "早上 9 点前完成一轮", icon: "sun", color: "#ff9f1c", on: st.early,
+            prog: st.early ? 1 : 0, detail: st.early ? "已在早上 9 点前完成过一轮" : "还没在早上 9 点前完成过" },
+          { id: "night", name: "夜猫子专注", cond: "晚上 10 点后完成一轮", icon: "moon", color: "#5b6ee1", on: st.night,
+            prog: st.night ? 1 : 0, detail: st.night ? "已在晚上 10 点后完成过一轮" : "还没在晚上 10 点后完成过" },
+          { id: "goal", name: "目标达成者", cond: "设日目标并在今天达标", icon: "target", color: "#e5484d", on: st.goalMet,
+            prog: st.dayGoal > 0 ? Math.min(1, st.todayMin / st.dayGoal) : 0,
+            detail: st.dayGoal > 0 ? ("今天已专注 " + st.todayMin + " / " + st.dayGoal + " 分钟") : "还没设每日目标，在上面填一个吧" }
         ];
       }
+      var badgeSel = "";
       function badgeEnsureSeen(){
         DB.settings = DB.settings || {};
         if(!Array.isArray(DB.settings.badgesSeen)){
@@ -3572,11 +3720,18 @@
         badgeEnsureSeen();
         var defs = badgeDefs(badgeStats());
         var got = defs.filter(function(b){ return b.on; }).length;
-        return '<div class="badge-box" data-test="badge-wall"><div class="break-title">成就徽章（已点亮 ' + got + ' / ' + defs.length + '）</div>' +
+        var sel = defs.filter(function(b){ return b.id === badgeSel; })[0];
+        return '<div class="badge-box" data-test="badge-wall"><div class="break-title">成就徽章（已点亮 ' + got + ' / ' + defs.length + '）· 点徽章看进度</div>' +
           '<div class="badge-grid">' + defs.map(function(b){
-            return '<div class="badge' + (b.on ? " on" : " locked") + '" data-badge="' + b.id + '" data-on="' + (b.on ? "1" : "0") + '">' +
-              badgeIcon(b.icon, b.on) + '<span class="b-name">' + esc(b.name) + '</span><span class="b-cond">' + esc(b.cond) + '</span></div>';
-          }).join("") + '</div></div>';
+            return '<button type="button" class="badge' + (b.on ? " on" : " locked") + (b.id === badgeSel ? " sel" : "") +
+              '" data-action="badge-detail" data-badge="' + b.id + '" data-on="' + (b.on ? "1" : "0") +
+              '" style="--bc:' + b.color + '" aria-label="' + esc(b.name) + "，" + esc(b.cond) + '">' +
+              badgeIcon(b.icon, b.on) + '<span class="b-name">' + esc(b.name) + '</span><span class="b-cond">' + esc(b.cond) + "</span>" +
+              '<span class="b-prog" aria-hidden="true"><i style="width:' + Math.round((b.prog || 0) * 100) + '%"></i></span></button>';
+          }).join("") + "</div>" +
+          '<div class="badge-detail" data-test="badge-detail">' +
+          (sel ? esc(sel.name + "：" + sel.detail + (sel.on ? "，已点亮" : "")) : "点任意一枚徽章，看它离点亮还差多少") +
+          "</div></div>";
       }
       function todoPomoDone(t){
         return (DB.focusLogs || []).filter(function(f){ return !f.deleted_at && f.taskId && f.taskId === t.id; }).length;
@@ -4842,6 +4997,7 @@
         }
         if(action === "portrait-save"){ portraitSave(); return; }
         if(action === "goal-save"){ goalSave(); return; }
+        if(action === "badge-detail"){ badgeSel = el.getAttribute("data-badge") || ""; render(); return; }
         if(action === "pomo-pause"){ pomoPause(); return; }
         if(action === "pomo-reset"){ pomoReset(); return; }
         if(action === "pomo-skip-rest"){

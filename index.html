@@ -1889,9 +1889,93 @@
       .heat-month b{ font-size:15px; font-weight:800; color:var(--text); }
       .heat-month span{ font-size:12px; color:var(--text2); }
       .heat-blank{ aspect-ratio:1; }
+
+      /* ===== v52 番茄环 / 转盘结果卡 / 勋章墙 / 表情面板 ===== */
+      .pomo-presets .chip{ min-height:42px; padding:9px 16px; font-weight:700; }
+      .pomo-presets .chip.active{ background:linear-gradient(135deg,#f6c453,#e8842c); border-color:transparent; color:#3a2400; box-shadow:0 6px 16px rgba(232,132,44,.38); }
+      .pomo-clock{ position:relative; width:min(252px,74vw); margin:8px auto 2px; padding:0; }
+      .pomo-ring-svg{ width:100%; height:auto; display:block; }
+      .pomo-ring-track{ stroke:var(--hover); }
+      .pomo-ring-tick{ stroke:var(--stroke); stroke-width:2; stroke-linecap:round; }
+      .pomo-ring-fg{ stroke:url(#pomoGradFocus); transition:stroke-dashoffset .25s linear; }
+      .pomo-clock.rest .pomo-ring-fg{ stroke:url(#pomoGradRest); }
+      .pomo-clock.idle .pomo-ring-fg{ stroke:url(#pomoGradFocus); }
+      .pomo-ring-center{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; pointer-events:none; }
+      .pomo-clock .pomo-time{ font-size:47px; font-weight:800; }
+      .pomo-phase{ margin-top:0; padding:4px 13px; border-radius:980px; font-size:13px; font-weight:750; color:#7a3c00; background:color-mix(in srgb,#f2a93b 26%,transparent); }
+      html[data-dark="1"] .pomo-phase{ color:#ffd9a0; }
+      .pomo-clock.rest .pomo-phase{ color:#0d5c3a; background:color-mix(in srgb,#2fbf8f 24%,transparent); }
+      html[data-dark="1"] .pomo-clock.rest .pomo-phase{ color:#8ff0c8; }
+      .pomo-ops .btn.pomo-main{ background:linear-gradient(135deg,#d63a1e,#b9321f); color:#fff; border-color:transparent; box-shadow:0 8px 20px rgba(201,58,46,.38); }
+      .pomo-day-barwrap{ border-radius:10px; }
+      .pomo-day-bar{ background:linear-gradient(180deg,#f6c453,#e8842c); border-radius:10px 10px 4px 4px; }
+      .pomo-day.today .pomo-day-bar{ background:linear-gradient(180deg,#5db9ff,#1d7fe0); }
+      .imm-ring-fg{ stroke:url(#immGradFocus); }
+      .pomo-imm.rest .imm-ring-fg{ stroke:url(#immGradRest); }
+      .imm-ring-tick{ stroke:var(--stroke); stroke-width:2.5; stroke-linecap:round; }
+      .wheel-result{ min-height:0; }
+      .wheel-result-wait{ display:flex; align-items:center; justify-content:center; gap:9px; margin-top:14px; padding:15px 14px; border-radius:18px; border:1.5px dashed var(--stroke); color:var(--text2); font-size:15px; font-weight:700; }
+      .wheel-result-card{ display:block; position:relative; overflow:hidden; margin:14px auto 2px; max-width:350px; padding:18px 16px 16px; border-radius:22px; border:1.5px solid #e8a93d; background:linear-gradient(160deg,color-mix(in srgb,#f6c453 30%,var(--card)),var(--card) 72%); box-shadow:0 12px 28px rgba(232,169,61,.30); text-align:center; }
+      .wr-confetti i{ position:absolute; width:7px; height:11px; border-radius:2px; opacity:.9; animation:wrPop .65s cubic-bezier(.22,1,.36,1) both; }
+      @keyframes wrPop{ from{ transform:translateY(-14px) rotate(0deg); opacity:0; } to{ transform:translateY(0) rotate(38deg); opacity:.9; } }
+      .wr-badge{ display:inline-block; padding:3px 12px; border-radius:980px; background:#7a4a00; color:#ffe9bd; font-size:12px; font-weight:800; letter-spacing:.14em; }
+      .wr-icon{ display:block; width:68px; height:68px; margin:12px auto 8px; border-radius:18px; object-fit:cover; box-shadow:0 10px 22px rgba(0,0,0,.28); }
+      span.wr-icon{ display:flex; align-items:center; justify-content:center; color:#fff; font-size:30px; font-weight:800; }
+      .wr-name{ font-size:23px; font-weight:850; color:var(--text); line-height:1.25; }
+      .wr-sub{ margin-top:3px; font-size:13.5px; font-weight:650; color:var(--text2); }
+      .wr-play{ margin-top:13px; min-height:50px; padding:11px 34px; font-size:16px; font-weight:800; border-radius:980px; border:0; cursor:pointer; background:linear-gradient(135deg,#d63a1e,#b9321f); color:#fff; box-shadow:0 9px 22px rgba(201,58,46,.42); font-family:inherit; }
+      .badge{ cursor:pointer; font:inherit; color:inherit; width:100%; }
+      .badge-ic{ position:relative; width:46px; height:46px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:radial-gradient(circle at 32% 26%,color-mix(in srgb,var(--bc) 34%,transparent),color-mix(in srgb,var(--bc) 13%,transparent) 72%); border:1.5px solid color-mix(in srgb,var(--bc) 62%,transparent); }
+      .badge-ic svg{ width:30px; height:30px; }
+      .badge.on .badge-ic{ box-shadow:0 6px 16px color-mix(in srgb,var(--bc) 45%,transparent), inset 0 1px 0 rgba(255,255,255,.55); }
+      .badge.locked .badge-ic{ filter:saturate(.32); opacity:.62; }
+      .badge.sel{ outline:2px solid var(--bc); outline-offset:1px; }
+      .b-prog{ width:88%; height:5px; border-radius:980px; background:var(--hover); overflow:hidden; margin-top:2px; }
+      .b-prog i{ display:block; height:100%; border-radius:980px; background:var(--bc); }
+      .badge-detail{ margin-top:10px; font-size:13.5px; font-weight:700; color:var(--text); background:var(--hover); border:1px solid var(--stroke); border-radius:12px; padding:9px 12px; text-align:center; }
+      .chat-emoji-panel{ gap:8px; padding:12px; }
+      .chat-emoji-panel .emoji-btn{ width:54px; height:54px; border-radius:14px; background:var(--hover); }
+      .meme-sticker.panel{ width:44px; height:44px; }
+
+      /* ===== v52c 渲染质感：静态渐变/阴影/高光，深色不发灰 ===== */
+      .pomo-clock{ border-radius:50%; box-shadow:0 18px 38px rgba(201,58,46,.20), 0 4px 14px rgba(0,0,0,.10); }
+      .pomo-clock.rest{ box-shadow:0 18px 38px rgba(30,158,106,.22), 0 4px 14px rgba(0,0,0,.10); }
+      .pomo-ring-svg{ filter:drop-shadow(0 2px 3px rgba(0,0,0,.12)); }
+      .pomo-clock .pomo-time{ text-shadow:0 2px 10px rgba(201,58,46,.16); }
+      html[data-dark="1"] .pomo-clock .pomo-time{ text-shadow:0 2px 14px rgba(242,96,60,.35); }
+      .pomo-phase{ background:linear-gradient(135deg,color-mix(in srgb,#f6c453 42%,transparent),color-mix(in srgb,#f2603c 26%,transparent)); box-shadow:inset 0 1px 0 rgba(255,255,255,.55), 0 3px 8px rgba(232,132,44,.20); }
+      .pomo-clock.rest .pomo-phase{ background:linear-gradient(135deg,color-mix(in srgb,#5fd0a5 40%,transparent),color-mix(in srgb,#1e9e6a 26%,transparent)); box-shadow:inset 0 1px 0 rgba(255,255,255,.5), 0 3px 8px rgba(30,158,106,.20); }
+      .pomo-presets .chip{ box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 2px 6px rgba(0,0,0,.06); }
+      .pomo-presets .chip.active{ box-shadow:inset 0 1px 0 rgba(255,255,255,.65), inset 0 -2px 5px rgba(122,60,0,.22), 0 8px 18px rgba(232,132,44,.42); }
+      .pomo-ops .btn.pomo-main{ box-shadow:inset 0 1px 0 rgba(255,255,255,.42), inset 0 -3px 7px rgba(90,10,0,.30), 0 10px 24px rgba(201,58,46,.44); }
+      .pomo-day-bar{ background:linear-gradient(180deg,#ffd98a,#f2a93b 55%,#e8842c); box-shadow:inset 0 1px 0 rgba(255,255,255,.65), 0 3px 7px rgba(232,132,44,.30); }
+      .pomo-day.today .pomo-day-bar{ background:linear-gradient(180deg,#8fd0ff,#3d9be9 55%,#1d7fe0); box-shadow:inset 0 1px 0 rgba(255,255,255,.65), 0 3px 7px rgba(29,127,224,.34); }
+      .imm-ringwrap svg{ filter:drop-shadow(0 6px 22px rgba(242,96,60,.30)); }
+      .pomo-imm.rest .imm-ringwrap svg{ filter:drop-shadow(0 6px 22px rgba(47,191,143,.32)); }
+      .wheel-result-card{ background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,#ffe1a1 55%,var(--card)),color-mix(in srgb,#f6c453 20%,var(--card)) 55%,var(--card)); box-shadow:inset 0 1px 0 rgba(255,255,255,.65), inset 0 0 0 1px color-mix(in srgb,#e8a93d 45%,transparent), 0 16px 34px rgba(232,169,61,.34); }
+      html[data-dark="1"] .wheel-result-card{ background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,#e8a93d 34%,var(--card)),color-mix(in srgb,#e8a93d 14%,var(--card)) 58%,var(--card)); }
+      .wr-confetti i{ box-shadow:0 2px 4px rgba(0,0,0,.18); }
+      .wr-badge{ background:linear-gradient(135deg,#9a6200,#7a4a00); box-shadow:inset 0 1px 0 rgba(255,255,255,.4), 0 4px 10px rgba(122,74,0,.35); }
+      .wr-icon{ border:2px solid rgba(255,255,255,.75); box-shadow:0 14px 28px rgba(0,0,0,.30), 0 0 0 4px color-mix(in srgb,#e8a93d 35%,transparent); }
+      .wr-name{ text-shadow:0 2px 8px rgba(232,169,61,.30); }
+      .wr-play{ box-shadow:inset 0 1px 0 rgba(255,255,255,.45), inset 0 -3px 7px rgba(90,10,0,.30), 0 12px 26px rgba(201,58,46,.48); }
+      .badge-ic{ background:radial-gradient(circle at 32% 24%,color-mix(in srgb,var(--bc) 48%,transparent),color-mix(in srgb,var(--bc) 20%,transparent) 58%,color-mix(in srgb,var(--bc) 10%,transparent)); }
+      .badge-ic::after{ content:""; position:absolute; left:9px; top:6px; width:16px; height:9px; border-radius:50%; background:rgba(255,255,255,.55); transform:rotate(-18deg); pointer-events:none; }
+      html[data-dark="1"] .badge-ic{ background:radial-gradient(circle at 32% 24%,color-mix(in srgb,var(--bc) 58%,transparent),color-mix(in srgb,var(--bc) 28%,transparent) 58%,color-mix(in srgb,var(--bc) 14%,transparent)); }
+      html[data-dark="1"] .badge-ic::after{ background:rgba(255,255,255,.34); }
+      .badge.on .badge-ic{ box-shadow:0 8px 20px color-mix(in srgb,var(--bc) 52%,transparent), inset 0 1px 0 rgba(255,255,255,.6); }
+      .badge.locked .badge-ic{ filter:saturate(.45); opacity:.74; }
+      .badge-ic svg{ filter:drop-shadow(0 2px 3px rgba(0,0,0,.20)); }
+      .b-prog{ box-shadow:inset 0 1px 2px rgba(0,0,0,.14); }
+      .b-prog i{ background:linear-gradient(90deg,color-mix(in srgb,var(--bc) 72%,#ffffff),var(--bc)); box-shadow:inset 0 1px 0 rgba(255,255,255,.55); }
+      .chat-emoji-panel{ background:linear-gradient(160deg,var(--card),color-mix(in srgb,#f6c453 10%,var(--card))); }
+      .chat-emoji-panel .emoji-btn{ box-shadow:inset 0 1px 0 rgba(255,255,255,.5), 0 3px 8px rgba(0,0,0,.08); }
+      .chat-emoji-panel .meme-sticker, .chat-bubble .meme-sticker.lg{ filter:drop-shadow(0 4px 6px rgba(0,0,0,.20)); }
+      .wheel-result{ color:var(--text); }
+      .pomo-presets .chip.active{ background-color:#f2b13d; }
     </style>
   <!-- GAME-ICONS-V2: 12 preset games, real icons now in icons.js (lazy, 80px) -->
-  <meta name="app-version" content="20261213-1029-v51">
+  <meta name="app-version" content="20261213-1120-v52">
   </head>
   <body>
     <div class="statusbar"><span class="save-status" id="saveStatus"><span class="dot" aria-hidden="true"></span><span id="saveStatusText">已保存 ✓</span><button type="button" id="saveRetry" hidden>重试</button></span></div>
