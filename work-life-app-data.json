@@ -1,34 +1,30 @@
 {
-  "version": "2026-12-13",
+  "version": "2026-12-14",
   "news": [
     {
-      "id": "news-20261213-1",
-      "date": "2026-12-13",
-      "title": "习近平将赴迈阿密出席二十国集团领导人第二十一次峰会",
+      "id": "news-20261214-1",
+      "date": "2026-12-14",
+      "title": "习近平抵达迈阿密出席二十国集团领导人第二十一次峰会",
       "source": "新华社",
-      "summary": "应美国总统特朗普邀请，国家主席习近平将于12月13日至16日赴迈阿密出席峰会并发表重要讲话，围绕“促进经济增长和繁荣”阐述中方立场主张。",
+      "summary": "当地时间12月13日上午，国家主席习近平乘专机抵达迈阿密，应美国总统特朗普邀请出席峰会；峰会将于12月14日至15日举行，习近平将围绕“促进经济增长和繁荣”主题发表重要讲话。",
       "video": {
-        "url": "https://tv.cctv.com/2026/12/11/VIDEkiq7oo2LvzhbsnBirAaA261211.shtml",
-        "source": "央视网"
+        "url": "https://www.mfa.gov.cn/zyxw/202612/t20261214_12078996.shtml",
+        "source": "外交部"
       }
     },
     {
-      "id": "news-20261213-2",
-      "date": "2026-12-13",
-      "title": "商务部约谈通用汽车等美国车企",
-      "source": "商务部新闻办公室",
-      "summary": "商务部12月12日表示，近日约谈通用汽车等美国车企，了解《2026年网联汽车安全法案》情况，提醒企业不要做有损中美经贸关系稳定的事；中方坚决反对该法案拟限制中国网联汽车及相关软硬件在美进口、生产和销售。"
+      "id": "news-20261214-2",
+      "date": "2026-12-14",
+      "title": "华为今年营收有望首破万亿元，昇腾发货量突破百万",
+      "source": "IT之家",
+      "summary": "华为轮值董事长徐直军表示，华为2026年经营规模有望突破历史最高值、超过1万亿元人民币，昇腾发货量已突破百万、未来5年有望增长10倍，但供应不足仍是主要短板。"
     },
     {
-      "id": "news-20261213-3",
-      "date": "2026-12-13",
-      "title": "特朗普签署临时拨款法案，美国政府避免停摆",
-      "source": "CNBC",
-      "summary": "特朗普12月12日签署临时拨款法案，多数联邦机构经费延长至2027年3月19日，退伍军人事务、军事建设和立法部门获全财年经费。",
-      "video": {
-        "bvid": "BV1pDCkznEkU",
-        "source": "陕视新闻 · B站"
-      }
+      "id": "news-20261214-3",
+      "date": "2026-12-14",
+      "title": "OpenAI发布旗舰模型GPT-6.3 Astra",
+      "source": "OpenAI官方公告",
+      "summary": "GPT-6.3 Astra首次原生理解音频与视频，新增persistent mode可让单个任务自主工作数小时、甚至超过一天，Plus、Pro与Business用户的用量额度提升至前代的3倍。"
     }
   ],
   "infos": [
@@ -3093,6 +3089,21 @@
       "link": "https://www.bilibili.com/video/BV1Sbud6AEjJ",
       "note": "",
       "updated": "2026-12-11"
+    },
+    {
+      "id": "seed-video-182",
+      "bvid": "BV1UFCyzAELS",
+      "title": "北航杭州讲座 Day｜聊聊AI时代的大学生",
+      "category": "AI 工具",
+      "pubdate": "2026-12-13",
+      "dur": "01:00",
+      "plays": "0.2万",
+      "desc": "",
+      "cover": "https://i1.hdslb.com/bfs/archive/35ee6454cfbaa8d165de73a2999f6057789873d2.jpg",
+      "source": "依问三不知 · B站",
+      "link": "https://www.bilibili.com/video/BV1UFCyzAELS",
+      "note": "",
+      "updated": "2026-12-14"
     }
   ],
   "resources": [
