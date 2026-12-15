@@ -1,7 +1,7 @@
 "use strict";
 /* 内置种子数据（懒加载）：只有 data.json 拉不到且本地库缺种子时才加载。
    每日更新任务改种子时同步改这里；SEED_EXPECTED（app.js）里的条数也要同步。 */
-var DATA_VERSION = "2026-12-14";
+var DATA_VERSION = "2026-12-15";
       var SEED_INFOS = [
         { category:"竞赛", title:"中国国际大学生创新大赛（2026）", source:"全国大学生创业服务网", link:"https://cy.ncss.cn",
           note:"全国规模最大、覆盖面最广的大学生创新创业赛事，设高教主赛道、青年红色筑梦之旅赛道、职教赛道、产业赛道；分校级初赛、省级复赛、全国总决赛三级赛制。主办方：教育部、中央统战部、中央网信办、国家发展改革委、工业和信息化部、人力资源社会保障部、农业农村部、中国科学院、中国工程院、国家知识产权局、共青团中央、江苏省人民政府联合主办。参赛对象：全国高校在校生及毕业 5 年内毕业生，不限年级、不限专业，大一可参加（以学籍报名）。一般举办时间：每年 7—9 月报名，11 月总决赛（2026 年：报名系统 8 月 10 日开放，9 月 25 日 12 时截止）。截止时间：以官网通知为准（2026 年为 9 月 25 日 12 时）。" },
@@ -257,7 +257,8 @@ var DATA_VERSION = "2026-12-14";
         { c:"职业与赚钱", t:"0经验拿下第一份高质量实习，关键就这4点", bv:"BV1Fy8668EfK", d:"2026-08-22", dur:"04:28", p:"0.2万", desc:"", cover:"https://i2.hdslb.com/bfs/archive/5288396c98f3195c2a40904804fa9e16bee42fb5.jpg", src:"依问三不知" },
         { c:"AI 工具", t:"如何用AI高效写出满分课程论文", bv:"BV1o6836zE59", d:"2026-08-18", dur:"03:45", p:"0.4万", desc:"", cover:"https://i2.hdslb.com/bfs/archive/31e0e53a8ba9bc30bb400fbd040b1a133431e8ee.jpg", src:"依问三不知" },
         { c:"专业与选科", t:"转专业/二次选拔/专业分流面试拿高分，压箱底技巧公开！", bv:"BV1jSgN66EC4", d:"2026-08-14", dur:"07:56", p:"0.6万", desc:"", cover:"https://i0.hdslb.com/bfs/archive/c165bcc89779d730409dce1b49179304a9a0440d.jpg", src:"依问三不知" },
-        { c:"AI 工具", t:"高中毕业后，他们不到一周做出了60+个AI作品", bv:"BV1Sbud6AEjJ", d:"2026-08-10", dur:"03:20", p:"0.3万", desc:"AI时代重构大学竞争，vibecoding把想法变成作品，让作品替你说话", cover:"https://i0.hdslb.com/bfs/archive/aaa8e17b107390cb0d24298be749e4240f3a7656.jpg", src:"依问三不知" }
+        { c:"AI 工具", t:"高中毕业后，他们不到一周做出了60+个AI作品", bv:"BV1Sbud6AEjJ", d:"2026-08-10", dur:"03:20", p:"0.3万", desc:"AI时代重构大学竞争，vibecoding把想法变成作品，让作品替你说话", cover:"https://i0.hdslb.com/bfs/archive/aaa8e17b107390cb0d24298be749e4240f3a7656.jpg", src:"依问三不知" },
+        { c:"职业与赚钱", t:"双休钱多的好工作，根本不在招聘软件上！", bv:"BV1ZRCQzBEsw", d:"2026-12-14", dur:"04:01", p:"2.5万", desc:"", cover:"https://i0.hdslb.com/bfs/archive/48c700210dbd3553df5e0736a0efd0c57c5c0c56.jpg" }
       ];
       /* v25 每日快讯种子：2026-12-06 当天晨报的 6 条重大新闻（date 一律记晨报当天，todayNews 按当天过滤） */
       var SEED_NEWS = [
