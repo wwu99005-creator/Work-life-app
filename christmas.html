@@ -53,7 +53,7 @@
   }
   @keyframes titleIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
   #titleBlock h1 {
-    margin: 0; font-family: "STKaiti", "KaiTi", "PingFang SC", serif; font-weight: 700;
+    margin: 0; font-family: "KaiTi", "STKaiti", "楷体", "KaiTi SC", "Noto Serif SC", "Songti SC", serif; font-weight: 700;
     font-size: clamp(20px, 5.8vw, 31px); letter-spacing: .13em; line-height: 1.45; color: #ffe4f6;
     text-shadow: 0 1px 2px rgba(0,0,0,.9), 0 0 4px rgba(0,0,0,.8), 0 0 22px rgba(232,121,249,.75), 0 0 46px rgba(192,38,211,.45), 0 2px 12px rgba(0,0,0,.6);
   }
@@ -193,7 +193,7 @@
   }
   .overlay.open .sheetCard { transform: none; }
   .sheetCard h2 {
-    margin: 0 0 4px; padding: 0 36px; font-family: "STKaiti", "KaiTi", serif; font-size: 27px; letter-spacing: .2em; text-indent: .2em; color: #ffe4f6;
+    margin: 0 0 4px; padding: 0 36px; font-family: "KaiTi", "STKaiti", "楷体", "KaiTi SC", "Noto Serif SC", "Songti SC", serif; font-size: 27px; letter-spacing: .2em; text-indent: .2em; color: #ffe4f6;
     text-shadow: 0 0 16px rgba(232,121,249,.6);
   }
   .sheetCard .cardSub { margin: 0 0 16px; font-size: 12px; letter-spacing: .24em; color: rgba(245,208,254,.65); }
@@ -250,7 +250,7 @@
   #viewPhotoWrap { display: none; margin: 0 auto 10px; width: min(240px, 72vw); padding: 9px 9px 6px; border-radius: 5px; transform: rotate(-2deg); box-shadow: 0 14px 34px rgba(0,0,0,.55), inset 0 0 0 1px rgba(140,116,80,.2); }
   #viewPhotoWrap.show { display: block; }
   #viewPhoto { display: block; width: 100%; max-height: 300px; object-fit: cover; border-radius: 3px; }
-  #viewPhotoCap { margin: 7px 2px 3px; font-family: "STKaiti", "KaiTi", serif; font-size: 15px; color: #4a3550; letter-spacing: .06em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #viewPhotoCap { margin: 7px 2px 3px; font-family: "KaiTi", "STKaiti", "楷体", "KaiTi SC", "Noto Serif SC", "Songti SC", serif; font-size: 15px; color: #4a3550; letter-spacing: .06em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #viewIcon { width: 78px; height: 78px; margin: 2px auto 6px; filter: drop-shadow(0 0 16px rgba(232,121,249,.6)); }
   #viewIcon svg { width: 100%; height: 100%; display: block; }
   #viewName { margin: 0; padding: 0 30px; font-size: clamp(16px, 4.8vw, 19px); line-height: 1.5; font-weight: 700; letter-spacing: .1em; color: #ffe4f6; word-break: break-word; }
@@ -276,7 +276,7 @@
   }
   #listSheet.open { transform: none; }
   #listHead { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 10px; }
-  #listHead h2 { margin: 0; font-family: "STKaiti", "KaiTi", serif; font-size: 22px; letter-spacing: .18em; color: #ffe4f6; }
+  #listHead h2 { margin: 0; font-family: "KaiTi", "STKaiti", "楷体", "KaiTi SC", "Noto Serif SC", "Songti SC", serif; font-size: 22px; letter-spacing: .18em; color: #ffe4f6; }
   #listHead .total { font-size: 12px; letter-spacing: .14em; color: rgba(245,208,254,.65); margin-left: 8px; }
   #listClose { width: 38px; height: 38px; border-radius: 50%; border: none; background: rgba(240,171,252,.14); color: #f5d0fe; font-size: 16px; cursor: pointer; flex: none; }
   #listBody { overflow-y: auto; padding: 4px 16px 8px; -webkit-overflow-scrolling: touch; }
@@ -317,7 +317,7 @@
     position: fixed; left: 50%; top: 40%; z-index: 7; width: 100%; padding: 0 20px;
     transform: translate(-50%, -50%); text-align: center; pointer-events: none; opacity: 0;
     transition: opacity .5s ease;
-    font-family: "STKaiti", "KaiTi", "PingFang SC", serif; font-weight: 700;
+    font-family: "KaiTi", "STKaiti", "楷体", "KaiTi SC", "Noto Serif SC", "Songti SC", serif; font-weight: 700;
     font-size: clamp(27px, 7.6vw, 42px); letter-spacing: .16em; line-height: 1.65; color: #ffe4f6;
     text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 6px rgba(0,0,0,.75), 0 0 26px rgba(232,121,249,.8), 0 0 60px rgba(192,38,211,.5), 0 2px 14px rgba(0,0,0,.65);
   }
@@ -342,7 +342,7 @@
     position: fixed; left: 0; right: 0; z-index: 7; margin: 0; padding: 0 16px;
     bottom: calc(122px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
     text-align: center; pointer-events: none; opacity: 0; transition: opacity 1.5s ease, filter 1.5s ease; filter: blur(4px);
-    font-family: "STKaiti", "KaiTi", "PingFang SC", serif; font-size: clamp(16px, 4.6vw, 22px);
+    font-family: "KaiTi", "STKaiti", "楷体", "KaiTi SC", "Noto Serif SC", "Songti SC", serif; font-size: clamp(16px, 4.6vw, 22px);
     letter-spacing: .26em; text-indent: .26em; color: rgba(255,228,246,.95); white-space: nowrap;
     text-shadow: 0 1px 2px rgba(0,0,0,.9), 0 0 5px rgba(0,0,0,.8), 0 0 18px rgba(232,121,249,.65), 0 2px 10px rgba(0,0,0,.7);
   }
@@ -351,7 +351,7 @@
   #blessingLine {
     position: fixed; left: 0; right: 0; top: 512px; z-index: 7; margin: 0; padding: 0 18px;
     min-height: 1.6em; text-align: center; pointer-events: none;
-    font-family: "STKaiti", "KaiTi", "PingFang SC", serif; font-weight: 700;
+    font-family: "KaiTi", "STKaiti", "楷体", "KaiTi SC", "Noto Serif SC", "Songti SC", serif; font-weight: 700;
     font-size: clamp(20px, 5.8vw, 26px); letter-spacing: .16em; text-indent: .16em;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     color: #ffe4f6; text-shadow: 0 1px 2px rgba(0,0,0,.9), 0 0 5px rgba(0,0,0,.8), 0 0 20px rgba(244,114,182,.6), 0 2px 12px rgba(0,0,0,.75);
@@ -375,7 +375,7 @@
   }
   #celebrateText.show { opacity: 1; transform: none; }
   #celebrateText .big {
-    margin: 0; font-family: "STKaiti", "KaiTi", serif; font-weight: 700; white-space: nowrap;
+    margin: 0; font-family: "KaiTi", "STKaiti", "楷体", "KaiTi SC", "Noto Serif SC", "Songti SC", serif; font-weight: 700; white-space: nowrap;
     font-size: clamp(26px, 7.4vw, 46px); letter-spacing: .1em; text-indent: .1em; color: #ffe4f6;
     text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 6px rgba(0,0,0,.75), 0 0 30px rgba(244,114,182,.9), 0 0 70px rgba(192,38,211,.6), 0 3px 16px rgba(0,0,0,.7);
   }
@@ -396,7 +396,7 @@
   #verticalBlessing {
     position: fixed; right: 17px; top: 126px; z-index: 7; margin: 0; pointer-events: none;
     max-height: 322px; overflow: hidden;
-    writing-mode: vertical-rl; font-family: "STKaiti", "KaiTi", serif; font-weight: 700;
+    writing-mode: vertical-rl; font-family: "KaiTi", "STKaiti", "楷体", "KaiTi SC", "Noto Serif SC", "Songti SC", serif; font-weight: 700;
     font-size: 18px; line-height: 1; letter-spacing: .3em; color: #ffe4f6;
     text-shadow: 0 1px 2px rgba(0,0,0,.92), 0 0 5px rgba(0,0,0,.85), 0 0 20px rgba(232,121,249,.8), 0 2px 10px rgba(0,0,0,.7);
     opacity: 0; transform: translateY(-14px); filter: blur(6px);
@@ -407,7 +407,7 @@
   /* 弹幕只走顶部空白带三条固定车道（y116/146/176，在代码区下方、标题区上方） */
   .danmakuItem {
     position: absolute; left: 0; white-space: nowrap; pointer-events: none;
-    font-family: "STKaiti", "KaiTi", serif; font-size: 15.5px; line-height: 1.4; letter-spacing: .14em; color: rgba(255,228,246,.95);
+    font-family: "KaiTi", "STKaiti", "楷体", "KaiTi SC", "Noto Serif SC", "Songti SC", serif; font-size: 15.5px; line-height: 1.4; letter-spacing: .14em; color: rgba(255,228,246,.95);
     text-shadow: 0 1px 2px rgba(0,0,0,.92), 0 0 5px rgba(0,0,0,.85), 0 0 14px rgba(232,121,249,.75), 0 1px 8px rgba(0,0,0,.8);
     animation: danmakuMove 4.2s linear forwards; will-change: transform;
   }
@@ -419,7 +419,7 @@
     background: linear-gradient(160deg, rgba(74,44,92,.86), rgba(34,20,52,.9));
     border: 1px solid rgba(240,171,252,.55);
     box-shadow: 0 16px 40px rgba(0,0,0,.5), 0 0 30px rgba(192,38,211,.4);
-    font-family: "STKaiti", "KaiTi", serif; font-size: 17px; line-height: 1.65; letter-spacing: .1em; color: #ffe4f6;
+    font-family: "KaiTi", "STKaiti", "楷体", "KaiTi SC", "Noto Serif SC", "Songti SC", serif; font-size: 17px; line-height: 1.65; letter-spacing: .1em; color: #ffe4f6;
     opacity: 0; transform: translateX(-50%) perspective(700px) rotateY(88deg) scale(.9);
     transition: opacity .8s ease, transform .95s cubic-bezier(.22,1.25,.36,1);
   }
@@ -486,7 +486,7 @@
     transition: opacity .5s ease, transform .5s cubic-bezier(.22,1,.36,1), visibility 0s;
   }
   .pagePanel h2, #pageBlessing h2 {
-    margin: 0; text-align: center; font-family: "STKaiti", "KaiTi", serif;
+    margin: 0; text-align: center; font-family: "KaiTi", "STKaiti", "楷体", "KaiTi SC", "Noto Serif SC", "Songti SC", serif;
     font-size: 26px; letter-spacing: .34em; text-indent: .34em; color: #ffe4f6;
     text-shadow: 0 0 16px rgba(232,121,249,.5);
   }
@@ -759,7 +759,7 @@
     .overlay, .sheetCard, #listSheet, #toast { transition-duration: .01s; }
   }
 
-  /* ===== 颜色多变：整体色调缓慢轮换（JS 低频插值写入 CSS 变量） ===== */
+  /* ===== 颜色跟着动画变：开场按阶段换色调，主界面按动画节拍换（JS 低频插值写入 CSS 变量） ===== */
   body { --live-rgb: 240,168,200; --live2-rgb: 111,127,196; --page-rgb: 232,140,180; }
   /* 全屏活光晕：主色 + 互补色两团，随轮换缓慢漂移变色，不整屏一色 */
   #liveGlow {
@@ -808,6 +808,125 @@
   }
   #autoColorBtn.on .switchKnob { transform: translateX(24px); }
   #autoColorBtn:active { transform: scale(.94); }
+
+  /* ===== 手机布局：关键按钮移到顶部/右侧，一屏内可见可点，不靠下滑 ===== */
+  /* 界面切换导航：顶部横排 */
+  #pageNav {
+    top: calc(10px + env(safe-area-inset-top, 0px)); bottom: auto;
+    width: min(94vw, 380px); height: 52px;
+  }
+  body.intro #pageNav { transform: translateX(-50%) translateY(-18px); }
+  /* 代码装饰挪到导航下方左侧（仅手机：桌面导航居中不压代码，保持左上原位） */
+  @media (max-width: 700px) {
+    #codeDeco { top: calc(76px + env(safe-area-inset-top, 0px)); }
+  }
+  /* 重播按钮：导航下方右侧 */
+  #replayBtn { top: calc(72px + env(safe-area-inset-top, 0px)); right: 12px; }
+  /* 跳过开场：右侧竖排在重播下方，不再贴底 */
+  #skipBtn {
+    left: auto; right: 12px; transform: none;
+    top: calc(124px + env(safe-area-inset-top, 0px)); bottom: auto;
+    padding: 0 18px; letter-spacing: .2em; text-indent: .2em;
+  }
+  #skipBtn:active { transform: scale(.94); }
+  /* 主按钮：右侧竖排（挂礼物/散开/烟花秀 + 提示），固定不随滚动 */
+  #dock {
+    left: auto; right: 10px; top: 196px; bottom: auto;
+    width: 114px; padding: 0; gap: 8px; align-items: stretch;
+  }
+  #dock #hint { font-size: 11px; letter-spacing: .08em; line-height: 1.65; max-width: none; }
+  #actions, #subActions { flex-direction: column; gap: 8px; }
+  #dock .capsule { width: 100%; min-height: 48px; padding: 0 8px; font-size: 15px; letter-spacing: .06em; }
+  #dock .capsule.sub { min-height: 44px; font-size: 13px; }
+  /* 标题下移到按钮区让出的位置，仍在一屏内 */
+  #titleBlock { bottom: calc(96px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+  /* 长内容面板：导航下方到近底部，内部上下滑，导航固定在顶部 */
+  .pagePanel, #listSheet {
+    top: calc(72px + env(safe-area-inset-top, 0px));
+    bottom: calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+  }
+  #pageBlessing h2 { top: calc(80px + env(safe-area-inset-top, 0px)); }
+  #blessingLine { top: clamp(408px, 53dvh, 478px); }
+  /* 重播只在开场/圣诞树界面出现，不压留言/装扮面板角（装扮里有自己的重播按钮） */
+  body:not(.page-tree) #replayBtn { display: none; }
+  #verticalBlessing { top: 150px; max-height: calc(100dvh - 310px); }
+  #blessingCard { bottom: calc(118px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+  .pageCaption { bottom: calc(64px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+  #introWhisper { bottom: calc(150px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+  /* 轻提示改到导航下方，不压底部 */
+  #toast, body.page-tree #toast {
+    top: calc(72px + env(safe-area-inset-top, 0px)); bottom: auto;
+    transform: translate(-50%, -10px);
+  }
+  #toast.show { transform: translate(-50%, 0); }
+  /* 弹窗从顶部展开，表单按钮在一屏内够得着 */
+  .overlay {
+    place-items: start center;
+    padding: calc(72px + env(safe-area-inset-top, 0px)) 14px 14px;
+  }
+  .sheetCard { max-height: calc(100dvh - 92px - env(safe-area-inset-top, 0px)); }
+  /* 挂礼物表单压到一屏：祝福词条区内部小滚动，提交按钮始终可见不用下滑找 */
+  .sheetCard { padding: 18px 20px 16px; }
+  .sheetCard .cardSub { margin-bottom: 10px; }
+  .pickItem { padding: 6px 2px 5px; }
+  .pickItem svg { width: 26px; height: 26px; }
+  .fieldLabel { margin: 10px 2px 5px; }
+  #blessingChips {
+    max-height: 116px; overflow-y: auto; touch-action: pan-y;
+    overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    border: 1px solid rgba(255,217,160,.18); border-radius: 14px; padding: 7px;
+  }
+  .cardBtns { margin-top: 12px; }
+  .saveNote { margin-top: 9px; }
+
+  /* ===== 祝福字体：标准楷体（系统字体栈，离线可用；红米无楷体时回退宋体） ===== */
+  #titleBlock h1, #introText, #blessingLine, #verticalBlessing,
+  #celebrateText .big, #pageBlessing h2, .pagePanel h2, #listHead h2, .sheetCard h2 {
+    font-weight: 600; /* 楷体只有常规字重，600 避免浏览器合成粗体发糊 */
+  }
+  #titleBlock h1 { letter-spacing: .1em; line-height: 1.55; }
+  #introText { letter-spacing: .12em; line-height: 1.75; }
+  #blessingLine { letter-spacing: .1em; line-height: 1.7; }
+  #verticalBlessing { letter-spacing: .2em; }
+  #introWhisper { letter-spacing: .2em; }
+  .danmakuItem { letter-spacing: .1em; }
+  #blessingCard { line-height: 1.8; letter-spacing: .08em; }
+  /* 留言与祝福正文也用楷体 */
+  #viewMsg, .listItem .liMsg, .blessChip, #viewName {
+    font-family: "KaiTi", "STKaiti", "楷体", "KaiTi SC", "Noto Serif SC", "Songti SC", serif;
+  }
+  #viewMsg { font-size: 17.5px; line-height: 1.9; }
+  .listItem .liMsg { font-size: 15px; line-height: 1.75; }
+  .blessChip { font-size: 13px; line-height: 1.55; }
+
+  /* ===== 背景音乐入口：开场/圣诞树界面左上角，装扮界面集中控制 ===== */
+  .musicCorner {
+    position: fixed; left: 12px; z-index: 9; min-height: 42px; padding: 0 16px;
+    border-radius: 999px; cursor: pointer; font-family: inherit;
+    border: 1px solid rgba(var(--live-rgb),.55); background: rgba(10,18,38,.72);
+    color: #f2f7ff; font-size: 13.5px; letter-spacing: .1em;
+    box-shadow: 0 6px 20px rgba(0,0,0,.45);
+    transition: transform .15s, background .3s;
+  }
+  .musicCorner:active { transform: scale(.94); }
+  #musicBtn { top: calc(182px + env(safe-area-inset-top, 0px)); }
+  #myMusicBtn { top: calc(232px + env(safe-area-inset-top, 0px)); }
+  #musicBtn.on { background: linear-gradient(135deg, rgba(var(--live-rgb),.85), rgba(var(--live2-rgb),.85)); color: #fff; }
+  body:not(.page-tree) .musicCorner { display: none; }
+  .musicBtn {
+    min-height: 46px; padding: 0 20px; border-radius: 999px; cursor: pointer; font-family: inherit;
+    border: 1px solid rgba(140,220,210,.5); background: rgba(10,40,48,.78); color: #d9f7f2;
+    font-size: 14.5px; letter-spacing: .12em; transition: background .3s, transform .15s;
+  }
+  .musicBtn:active { transform: scale(.95); }
+  .musicBtn.on { background: #7dd3fc; color: #082f3d; box-shadow: 0 0 18px rgba(96,190,250,.55); }
+  #musicStatus { margin: 9px 0 0; font-size: 12px; letter-spacing: .1em; color: rgba(210,232,245,.72); overflow-wrap: anywhere; }
+  /* 装扮界面压紧：四张卡的按钮一屏内全部可见 */
+  .pagePanel { padding: 16px 18px 14px; }
+  .pageSub { margin: 5px 0 11px; }
+  .dressCard { padding: 12px 14px 11px; margin-bottom: 10px; }
+  .dressCard h3 { margin-bottom: 8px; }
+  .dressCard p { margin-bottom: 9px; }
 </style>
 </head>
 <body class="intro page-tree">
@@ -823,6 +942,10 @@
 <div id="codeDeco" aria-hidden="true"><span class="codeLine"><span class="cm"># christmas.py</span></span><span class="codeLine">tree = <span class="fn">Pine</span>(color=<span class="st">"pink"</span>)</span><span class="codeLine"><span class="kw">for</span> friend <span class="kw">in</span> friends:</span><span class="codeLine">&nbsp;&nbsp;&nbsp;&nbsp;tree.<span class="fn">hang</span>(<span class="fn">gift</span>(friend))</span><span class="codeLine">light.<span class="fn">rain</span>(tree)</span><span class="codeLine">wish.<span class="fn">send</span>(to=<span class="st">"you"</span>)</span></div>
 
 <button id="replayBtn" aria-label="重播开场" title="重播开场">↻</button>
+<button id="musicBtn" class="musicCorner" aria-label="播放或暂停背景音乐">♪ 配乐</button>
+<button id="myMusicBtn" class="musicCorner">用我的音乐</button>
+<input type="file" id="musicInput" accept="audio/*" hidden />
+<audio id="customAudio" preload="auto" loop></audio>
 <div id="introText" aria-hidden="true"></div>
 <p id="introWhisper" aria-hidden="true"></p>
 <button id="skipBtn">跳过开场</button>
@@ -866,12 +989,12 @@
   <div class="dressCard">
     <h3>主题配色</h3>
     <div id="themeBar" role="group" aria-label="主题配色">
-      <span id="themeName">粉紫光雨 · 自动轮换</span>
+      <span id="themeName">粉紫光雨 · 跟着动画变色</span>
     </div>
     <div class="autoColorRow">
       <span class="autoColorLabel">自动变色</span>
       <button id="autoColorBtn" class="on" role="switch" aria-checked="true" aria-label="自动变色"><span class="switchKnob"></span></button>
-      <span class="autoColorHint" id="autoColorHint">约20秒换一色调</span>
+      <span class="autoColorHint" id="autoColorHint">跟着动画一起变色</span>
     </div>
   </div>
   <div class="dressCard">
@@ -880,11 +1003,16 @@
     <button class="capsule" id="dressHangBtn">挂一份礼物</button>
   </div>
   <div class="dressCard">
-    <h3>铃声与开场</h3>
+    <h3>背景音乐</h3>
+    <p>原创配乐是温柔的钢琴八音盒，画面卡着节拍走；也可以选你手机里的歌，画面会跟着它走。</p>
     <div class="dressBtnRow">
-      <button id="soundBtn" aria-label="播放圣诞铃声">♪ 播放铃声</button>
+      <button id="soundBtn" class="musicBtn" aria-label="播放原创配乐">♪ 原创配乐</button>
+      <button id="dressMyMusicBtn" class="musicBtn">用我的音乐</button>
+    </div>
+    <div class="dressBtnRow" style="margin-top:9px">
       <button id="dressReplayBtn">↻ 重播开场</button>
     </div>
+    <p id="musicStatus" aria-live="polite">原创配乐 · 未播放</p>
   </div>
 </section>
 
@@ -965,10 +1093,10 @@
   function easeOutCubic(x) { return 1 - Math.pow(1 - x, 3); }
   function easeInOutCubic(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
   function easeOutBack(x) { var c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); }
-  function heartbeat(now) { /* 扑通—扑通：两下心跳 */
-    var ph = (now % 1500) / 1500;
-    var d1 = ph - 0.1, d2 = ph - 0.3;
-    return Math.exp(-d1 * d1 / 0.0035) * 0.075 + Math.exp(-d2 * d2 / 0.0035) * 0.052 + 0.014 * Math.sin(now * 0.004);
+  function heartbeat(beatPos) { /* 扑通—扑通：卡在每拍重拍与拍中 */
+    var ph = beatPos - Math.floor(beatPos);
+    var d1 = ph, d2 = ph - 0.38;
+    return Math.exp(-d1 * d1 / 0.004) * 0.075 + Math.exp(-d2 * d2 / 0.004) * 0.052;
   }
 
   /* ---------- URL 定制：?to=名字&from=名字 ---------- */
@@ -980,7 +1108,7 @@
   /* ---------- 主题配色（默认粉紫光雨） ---------- */
   function hexRgb(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
   /* 电影感低饱和配色：粉紫柔和不刺眼，月光冷、灯光暖 */
-  /* 自动轮换顺序：粉紫 → 玫瑰金 → 冰蓝极光 → 翡翠绿金 → 暖橙晚霞；
+  /* 主界面自动变色顺序：粉紫 → 玫瑰金 → 冰蓝极光 → 翡翠绿金 → 暖橙晚霞；
      每套内部都带互补色（第 4 色）与暖金/点缀色（第 5 色），不整屏一色 */
   var THEMES = [
     { name: "粉紫光雨", colors: ["#ffe9f3", "#f0a8c8", "#c77fb8", "#6f7fc4", "#e8b45a"],
@@ -1009,9 +1137,11 @@
   }
   function rgba(c, a) { return "rgba(" + (c[0] | 0) + "," + (c[1] | 0) + "," + (c[2] | 0) + "," + a + ")"; }
 
-  /* ---------- 颜色多变：色相插值缓慢轮换，低频计算保流畅 ----------
-     每约 20 秒从一套色调平滑过渡到下一套（smoothstep，两头慢中间匀），
-     光丝/光晕/极光/标题光泽都读 cur 或 CSS 变量，跟着一起变。 */
+  /* ---------- 颜色跟着动画变：色相插值，低频计算保流畅 ----------
+     开场每个动画阶段一个色调，阶段切换时 2–2.6 秒随动画一起渐变；
+     主界面每两小节（6.4 秒）一拍换一套（2.4 秒渐变），切界面/祝福轮换/散开聚合/
+     挂礼物时立刻跟随当下动画换色。光丝/光晕/极光/标题光泽都读 cur
+     或 CSS 变量，跟着一起变。手动选主题或关掉自动变色则固定不动。 */
   function rgbToHsl(c) {
     var r = c[0] / 255, g = c[1] / 255, b = c[2] / 255;
     var mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
@@ -1037,15 +1167,80 @@
     var dh = ((b[0] - a[0] + 540) % 360) - 180; /* 色相走最短弧，不绕远路 */
     hslInto(out, a[0] + dh * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k);
   }
-  var THEME_HSL = THEMES.map(function (t) {
+  function paletteHsl(t) {
     return {
       colors: t.colors.map(function (h) { return rgbToHsl(hexRgb(h)); }),
       neb: t.neb.map(function (h) { return rgbToHsl(hexRgb(h)); }),
       star: rgbToHsl(hexRgb(t.star))
     };
-  });
+  }
+  var THEME_HSL = THEMES.map(paletteHsl);
+  /* 开场阶段色板：黑夜深蓝 → 螺旋粉紫 → 星云紫蓝 → 爱心玫瑰粉 →
+     聚回树翡翠绿金 → 金星暖金 → 祝福暖橙（后段琥珀/珊瑚金微变，再回粉紫） */
+  var STAGE_PALETTES = [
+    { colors: ["#e8f1ff", "#8fb6e8", "#3d5a9c", "#27406e", "#e8c98a"], neb: ["#1c2f5e", "#123a4a"], star: "#f2f7ff" },
+    THEMES[0],
+    { colors: ["#efeaff", "#b7a6f2", "#7d6fc9", "#4a6fc4", "#e8a0bc"], neb: ["#3d2c7d", "#1f4d6e"], star: "#f6f0ff" },
+    { colors: ["#ffeef2", "#f2a0b4", "#d95f7d", "#8c4a6e", "#f2c94c"], neb: ["#7d2c44", "#4a2c5c"], star: "#fff0f2" },
+    THEMES[3],
+    { colors: ["#fff6de", "#f2d492", "#d9a84a", "#3d7d6e", "#e88a5c"], neb: ["#5c4420", "#2c4d44"], star: "#fff8e0" },
+    THEMES[4],
+    { colors: ["#fff3de", "#f2c48f", "#dd9458", "#8c5a7d", "#57a88c"], neb: ["#6e4426", "#3d2c52"], star: "#fff4de" },
+    { colors: ["#fff0e2", "#f2a88f", "#d96f5c", "#6e5a9c", "#e3b45c"], neb: ["#6e3428", "#332c5c"], star: "#fff2e0" }
+  ];
+  var STAGE_HSL = STAGE_PALETTES.map(paletteHsl);
+  /* 开场颜色时间轴 [起, 止, 从, 到, 阶段名, 最近的手动主题]：
+     渐变都卡在对应动画发生的 2–2.6 秒里，形状长成的同时颜色也到位 */
+  var INTRO_COLOR_SEGS = [
+    [0, 2000, 0, 0, "黑夜静场 · 深蓝", 2],
+    [2000, 4400, 0, 1, "螺旋生长 · 粉紫", 0],
+    [4400, 6000, 1, 1, "螺旋生长 · 粉紫", 0],
+    [6000, 8400, 1, 2, "散开星云 · 紫蓝", 2],
+    [8400, 10800, 2, 3, "爱心聚合 · 玫瑰粉", 1],
+    [10800, 11600, 3, 3, "爱心聚合 · 玫瑰粉", 1],
+    [11600, 14000, 3, 4, "聚回圣诞树 · 翡翠绿金", 3],
+    [14000, 14800, 4, 4, "聚回圣诞树 · 翡翠绿金", 3],
+    [14800, 17200, 4, 5, "金星点亮 · 暖金", 1],
+    [17200, 18000, 5, 5, "金星点亮 · 暖金", 1],
+    [18000, 20400, 5, 6, "祝福浮现 · 暖橙", 4],
+    [20400, 21200, 6, 6, "祝福浮现 · 暖橙", 4],
+    [21200, 23600, 6, 7, "祝福浮现 · 琥珀", 4],
+    [23600, 24400, 7, 7, "祝福浮现 · 琥珀", 4],
+    [24400, 26800, 7, 8, "祝福浮现 · 珊瑚金", 1],
+    [26800, 27600, 8, 8, "祝福浮现 · 珊瑚金", 1],
+    [27600, 30000, 8, 1, "圣诞树 · 粉紫光雨", 0],
+    [30000, 999999, 1, 1, "圣诞树 · 粉紫光雨", 0]
+  ];
   var autoColor = !reduced; /* 默认开；系统要求减动效时默认关，可手动打开 */
-  var autoPhase = 0;        /* 0..5，整数处正好是一套主题 */
+  var colorStageName = "黑夜静场 · 深蓝";
+  var colorSeg = null, nextBeatAt = 0; /* 主界面变色段：{a,b,start,dur,targetTheme} */
+  var COLOR_BEAT_MS = 6400, COLOR_FADE_MS = 2400; /* 两小节一拍，渐变三拍 */
+  if (autoColor) { cur = paletteOf(STAGE_PALETTES[0]); target = paletteOf(STAGE_PALETTES[0]); themeIdx = 2; }
+  function snapshotHsl() {
+    return {
+      colors: cur.colors.map(rgbToHsl),
+      neb: cur.neb.map(rgbToHsl),
+      star: rgbToHsl(cur.star)
+    };
+  }
+  function applyPaletteHsl(A, B, k) {
+    var kk = k * k * (3 - 2 * k), j; /* smoothstep：两头慢中间匀 */
+    for (j = 0; j < 5; j++) lerpHslInto(cur.colors[j], A.colors[j], B.colors[j], kk);
+    for (j = 0; j < 2; j++) lerpHslInto(cur.neb[j], A.neb[j], B.neb[j], kk);
+    lerpHslInto(cur.star, A.star, B.star, kk);
+  }
+  function startMainSegment(now) {
+    var targetTheme = (themeIdx + 1) % THEMES.length;
+    colorSeg = { a: snapshotHsl(), b: THEME_HSL[targetTheme], start: now, dur: COLOR_FADE_MS, targetTheme: targetTheme };
+    nextBeatAt = now + COLOR_BEAT_MS;
+  }
+  /* 动画事件触发换色：切界面/祝福轮换/散开/挂礼物时立刻跟随，不等节拍 */
+  function nudgeColor() {
+    if (!autoColor || introPlaying) return;
+    var now = performance.now();
+    if (colorSeg && now - colorSeg.start < 900) return; /* 刚换过就不叠加 */
+    startMainSegment(now);
+  }
   var lastColorTick = 0, lastCssKey = "";
   /* 每界面主色：切换时插值交叉淡入（导航/光晕跟随），氛围层另有透明度淡入 */
   var PAGE_RGB = { tree: [232, 140, 180], blessing: [244, 130, 160], messages: [249, 150, 80], dress: [96, 190, 240] };
@@ -1055,37 +1250,49 @@
   var auroraLive = AURORA_BASE.map(function (c) { return c.slice(); });
   var spiralCol = [255, 209, 102]; /* 螺旋光带：暖金混当前点缀色 */
   function rgbTriplet(c) { return (c[0] | 0) + "," + (c[1] | 0) + "," + (c[2] | 0); }
+  var auroraTmp = [0, 0, 0];
   function tickColor(now) {
     if (!lastColorTick) { lastColorTick = now; }
     var dtMs = now - lastColorTick;
-    if (dtMs < 140) return; /* 低频：约 7 次/秒插值，肉眼是连续的，计算几乎为零 */
+    if (dtMs < 80) return; /* 低频：约 12 次/秒插值，肉眼连续，计算几乎为零 */
     lastColorTick = now;
     var stepMs = Math.min(dtMs, 260); /* 切后台回来不跳色 */
-    if (autoColor) {
-      autoPhase = (autoPhase + stepMs / 20000) % THEMES.length;
-      var idx = Math.floor(autoPhase), frac = autoPhase - idx;
-      var k = frac * frac * (3 - 2 * frac);
-      var A = THEME_HSL[idx], B = THEME_HSL[(idx + 1) % THEMES.length], j;
-      for (j = 0; j < 5; j++) lerpHslInto(cur.colors[j], A.colors[j], B.colors[j], k);
-      for (j = 0; j < 2; j++) lerpHslInto(cur.neb[j], A.neb[j], B.neb[j], k);
-      lerpHslInto(cur.star, A.star, B.star, k);
-      var nearest = frac < 0.5 ? idx : (idx + 1) % THEMES.length;
-      if (nearest !== themeIdx) { themeIdx = nearest; updateThemeUi(); }
+    if (autoColor && introPlaying) {
+      /* 开场：颜色严格跟着动画阶段走（introElapsed 与动画同一时钟） */
+      var e = introElapsed, seg = INTRO_COLOR_SEGS[INTRO_COLOR_SEGS.length - 1];
+      for (var si = 0; si < INTRO_COLOR_SEGS.length; si++) {
+        if (e < INTRO_COLOR_SEGS[si][1]) { seg = INTRO_COLOR_SEGS[si]; break; }
+      }
+      var sk = seg[1] > seg[0] ? clamp((e - seg[0]) / (seg[1] - seg[0]), 0, 1) : 1;
+      applyPaletteHsl(STAGE_HSL[seg[2]], STAGE_HSL[seg[3]], sk);
+      if (colorStageName !== seg[4]) { colorStageName = seg[4]; updateThemeUi(); }
+      if (sk >= 0.5 && themeIdx !== seg[5]) { themeIdx = seg[5]; updateThemeUi(); }
+    } else if (autoColor) {
+      /* 主界面：每两小节一拍，2.4 秒渐变到下一套；事件触发时 nudgeColor 提前 */
+      if (!colorSeg || now >= nextBeatAt) startMainSegment(now);
+      var mk = clamp((now - colorSeg.start) / colorSeg.dur, 0, 1);
+      applyPaletteHsl(colorSeg.a, colorSeg.b, mk);
+      if (mk >= 0.5 && themeIdx !== colorSeg.targetTheme) { themeIdx = colorSeg.targetTheme; updateThemeUi(); }
     }
     /* 界面主色交叉淡入（约 0.9 秒到位） */
     var pk = 1 - Math.exp(-stepMs / 300);
     for (var q = 0; q < 3; q++) pageRgb[q] += (pageRgbTarget[q] - pageRgb[q]) * pk;
-    /* 极光/光带跟随 */
+    /* 极光色带流动：本色混当前主题色，混合比与色相都随时间起伏，四带相位错开 */
     var mixIdx = [2, 3, 1, 4];
     for (var band = 0; band < 4; band++) {
       var tc = cur.colors[mixIdx[band]], bc = AURORA_BASE[band], lc = auroraLive[band];
-      lc[0] = bc[0] * 0.6 + tc[0] * 0.4; lc[1] = bc[1] * 0.6 + tc[1] * 0.4; lc[2] = bc[2] * 0.6 + tc[2] * 0.4;
+      var mix = 0.42 + 0.16 * Math.sin(now * 0.00045 + band * 1.7);
+      auroraTmp[0] = bc[0] * (1 - mix) + tc[0] * mix;
+      auroraTmp[1] = bc[1] * (1 - mix) + tc[1] * mix;
+      auroraTmp[2] = bc[2] * (1 - mix) + tc[2] * mix;
+      var ah = rgbToHsl(auroraTmp);
+      hslInto(lc, ah[0] + Math.sin(now * 0.00038 + band * 1.9) * 20, ah[1], ah[2]);
     }
     spiralCol[0] = 255 * 0.55 + cur.colors[4][0] * 0.45;
     spiralCol[1] = 209 * 0.55 + cur.colors[4][1] * 0.45;
     spiralCol[2] = 102 * 0.55 + cur.colors[4][2] * 0.45;
     /* CSS 变量：标题光泽/按钮/光晕/导航跟随（值没变就不写 DOM） */
-    var key = rgbTriplet(cur.colors[1]) + "|" + rgbTriplet(cur.colors[3]) + "|" + rgbTriplet(pageRgb);
+    var key = rgbTriplet(cur.colors[1]) + "|" + rgbTriplet(cur.colors[2]) + "|" + rgbTriplet(cur.colors[3]) + "|" + rgbTriplet(pageRgb);
     if (key !== lastCssKey) {
       lastCssKey = key;
       var st = document.body.style;
@@ -1110,10 +1317,11 @@
     W = window.innerWidth; H = window.innerHeight;
     canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    var availH = Math.max(280, H - 212 - 140 - 30);
+    /* 顶部导航占约 72px，标题在底部约 96px 起，树夹在中间一屏内 */
+    var availH = Math.max(300, H - 400);
     unit = Math.min(W * 0.44, availH / 2.2, 320);
     cx = W / 2;
-    cy = 26 + (availH - unit * 2.14) / 2 + unit * 1.12;
+    cy = 72 + (availH - unit * 2.14) / 2 + unit * 1.12;
     bgDirty = true;
     lastGiftRot = -999;
   }
@@ -1213,7 +1421,7 @@
   var pageStart = performance.now();
   var introElapsed = 0; /* 只在页面可见、帧真正跑时累加：后台加载/切走都不会把铺垫耗掉 */
   var starScreen = { x: -99, y: -99, r: 22 };
-  var fireworks = [], dust = [], ripples = [], sleighTrail = [];
+  var fireworks = [], dust = [], ripples = [], sleighTrail = [], fwGlows = [];
   var lastGiftRot = -999, lastGiftTilt = -999;
 
   /* ---------- 开场铺垫编排（约 24 秒，每次打开都播；只能点「跳过开场」按钮跳过） ----------
@@ -1234,9 +1442,9 @@
   var whisperEl = document.getElementById("introWhisper");
   var introChars = [], introLineIdx = -1, introLineStart = 0;
   var INTRO_LINES = [
-    [18600, "圣诞是冬的来信，\n而你是我的惊喜"],
-    [22000, "愿你被这个世界\n温柔以待"],
-    [25200, "岁岁常欢愉\n年年皆胜意"]
+    [19200, "圣诞是冬的来信，\n而你是我的惊喜"],
+    [22400, "愿你被这个世界\n温柔以待"],
+    [25600, "岁岁常欢愉\n年年皆胜意"]
   ];
   function showIntroLine(idx, e) {
     introLineIdx = idx; introLineStart = e;
@@ -1262,16 +1470,20 @@
     }
     var e = introElapsed;
     IST.e = e;
-    IST.nightK = sstep(0, 3000, e);
+    IST.nightK = sstep(0, 3200, e);
     IST.growth = e < 3200 ? 0 : sstep(3200, 7200, e);
-    IST.scatterK = sstep(7200, 8400, e) * (1 - sstep(14300, 16000, e));
-    IST.heartK = sstep(8400, 9900, e) * (1 - sstep(13200, 14300, e));
-    IST.lightsK = sstep(16000, 17900, e);
-    IST.starK = sstep(15900, 16800, e);
+    IST.scatterK = sstep(7200, 8400, e) * (1 - sstep(14000, 16000, e));
+    IST.heartK = sstep(8400, 9600, e) * (1 - sstep(12800, 14000, e));
+    IST.lightsK = sstep(16000, 17600, e);
+    IST.starK = sstep(15600, 16400, e);
     return IST;
   }
   function finishIntro() {
     introPlaying = false; introUiShown = true;
+    /* 主界面变色接棒：自然播完从粉紫接着换；中途跳过则先渐变回粉紫光雨 */
+    colorSeg = null; nextBeatAt = 0;
+    if (autoColor && introElapsed < 30000) themeIdx = 4;
+    updateThemeUi();
     document.body.classList.remove("intro", "intro-main");
     introTextEl.style.opacity = "0";
     whisperEl.classList.remove("show");
@@ -1284,6 +1496,10 @@
   function startIntro() {
     introPlaying = true; introUiShown = false; introFlags = {};
     introElapsed = 0; introLineIdx = -1; introChars = [];
+    colorSeg = null; nextBeatAt = 0; lastCssKey = "";
+    if (autoColor) { /* 重播从黑夜深蓝重新跟着阶段变；手动固定主题则不抢色 */
+      cur = paletteOf(STAGE_PALETTES[0]); themeIdx = 2; colorStageName = "黑夜静场 · 深蓝";
+    }
     manualScatterK = 0; manualScatterTarget = 0;
     document.getElementById("scatterBtn").textContent = "散开成星云";
     clearBlessingForms();
@@ -1301,32 +1517,32 @@
     introTextEl.innerHTML = "";
     whisperEl.classList.remove("show");
     for (var q = 0; q < codeLines.length; q++) codeLines[q].classList.remove("show", "typing");
-    fireworks.length = 0; dust.length = 0; hearts.length = 0;
+    fireworks.length = 0; dust.length = 0; hearts.length = 0; fwGlows.length = 0; ripples.length = 0;
     lastGiftRot = -999;
   }
   function updateIntro() {
     if (!introPlaying) return;
     var e = IST.e, q;
     for (q = 0; q < codeLines.length; q++) {
-      var at = 350 + q * 360;
+      var at = 400 + q * 400; /* 代码逐行卡八分音符 */
       if (e >= at && !codeLines[q].classList.contains("show")) codeLines[q].classList.add("show");
-      codeLines[q].classList.toggle("typing", e >= at && e < at + 360);
+      codeLines[q].classList.toggle("typing", e >= at && e < at + 400);
     }
-    if (e >= 550 && !introFlags.w1) { introFlags.w1 = 1; whisperEl.textContent = "嘘——冬天的信，正在路上"; whisperEl.classList.add("show"); }
-    if (e >= 3150 && introFlags.w1 && !introFlags.w1off) { introFlags.w1off = 1; whisperEl.classList.remove("show"); }
-    if (e > 950 && !introFlags.m1) { introFlags.m1 = 1; spawnMeteor(); }
-    if (e > 2050 && !introFlags.m2) { introFlags.m2 = 1; spawnMeteor(); }
-    if (e > 7300 && !introFlags.ring) { introFlags.ring = 1; burstDust(cx, cy + unit * 1.02); }
-    if (e > 10000 && !introFlags.heart) { introFlags.heart = 1; burstDust(cx, cy - unit * 0.1); spawnHeartRain(16); spawnMeteor(); }
-    if (e >= 10200 && !introFlags.w2) { introFlags.w2 = 1; whisperEl.textContent = "把所有的爱，聚成一颗心"; whisperEl.classList.add("show"); }
-    if (e >= 13000 && introFlags.w2 && !introFlags.w2off) { introFlags.w2off = 1; whisperEl.classList.remove("show"); }
-    if (e > 16100 && !introFlags.ignite) { introFlags.ignite = 1; burstDust(starScreen.x, starScreen.y); }
-    if (e > 16400 && !introFlags.fw1) { introFlags.fw1 = 1; launchFirework(W * 0.24, H * 0.26, "peony"); }
-    if (e > 17200 && !introFlags.fw2) { introFlags.fw2 = 1; launchFirework(W * 0.76, H * 0.22, "ring"); }
-    if (e > 18000 && !introFlags.fw3) { introFlags.fw3 = 1; launchFirework(W * 0.5, H * 0.17, "willow"); spawnHeartRain(22); }
+    if (e >= 800 && !introFlags.w1) { introFlags.w1 = 1; whisperEl.textContent = "嘘——冬天的信，正在路上"; whisperEl.classList.add("show"); }
+    if (e >= 3200 && introFlags.w1 && !introFlags.w1off) { introFlags.w1off = 1; whisperEl.classList.remove("show"); }
+    if (e > 800 && !introFlags.m1) { introFlags.m1 = 1; spawnMeteor(); }
+    if (e > 2400 && !introFlags.m2) { introFlags.m2 = 1; spawnMeteor(); }
+    if (e > 7200 && !introFlags.ring) { introFlags.ring = 1; burstDust(cx, cy + unit * 1.02); }
+    if (e > 9600 && !introFlags.heart) { introFlags.heart = 1; burstDust(cx, cy - unit * 0.1); spawnHeartRain(16); spawnMeteor(); }
+    if (e >= 9600 && !introFlags.w2) { introFlags.w2 = 1; whisperEl.textContent = "把所有的爱，聚成一颗心"; whisperEl.classList.add("show"); }
+    if (e >= 12800 && introFlags.w2 && !introFlags.w2off) { introFlags.w2off = 1; whisperEl.classList.remove("show"); }
+    if (e > 16000 && !introFlags.ignite) { introFlags.ignite = 1; burstDust(starScreen.x, starScreen.y); }
+    if (e > 16000 && !introFlags.fw1) { introFlags.fw1 = 1; launchFirework(W * 0.24, H * 0.26, "peony"); }
+    if (e > 16800 && !introFlags.fw2) { introFlags.fw2 = 1; launchFirework(W * 0.76, H * 0.22, "ring"); }
+    if (e > 17600 && !introFlags.fw3) { introFlags.fw3 = 1; launchFirework(W * 0.5, H * 0.17, "willow"); spawnHeartRain(22); }
     for (q = 0; q < INTRO_LINES.length; q++) {
       if (e >= INTRO_LINES[q][0] && introLineIdx < q) { showIntroLine(q, e); document.body.classList.add("intro-main"); }
-      if (introLineIdx === q && q < INTRO_LINES.length - 1 && e >= INTRO_LINES[q][0] + 3100) introTextEl.style.opacity = "0";
+      if (introLineIdx === q && q < INTRO_LINES.length - 1 && e >= INTRO_LINES[q][0] + 3000) introTextEl.style.opacity = "0";
     }
     if (introLineIdx >= 0) {
       var shown = Math.floor((e - introLineStart - 250) / 118);
@@ -1334,16 +1550,16 @@
         if (q < shown && !introChars[q].classList.contains("on")) introChars[q].classList.add("on");
       }
     }
-    if (e >= 28600 && !introFlags.slide) {
+    if (e >= 28800 && !introFlags.slide) {
       introFlags.slide = 1;
       introTextEl.classList.add("slide");
     }
-    if (e >= 29000 && !introUiShown) {
+    if (e >= 28800 && !introUiShown) {
       introUiShown = true;
       document.body.classList.remove("intro");
       lastGiftRot = -999;
     }
-    if (e >= 30200) finishIntro();
+    if (e >= 30400) finishIntro();
   }
 
   /* ---------- 氛围层数据：流星 / 飘雪 / 十字星芒 / 彩灯 ---------- */
@@ -1391,14 +1607,14 @@
 
   /* ---------- 礼物样式（原创 SVG） ---------- */
   var GIFT_TYPES = {
-    ball: { name: "红球", svg: '<svg viewBox="0 0 48 48"><defs><radialGradient id="ballG" cx="35%" cy="30%" r="80%"><stop offset="0%" stop-color="#d98a94"/><stop offset="45%" stop-color="#a84a58"/><stop offset="100%" stop-color="#5f2733"/></radialGradient></defs><line x1="24" y1="2" x2="24" y2="10" stroke="#e8d9e4" stroke-width="1.6"/><rect x="19" y="9" width="10" height="6" rx="2" fill="#c9a45c"/><circle cx="24" cy="29" r="15" fill="url(#ballG)"/><path d="M13 36 a13 13 0 0 0 15 6" fill="none" stroke="#f2d7da" stroke-width="1.6" opacity=".4" stroke-linecap="round"/><ellipse cx="18" cy="23" rx="4.5" ry="6.5" fill="#ffffff" opacity=".35" transform="rotate(-20 18 23)"/><circle cx="30" cy="33" r="1.8" fill="#fde68a"/><circle cx="21" cy="37" r="1.5" fill="#fde68a"/><circle cx="33" cy="25" r="1.4" fill="#fde68a"/></svg>' },
-    bell: { name: "金铃", svg: '<svg viewBox="0 0 48 48"><ellipse cx="16" cy="9" rx="6.5" ry="4" fill="#d98fb4" transform="rotate(-24 16 9)"/><ellipse cx="32" cy="9" rx="6.5" ry="4" fill="#d98fb4" transform="rotate(24 32 9)"/><circle cx="24" cy="10" r="3.6" fill="#c4749c"/><path d="M24 13 C17 13 14 19 14 26 L14 33 L10.5 38.5 L37.5 38.5 L34 33 L34 26 C34 19 31 13 24 13 Z" fill="#c9963c"/><rect x="14.5" y="30.5" width="19" height="3.2" fill="#fde68a" opacity=".85"/><ellipse cx="19" cy="21" rx="3" ry="5.5" fill="#ffffff" opacity=".35" transform="rotate(-14 19 21)"/><circle cx="24" cy="42" r="3.6" fill="#b45309"/></svg>' },
-    cane: { name: "拐杖糖", svg: '<svg viewBox="0 0 48 48"><path d="M31 44 L31 17 a8.5 8.5 0 0 0 -17 0" fill="none" stroke="#ffffff" stroke-width="9.5" stroke-linecap="round"/><path d="M31 44 L31 17 a8.5 8.5 0 0 0 -17 0" fill="none" stroke="#a84a58" stroke-width="9.5" stroke-linecap="round" stroke-dasharray="7 9.5" stroke-dashoffset="4"/></svg>' },
-    bow: { name: "蝴蝶结", svg: '<svg viewBox="0 0 48 48"><path d="M20 29 L14.5 43 L20.5 39.5 L24 44.5 L27.5 39.5 L33.5 43 L28 29 Z" fill="#9c5566"/><ellipse cx="13.5" cy="22" rx="11" ry="7" fill="#c4749c" transform="rotate(-24 13.5 22)"/><ellipse cx="34.5" cy="22" rx="11" ry="7" fill="#d98fb4" transform="rotate(24 34.5 22)"/><ellipse cx="11" cy="19" rx="4.5" ry="2.4" fill="#ffffff" opacity=".35" transform="rotate(-24 11 19)"/><circle cx="24" cy="23" r="5.2" fill="#84404f"/></svg>' },
-    snow: { name: "雪花", svg: '<svg viewBox="0 0 48 48"><g stroke="#bae6fd" stroke-width="3.4" stroke-linecap="round"><line x1="24" y1="24" x2="24" y2="6"/><line x1="24" y1="13" x2="18.6" y2="8.6"/><line x1="24" y1="13" x2="29.4" y2="8.6"/><line x1="24" y1="24" x2="39.6" y2="15"/><line x1="33.5" y1="18.5" x2="35.2" y2="12.2"/><line x1="33.5" y1="18.5" x2="39.8" y2="20.2"/><line x1="24" y1="24" x2="39.6" y2="33"/><line x1="33.5" y1="29.5" x2="39.8" y2="27.8"/><line x1="33.5" y1="29.5" x2="35.2" y2="35.8"/><line x1="24" y1="24" x2="24" y2="42"/><line x1="24" y1="35" x2="18.6" y2="39.4"/><line x1="24" y1="35" x2="29.4" y2="39.4"/><line x1="24" y1="24" x2="8.4" y2="33"/><line x1="14.5" y1="29.5" x2="8.2" y2="27.8"/><line x1="14.5" y1="29.5" x2="12.8" y2="35.8"/><line x1="24" y1="24" x2="8.4" y2="15"/><line x1="14.5" y1="18.5" x2="8.2" y2="20.2"/><line x1="14.5" y1="18.5" x2="12.8" y2="12.2"/></g><circle cx="24" cy="24" r="3.2" fill="#e0f2fe"/></svg>' },
-    star: { name: "星星", svg: '<svg viewBox="0 0 48 48"><polygon points="24,6.5 28.4,18.6 41.2,19.1 31.2,26.8 34.6,39.2 24,32.2 13.4,39.2 16.8,26.8 6.8,19.1 19.6,18.6" fill="#d9b96e" stroke="#c9963c" stroke-width="1.6" stroke-linejoin="round"/><circle cx="20.4" cy="23.6" r="1.5" fill="#92400e"/><circle cx="27.6" cy="23.6" r="1.5" fill="#92400e"/><path d="M20.8 27.4 Q24 30.2 27.2 27.4" fill="none" stroke="#92400e" stroke-width="1.7" stroke-linecap="round"/></svg>' },
-    sock: { name: "袜子", svg: '<svg viewBox="0 0 48 48"><path d="M16 8 h16 v13 c0 4.2 2.1 6.2 5.2 8.4 C41 32 41.4 37 37.8 39.6 C34.4 42 28.4 41.8 24.2 38.6 L16 32.4 Z" fill="#a83a44"/><rect x="16" y="16.5" width="16" height="3.6" fill="#ffffff" opacity=".85"/><ellipse cx="34.5" cy="36" rx="5.4" ry="4.2" fill="#ffffff" opacity=".92" transform="rotate(-28 34.5 36)"/><rect x="13.5" y="3.5" width="21" height="8.5" rx="3.5" fill="#ffffff"/></svg>' },
-    giftbox: { name: "礼盒", svg: '<svg viewBox="0 0 48 48"><ellipse cx="16.5" cy="10.5" rx="6.5" ry="4" fill="#c9963c" transform="rotate(-24 16.5 10.5)"/><ellipse cx="31.5" cy="10.5" rx="6.5" ry="4" fill="#c9963c" transform="rotate(24 31.5 10.5)"/><rect x="10" y="22" width="28" height="20" rx="2.5" fill="#1f6b4a"/><rect x="7" y="15" width="34" height="8.5" rx="2.5" fill="#2e8560"/><rect x="21.4" y="15" width="5.2" height="27" fill="#d9b96e"/><circle cx="24" cy="11.5" r="3.2" fill="#d97706"/></svg>' }
+    ball: { name: "红球", col: "#c45a68", svg: '<svg viewBox="0 0 48 48"><defs><radialGradient id="ballG" cx="35%" cy="30%" r="80%"><stop offset="0%" stop-color="#d98a94"/><stop offset="45%" stop-color="#a84a58"/><stop offset="100%" stop-color="#5f2733"/></radialGradient></defs><line x1="24" y1="2" x2="24" y2="10" stroke="#e8d9e4" stroke-width="1.6"/><rect x="19" y="9" width="10" height="6" rx="2" fill="#c9a45c"/><circle cx="24" cy="29" r="15" fill="url(#ballG)"/><path d="M13 36 a13 13 0 0 0 15 6" fill="none" stroke="#f2d7da" stroke-width="1.6" opacity=".4" stroke-linecap="round"/><ellipse cx="18" cy="23" rx="4.5" ry="6.5" fill="#ffffff" opacity=".35" transform="rotate(-20 18 23)"/><circle cx="30" cy="33" r="1.8" fill="#fde68a"/><circle cx="21" cy="37" r="1.5" fill="#fde68a"/><circle cx="33" cy="25" r="1.4" fill="#fde68a"/></svg>' },
+    bell: { name: "金铃", col: "#d9a84a", svg: '<svg viewBox="0 0 48 48"><ellipse cx="16" cy="9" rx="6.5" ry="4" fill="#d98fb4" transform="rotate(-24 16 9)"/><ellipse cx="32" cy="9" rx="6.5" ry="4" fill="#d98fb4" transform="rotate(24 32 9)"/><circle cx="24" cy="10" r="3.6" fill="#c4749c"/><path d="M24 13 C17 13 14 19 14 26 L14 33 L10.5 38.5 L37.5 38.5 L34 33 L34 26 C34 19 31 13 24 13 Z" fill="#c9963c"/><rect x="14.5" y="30.5" width="19" height="3.2" fill="#fde68a" opacity=".85"/><ellipse cx="19" cy="21" rx="3" ry="5.5" fill="#ffffff" opacity=".35" transform="rotate(-14 19 21)"/><circle cx="24" cy="42" r="3.6" fill="#b45309"/></svg>' },
+    cane: { name: "拐杖糖", col: "#e88a94", svg: '<svg viewBox="0 0 48 48"><path d="M31 44 L31 17 a8.5 8.5 0 0 0 -17 0" fill="none" stroke="#ffffff" stroke-width="9.5" stroke-linecap="round"/><path d="M31 44 L31 17 a8.5 8.5 0 0 0 -17 0" fill="none" stroke="#a84a58" stroke-width="9.5" stroke-linecap="round" stroke-dasharray="7 9.5" stroke-dashoffset="4"/></svg>' },
+    bow: { name: "蝴蝶结", col: "#d98fb4", svg: '<svg viewBox="0 0 48 48"><path d="M20 29 L14.5 43 L20.5 39.5 L24 44.5 L27.5 39.5 L33.5 43 L28 29 Z" fill="#9c5566"/><ellipse cx="13.5" cy="22" rx="11" ry="7" fill="#c4749c" transform="rotate(-24 13.5 22)"/><ellipse cx="34.5" cy="22" rx="11" ry="7" fill="#d98fb4" transform="rotate(24 34.5 22)"/><ellipse cx="11" cy="19" rx="4.5" ry="2.4" fill="#ffffff" opacity=".35" transform="rotate(-24 11 19)"/><circle cx="24" cy="23" r="5.2" fill="#84404f"/></svg>' },
+    snow: { name: "雪花", col: "#8fc8e8", svg: '<svg viewBox="0 0 48 48"><g stroke="#bae6fd" stroke-width="3.4" stroke-linecap="round"><line x1="24" y1="24" x2="24" y2="6"/><line x1="24" y1="13" x2="18.6" y2="8.6"/><line x1="24" y1="13" x2="29.4" y2="8.6"/><line x1="24" y1="24" x2="39.6" y2="15"/><line x1="33.5" y1="18.5" x2="35.2" y2="12.2"/><line x1="33.5" y1="18.5" x2="39.8" y2="20.2"/><line x1="24" y1="24" x2="39.6" y2="33"/><line x1="33.5" y1="29.5" x2="39.8" y2="27.8"/><line x1="33.5" y1="29.5" x2="35.2" y2="35.8"/><line x1="24" y1="24" x2="24" y2="42"/><line x1="24" y1="35" x2="18.6" y2="39.4"/><line x1="24" y1="35" x2="29.4" y2="39.4"/><line x1="24" y1="24" x2="8.4" y2="33"/><line x1="14.5" y1="29.5" x2="8.2" y2="27.8"/><line x1="14.5" y1="29.5" x2="12.8" y2="35.8"/><line x1="24" y1="24" x2="8.4" y2="15"/><line x1="14.5" y1="18.5" x2="8.2" y2="20.2"/><line x1="14.5" y1="18.5" x2="12.8" y2="12.2"/></g><circle cx="24" cy="24" r="3.2" fill="#e0f2fe"/></svg>' },
+    star: { name: "星星", col: "#e3b45c", svg: '<svg viewBox="0 0 48 48"><polygon points="24,6.5 28.4,18.6 41.2,19.1 31.2,26.8 34.6,39.2 24,32.2 13.4,39.2 16.8,26.8 6.8,19.1 19.6,18.6" fill="#d9b96e" stroke="#c9963c" stroke-width="1.6" stroke-linejoin="round"/><circle cx="20.4" cy="23.6" r="1.5" fill="#92400e"/><circle cx="27.6" cy="23.6" r="1.5" fill="#92400e"/><path d="M20.8 27.4 Q24 30.2 27.2 27.4" fill="none" stroke="#92400e" stroke-width="1.7" stroke-linecap="round"/></svg>' },
+    sock: { name: "袜子", col: "#c94050", svg: '<svg viewBox="0 0 48 48"><path d="M16 8 h16 v13 c0 4.2 2.1 6.2 5.2 8.4 C41 32 41.4 37 37.8 39.6 C34.4 42 28.4 41.8 24.2 38.6 L16 32.4 Z" fill="#a83a44"/><rect x="16" y="16.5" width="16" height="3.6" fill="#ffffff" opacity=".85"/><ellipse cx="34.5" cy="36" rx="5.4" ry="4.2" fill="#ffffff" opacity=".92" transform="rotate(-28 34.5 36)"/><rect x="13.5" y="3.5" width="21" height="8.5" rx="3.5" fill="#ffffff"/></svg>' },
+    giftbox: { name: "礼盒", col: "#2e9c6e", svg: '<svg viewBox="0 0 48 48"><ellipse cx="16.5" cy="10.5" rx="6.5" ry="4" fill="#c9963c" transform="rotate(-24 16.5 10.5)"/><ellipse cx="31.5" cy="10.5" rx="6.5" ry="4" fill="#c9963c" transform="rotate(24 31.5 10.5)"/><rect x="10" y="22" width="28" height="20" rx="2.5" fill="#1f6b4a"/><rect x="7" y="15" width="34" height="8.5" rx="2.5" fill="#2e8560"/><rect x="21.4" y="15" width="5.2" height="27" fill="#d9b96e"/><circle cx="24" cy="11.5" r="3.2" fill="#d97706"/></svg>' }
   };
   var GIFT_ORDER = ["ball", "bell", "cane", "bow", "snow", "star", "sock", "giftbox"];
 
@@ -1498,13 +1714,15 @@
   /* 名字标签避让：不压代码区/右上按钮/标题与按钮区/当前祝福形式所在区，标签之间错开排布，实在放不下就隐藏 */
   function labelReservedRects() {
     var rects = [
-      [0, 0, 178, 108],                 /* 左上代码区 */
-      [W - 134, 0, W, 66],              /* 右上重播/音乐按钮 */
-      [0, H - 340, W, H]                /* 树下标题区 + 按钮区 + 导航区 */
+      [0, 0, W, 70],                    /* 顶部导航 */
+      [0, 70, 178, 176],                /* 左上代码区 */
+      [W - 64, 64, W, 124],             /* 右侧重播按钮 */
+      [W - 130, 186, W, 440],           /* 右侧竖排主按钮 */
+      [0, H - 250, W, H]                /* 树下标题区 */
     ];
     var cl = document.body.classList;
-    if (cl.contains("mode-vertical")) rects.push([W - 54, 112, W, 468]);
-    if (cl.contains("mode-danmaku")) rects.push([0, 108, W, 206]);
+    if (cl.contains("mode-vertical")) rects.push([W - 54, 142, W, 500]);
+    if (cl.contains("mode-danmaku")) rects.push([0, 124, W, 224]);
     if (cl.contains("mode-particle")) rects.push([12, 196, W - 12, 338]);
     if (cl.contains("celebrating")) rects.push([0, H * 0.36, W, H * 0.64]);
     return rects;
@@ -1887,7 +2105,10 @@
   var tipBuf = [], tipCnt = new Int32Array(5);
   var haloBuf = [], haloCnt = new Int32Array(5);
   for (i = 0; i < 5; i++) { tipBuf.push(new Float32Array(STRAND_N * 3)); haloBuf.push(new Float32Array(STRAND_N * 3)); }
-  var pulseBuf = new Float32Array(STRAND_N * 3), pulseCnt = 0;
+  /* 下滑脉冲按行程分三桶上色：滑到哪一段就染哪一段的色相 */
+  var pulseBuf = [], pulseCnt = new Int32Array(3);
+  for (i = 0; i < 3; i++) pulseBuf.push(new Float32Array(STRAND_N * 3));
+  var pulseCols = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
   var ringBuf = [], ringCnt = new Int32Array(5);
   for (i = 0; i < 5; i++) ringBuf.push(new Float32Array(RING_N * 3));
 
@@ -1921,10 +2142,17 @@
     }
 
     /* 树体光丝分桶 */
-    bucketCnt.fill(0); tipCnt.fill(0); haloCnt.fill(0); pulseCnt = 0;
+    bucketCnt.fill(0); tipCnt.fill(0); haloCnt.fill(0); pulseCnt.fill(0);
+    /* 脉冲三段色：主色色相 -28° → 主色 → +28°，整体再随时间轻轻摆动 */
+    var pulseHsl = rgbToHsl(cur.colors[1]);
+    var pulseSwing = Math.sin(now * 0.0009) * 16;
+    for (var pc = 0; pc < 3; pc++) {
+      hslInto(pulseCols[pc], pulseHsl[0] + (pc - 1) * 28 + pulseSwing,
+        Math.min(0.72, pulseHsl[1] + 0.08), Math.min(0.86, pulseHsl[2] + 0.14));
+    }
     var drawN = Math.floor(STRAND_N * perf.strandFrac);
     var growth = IST.growth, morphK = Math.max(IST.scatterK, IST.heartK);
-    var heartPulse = 1 + IST.heartK * heartbeat(now);
+    var heartPulse = 1 + IST.heartK * heartbeat(beatPosAt(now));
     for (j = 0; j < drawN; j++) {
       var gIn = 1;
       if (growth < 1) {
@@ -1986,13 +2214,15 @@
         haloCnt[ci] = hc + 3;
       }
       if (perf.pulse && depthA > 0.55) {
-        var pf = (now * 0.00011 * sFlow[j] + sFlowOff[j]) % 1;
-        var pr2 = 1.5 * scaleK * Math.sin(pf * Math.PI);
+        var pf = (beatPosAt(now) * 0.25 * sFlow[j] + sFlowOff[j]) % 1;
+        var pr2 = 1.7 * scaleK * Math.sin(pf * Math.PI);
         if (pr2 > 0.4) {
-          pulseBuf[pulseCnt] = topX + (tipX - topX) * pf;
-          pulseBuf[pulseCnt + 1] = topY + len * pf;
-          pulseBuf[pulseCnt + 2] = pr2;
-          pulseCnt += 3;
+          var pbk = pf < 0.34 ? 0 : (pf < 0.67 ? 1 : 2);
+          var pbuf = pulseBuf[pbk], pcnt = pulseCnt[pbk];
+          pbuf[pcnt] = topX + (tipX - topX) * pf;
+          pbuf[pcnt + 1] = topY + len * pf;
+          pbuf[pcnt + 2] = pr2;
+          pulseCnt[pbk] = pcnt + 3;
         }
       }
     }
@@ -2022,10 +2252,12 @@
         ctx.fill();
       }
     }
-    if (pulseCnt) {
-      ctx.fillStyle = "rgba(255,240,252,0.7)";
+    for (var pb = 0; pb < 3; pb++) {
+      var pbcnt = pulseCnt[pb], pbbuf = pulseBuf[pb];
+      if (!pbcnt) continue;
+      ctx.fillStyle = rgba(pulseCols[pb], 0.78);
       ctx.beginPath();
-      for (var pq = 0; pq < pulseCnt; pq += 3) { ctx.moveTo(pulseBuf[pq] + pulseBuf[pq + 2], pulseBuf[pq + 1]); ctx.arc(pulseBuf[pq], pulseBuf[pq + 1], pulseBuf[pq + 2], 0, Math.PI * 2); }
+      for (var pq = 0; pq < pbcnt; pq += 3) { ctx.moveTo(pbbuf[pq] + pbbuf[pq + 2], pbbuf[pq + 1]); ctx.arc(pbbuf[pq], pbbuf[pq + 1], pbbuf[pq + 2], 0, Math.PI * 2); }
       ctx.fill();
     }
 
@@ -2055,7 +2287,7 @@
 
     /* 飘浮光尘 */
     if (perf.motes && motes.length) {
-      ctx.fillStyle = "rgba(255,217,160," + (0.42 * IST.nightK).toFixed(3) + ")";
+      ctx.fillStyle = rgba(cur.colors[4], 0.42 * IST.nightK);
       ctx.beginPath();
       for (j = 0; j < motes.length; j++) {
         var m = motes[j];
@@ -2293,7 +2525,7 @@
       var bx = cx + Math.cos(bang) * brad * unit * (1 + brz * 0.15);
       var by = cy + tilt + yNorm(bt) * unit * (1 + brz * 0.15);
       var tw = 0.6 + 0.4 * Math.sin(now * 0.006 + k * 1.7);
-      var beadCols = [[255, 209, 102], [240, 160, 190], [150, 225, 195]];
+      var beadCols = [spiralCol, cur.colors[1], cur.colors[3]];
       ctx.fillStyle = rgba(beadCols[k % 3], a * 0.28 * tw);
       ctx.beginPath(); ctx.arc(bx, by, 6.5, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "rgba(255,246,224," + (a * tw).toFixed(3) + ")";
@@ -2821,7 +3053,7 @@
       r.r += dt * 150; r.life -= dt * 1.25;
       if (r.life <= 0) { ripples.splice(j, 1); continue; }
       for (var ring = 0; ring < 2; ring++) {
-        ctx.strokeStyle = rgba(cur.colors[1], Math.max(0, r.life) * (ring ? 0.22 : 0.5));
+        ctx.strokeStyle = rgba(r.col || cur.colors[1], Math.max(0, r.life) * (ring ? 0.22 : 0.5));
         ctx.lineWidth = ring ? 1.2 : 2;
         ctx.beginPath(); ctx.arc(r.x, r.y, r.r * (ring ? 0.62 : 1), 0, Math.PI * 2); ctx.stroke();
       }
@@ -2838,14 +3070,21 @@
     ctx.lineCap = "round";
     for (var band = 0; band < bands; band++) {
       var baseY = H * (0.09 + band * 0.06);
-      ctx.strokeStyle = rgba(cols[band], (0.11 - band * 0.018) * (0.35 + 0.65 * IST.nightK));
+      /* 色带沿横向流动：渐变亮点随时间从左滑到右，颜色在相邻带之间过渡 */
+      var bandA = (0.13 - band * 0.02) * (0.35 + 0.65 * IST.nightK);
+      var flowP = ((now * 0.000045 + band * 0.27) % 1 + 1) % 1;
+      var grad = ctx.createLinearGradient(0, 0, W, 0);
+      grad.addColorStop(0, rgba(cols[band], bandA * 0.55));
+      grad.addColorStop(clamp(flowP, 0.02, 0.98), rgba(cols[(band + 1) % 4], bandA));
+      grad.addColorStop(1, rgba(cols[band], bandA * 0.55));
+      ctx.strokeStyle = grad;
       ctx.lineWidth = 30 - band * 7;
       ctx.beginPath();
       var steps = 22;
       for (var q = 0; q <= steps; q++) {
         var px = (q / steps) * (W + 120) - 60;
-        var py = baseY + Math.sin(q / steps * 4.2 + now * 0.00022 * (band + 1) + band * 1.4) * (24 + band * 10)
-               + Math.sin(q / steps * 8.5 - now * 0.00035 + band) * 6;
+        var py = baseY + Math.sin(q / steps * 4.2 + now * 0.00034 * (band + 1) + band * 1.4) * (24 + band * 10)
+               + Math.sin(q / steps * 8.5 - now * 0.0005 + band) * 6;
         if (q === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       }
       ctx.stroke();
@@ -2952,19 +3191,20 @@
       if (rz < -0.25) continue;
       var s = 1 + rz * 0.15;
       var lx = cx + rx * unit * s, ly = cy + tilt + yNorm(lightT[j]) * unit * s;
-      var breathe = 0.62 + 0.38 * Math.sin(now * 0.0028 + lightPhase[j]);
+      var breathe = 0.58 + 0.42 * Math.sin(beatPosAt(now) * Math.PI + lightPhase[j]);
       var alpha = fade * layerK * breathe * clamp((rz + 0.4) / 1.2, 0.15, 1);
-      /* 六色彩灯各自缓慢向邻色呼吸变色（相位各异，始终六色分明不糊成一色） */
+      /* 六色彩灯各自向邻色呼吸变色：一小节一个来回、几乎变到邻色再回来，
+         相位各异所以始终六色分明不糊成一色 */
       var cA = LIGHT_COLS[lightCi[j]], cB = LIGHT_COLS[(lightCi[j] + 1) % LIGHT_COLS.length];
-      var cm = (0.5 + 0.5 * Math.sin(now * 0.00085 + lightPhase[j] * 1.7)) * 0.52;
+      var cm = (0.5 + 0.5 * Math.sin(beatPosAt(now) * Math.PI / 2 + lightPhase[j] * 1.7)) * 0.85;
       lightColTmp[0] = cA[0] + (cB[0] - cA[0]) * cm;
       lightColTmp[1] = cA[1] + (cB[1] - cA[1]) * cm;
       lightColTmp[2] = cA[2] + (cB[2] - cA[2]) * cm;
       var col = lightColTmp;
       var r = 2.8 * scaleK * (0.8 + 0.3 * breathe);
-      ctx.fillStyle = rgba(col, alpha * 0.13);
+      ctx.fillStyle = rgba(col, alpha * 0.17);
       ctx.beginPath(); ctx.arc(lx, ly, r * 4.6, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = rgba(col, alpha * 0.22);
+      ctx.fillStyle = rgba(col, alpha * 0.28);
       ctx.beginPath(); ctx.arc(lx, ly, r * 2.4, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = rgba(col, alpha);
       ctx.beginPath(); ctx.arc(lx, ly, r, 0, Math.PI * 2); ctx.fill();
@@ -2978,11 +3218,15 @@
   var FW_TYPES = ["peony", "ring", "willow"];
   function launchFirework(x, y, type) {
     if (!type) type = FW_TYPES[(Math.random() * 3) | 0];
-    if (ripples.length > 22) ripples.splice(0, ripples.length - 22);
-    ripples.push({ x: x, y: y, r: 6, life: 1 });
     if (fireworks.length > 260) fireworks.splice(0, fireworks.length - 260);
     var fwCols = THEMES[themeIdx].colors.concat(["#f2c94c", "#5c9ce8", "#54b478", "#e85454", "#e88ab0", "#fff0d8"]);
     var color = type === "willow" ? "#ffd98a" : fwCols[(Math.random() * fwCols.length) | 0];
+    var colorRgb = hexRgb(color);
+    /* 绽放处染一团同色光晕，涟漪也带烟花色，周围夜空跟着亮一下 */
+    if (ripples.length > 22) ripples.splice(0, ripples.length - 22);
+    ripples.push({ x: x, y: y, r: 6, life: 1, col: colorRgb });
+    if (fwGlows.length > 10) fwGlows.splice(0, fwGlows.length - 10);
+    fwGlows.push({ x: x, y: y, r: 14, maxR: rand(105, 165), life: 1, col: colorRgb });
     var n = reduced ? 22 : (perf.level >= 2 ? 34 : 52);
     for (var j = 0; j < n; j++) {
       var a = (j / n) * Math.PI * 2 + rand(-0.05, 0.05);
@@ -2993,13 +3237,16 @@
       fireworks.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, decay: decay, color: color, r: r, grav: grav, drag: drag, trail: type === "willow" ? 4.2 : 2.4 });
     }
   }
-  function burstDust(x, y) {
-    if (dust.length > 160) dust.splice(0, dust.length - 160);
-    var n = reduced ? 24 : (perf.level >= 2 ? 40 : 64);
+  /* col 给定则光尘带这个颜色（礼物拖尾用礼物色），count 可缩小拖尾用量 */
+  function burstDust(x, y, col, count) {
+    if (dust.length > 220) dust.splice(0, dust.length - 220);
+    var n = count || (reduced ? 24 : (perf.level >= 2 ? 40 : 64));
+    var cols = col ? [col, col, "#fff0d8"] : [THEMES[themeIdx].colors[1], "#f2c94c", "#fff0d8"];
     for (var j = 0; j < n; j++) {
       dust.push({
         x: x + rand(-8, 8), y: y + rand(-8, 8), vx: rand(-1.6, 1.6), vy: rand(-0.5, 1.3),
-        life: 1, decay: rand(0.004, 0.01), r: rand(1, 2.7), tw: rand(0, Math.PI * 2)
+        life: 1, decay: rand(0.004, 0.01), r: rand(1, 2.7), tw: rand(0, Math.PI * 2),
+        color: cols[j % 3]
       });
     }
   }
@@ -3078,6 +3325,19 @@
     ctx.globalCompositeOperation = "lighter";
     ctx.lineCap = "round";
     var j, p;
+    /* 烟花光晕：扩散并淡出，把周围夜空染上烟花颜色（画在粒子下面） */
+    for (j = fwGlows.length - 1; j >= 0; j--) {
+      var gl = fwGlows[j];
+      gl.r += (gl.maxR - gl.r) * Math.min(1, dt * 3.2);
+      gl.life -= dt * 0.85;
+      if (gl.life <= 0) { fwGlows.splice(j, 1); continue; }
+      var gg2 = ctx.createRadialGradient(gl.x, gl.y, 0, gl.x, gl.y, gl.r);
+      gg2.addColorStop(0, rgba(gl.col, 0.3 * gl.life));
+      gg2.addColorStop(0.55, rgba(gl.col, 0.12 * gl.life));
+      gg2.addColorStop(1, rgba(gl.col, 0));
+      ctx.fillStyle = gg2;
+      ctx.beginPath(); ctx.arc(gl.x, gl.y, gl.r, 0, Math.PI * 2); ctx.fill();
+    }
     for (j = fireworks.length - 1; j >= 0; j--) {
       p = fireworks[j];
       var drag = p.drag || 0.985;
@@ -3101,7 +3361,7 @@
       p.life -= p.decay * dt * 60;
       if (p.life <= 0) { dust.splice(j, 1); continue; }
       ctx.globalAlpha = Math.max(0, p.life) * (0.5 + 0.5 * Math.sin(now * 0.012 + p.tw));
-      ctx.fillStyle = [THEMES[themeIdx].colors[1], "#f2c94c", "#fff0d8"][j % 3];
+      ctx.fillStyle = p.color || "#fff0d8";
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
     }
     drawHearts(dt, now);
@@ -3139,12 +3399,16 @@
     if (Math.abs(manualScatterTarget - manualScatterK) < 0.002) manualScatterK = manualScatterTarget;
     pageHeartK += (pageHeartTarget - pageHeartK) * Math.min(1, dt * 1.7);
     pageScatterK += (pageScatterTarget - pageScatterK) * Math.min(1, dt * 1.7);
-    if (introPlaying) introElapsed += dt * 1000;
+    if (introPlaying) {
+      if (musicOn && !musicPaused) introElapsed = musicIntroMs();
+      else if (!musicOn) introElapsed += dt * 1000;
+      /* musicOn && musicPaused：画面停在暂停的这一拍 */
+    }
     computeIntro();
     updateIntro();
     /* 镜头感：开场缓慢推近 1.0→1.085 再回落，平时呼吸微动 */
     var camZoom = introPlaying
-      ? 1 + 0.085 * sstep(600, 9500, introElapsed) * (1 - sstep(21500, 29500, introElapsed)) + 0.004 * (0.5 + 0.5 * Math.sin(now * 0.00045))
+      ? 1 + 0.085 * sstep(800, 9600, introElapsed) * (1 - sstep(22400, 28800, introElapsed)) + 0.004 * (0.5 + 0.5 * Math.sin(now * 0.00045))
       : 1.008 + 0.005 * (0.5 + 0.5 * Math.sin(now * 0.00045));
     ctx.save();
     ctx.translate(cx, cy); ctx.scale(camZoom, camZoom); ctx.translate(-cx, -cy);
@@ -3359,9 +3623,12 @@
     img.src = url;
   });
   function openForm() { openOverlay("formWrap"); }
+  function giftColor(g) { return g.photo ? "#f2c94c" : (GIFT_TYPES[g.type].col || "#f2c94c"); }
   function flyGift(g, target) {
     var el = document.createElement("div");
     el.className = "flyGift";
+    var gCol = giftColor(g);
+    el.style.filter = "drop-shadow(0 0 14px " + gCol + ")";
     if (g.photo) {
       var img = document.createElement("img");
       img.src = g.photo; img.alt = "";
@@ -3379,12 +3646,12 @@
     var trailTimer = setInterval(function () {
       ticks++;
       var rect = el.getBoundingClientRect();
-      burstDust(rect.left + rect.width / 2, rect.top + rect.height / 2);
-      if (ticks > 7) clearInterval(trailTimer);
-    }, 105);
+      burstDust(rect.left + rect.width / 2, rect.top + rect.height / 2, gCol, 16);
+      if (ticks > 10) clearInterval(trailTimer);
+    }, 85);
     setTimeout(function () {
       el.remove();
-      burstDust(target.x, target.y);
+      burstDust(target.x, target.y, gCol, 48);
       spawnHeartRain(8);
     }, 1010);
   }
@@ -3419,7 +3686,8 @@
     msgCount.textContent = "0 / 100";
     var p = projectGift(g);
     flyGift(g, p);
-    burstDust(p.x, p.y);
+    burstDust(p.x, p.y, giftColor(g), 40);
+    nudgeColor(); /* 整体色调跟着礼物飞入一起换 */
     if (gifts.length % 5 !== 0) showToast(name + " 的礼物挂上树啦");
     if (gifts.length % 5 === 0) {
       burstDust(starScreen.x, starScreen.y);
@@ -3580,7 +3848,9 @@
   var autoColorBtn = document.getElementById("autoColorBtn");
   var autoColorHint = document.getElementById("autoColorHint");
   function updateThemeUi() {
-    themeName.textContent = THEMES[themeIdx].name + (autoColor ? " · 自动轮换" : "");
+    themeName.textContent = (introPlaying && autoColor)
+      ? colorStageName + " · 跟着动画变色"
+      : THEMES[themeIdx].name + (autoColor ? " · 跟着动画变色" : "");
     themeBar.querySelectorAll(".themeDot").forEach(function (d, di) {
       d.classList.toggle("active", di === themeIdx);
     });
@@ -3589,13 +3859,16 @@
     autoColor = on;
     autoColorBtn.classList.toggle("on", on);
     autoColorBtn.setAttribute("aria-checked", on ? "true" : "false");
-    autoColorHint.textContent = on ? "约20秒换一色调" : "已固定当前主题";
-    if (!on) { /* 关掉就冻结在当前颜色，不漂移也不跳变；再打开从原地接着轮换 */
+    autoColorHint.textContent = on ? "跟着动画一起变色" : "已固定当前主题";
+    colorSeg = null; nextBeatAt = 0;
+    if (!on) { /* 关掉就冻结在当前颜色，不漂移也不跳变 */
       target = {
         colors: cur.colors.map(function (c) { return c.slice(); }),
         neb: cur.neb.map(function (c) { return c.slice(); }),
         star: cur.star.slice()
       };
+    } else if (!introPlaying) {
+      startMainSegment(performance.now()); /* 打开就从当前颜色接着跟动画换，不跳色 */
     }
     updateThemeUi();
   }
@@ -3608,68 +3881,272 @@
     b.style.background = "linear-gradient(135deg," + theme.colors[0] + " 0 26%," + theme.colors[1] + " 34% 52%," + theme.colors[2] + " 58% 74%," + theme.colors[3] + " 80% 90%," + theme.colors[4] + " 100%)";
     b.addEventListener("click", function () {
       /* 手动选一套就固定它（自动变色随之关掉，开关状态同步）；
-         再打开自动变色时从这套接着轮换，不跳色 */
+         先关自动再设目标色，否则冻结逻辑会把目标覆盖掉 */
+      if (autoColor) setAutoColor(false);
       themeIdx = idx;
-      autoPhase = idx;
       target = paletteOf(theme);
-      if (autoColor) setAutoColor(false); else updateThemeUi();
+      updateThemeUi();
       burstDust(starScreen.x, starScreen.y);
     });
     themeBar.appendChild(b);
   });
   setAutoColor(autoColor); /* 同步开关初始状态（减动效时为关） */
 
-  /* ---------- 圣诞铃声（WebAudio 合成，离线可用） ---------- */
-  var audioCtx = null, soundOn = false, soundTimer = 0;
+  /* ---------- 背景音乐：原创配乐（现场合成）/ 用我的音乐（本地文件） ----------
+     统一时钟卡点：75 BPM，一拍 800ms、一小节 3.2 秒。开场阶段、文案、
+     烟花、颜色渐变都对齐小节重拍；音乐播放时开场时间轴直接由音乐进度
+     驱动（暂停音乐 = 画面停在这一拍，重播 = 音乐与画面一起从头）。
+     原创配乐为同风格抒情钢琴/八音盒旋律，现场合成，不含任何原曲音频。 */
+  var BEAT_MS = 800, STEP_MS = 400, INTRO_MS = 30400;
+  var audioCtx = null, masterGain = null;
+  var musicOn = false, musicPaused = false, musicMode = "synth"; /* synth 原创 / custom 本地 */
+  var musicName = "";
+  var synthStartCtx = 0, synthNextStep = 0, synthTimer = 0;
+  var pausedSongMs = 0, pausedAtMs = 0;
+  var customAudio = document.getElementById("customAudio");
+  var musicInput = document.getElementById("musicInput");
+  var customUrl = null;
   var soundBtn = document.getElementById("soundBtn");
-  var MELODY = [
-    [659, 1], [659, 1], [659, 2], [659, 1], [659, 1], [659, 2],
-    [659, 1], [784, 1], [523, 1.5], [587, 0.5], [659, 4],
-    [698, 1], [698, 1], [698, 1.5], [698, 0.5], [659, 1], [659, 1], [659, 0.5], [659, 0.5],
-    [659, 1], [587, 1], [587, 1], [659, 1], [587, 2], [784, 2]
+  var musicBtn = document.getElementById("musicBtn");
+  var musicStatus = document.getElementById("musicStatus");
+  /* 原创旋律：Am–F–C–G 四小节循环两遍，八分音符步进（midi 音高，0 休止） */
+  var CHORDS = [
+    { bass: 45, tones: [57, 60, 64, 69] },  /* Am */
+    { bass: 41, tones: [53, 57, 60, 65] },  /* F */
+    { bass: 36, tones: [48, 55, 60, 64] },  /* C */
+    { bass: 43, tones: [55, 59, 62, 67] }   /* G */
   ];
-  function bell(freq, when, dur) {
+  var MELODY_STEPS = [
+    76,0,72,71,69,0,67,69,  69,0,65,67,69,72,0,71,
+    72,0,67,69,71,72,74,0,  71,0,67,69,71,0,69,67,
+    69,0,76,74,72,71,69,0,  77,0,76,74,72,69,0,67,
+    76,0,74,72,71,72,0,74,  71,0,0,69,67,69,0,0
+  ];
+  var ARP_PATTERN = [0, 1, 2, 3, 2, 1, 2, 3];
+  function midiFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+  function ensureAudio() {
+    if (audioCtx) return true;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    audioCtx = new AC();
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = 0.9;
+    /* 一点回声空间感，回忆感 */
+    var delay = audioCtx.createDelay(1); delay.delayTime.value = 0.3;
+    var fb = audioCtx.createGain(); fb.gain.value = 0.24;
+    var wet = audioCtx.createGain(); wet.gain.value = 0.16;
+    masterGain.connect(audioCtx.destination);
+    masterGain.connect(delay); delay.connect(fb); fb.connect(delay);
+    delay.connect(wet); wet.connect(audioCtx.destination);
+    return true;
+  }
+  function pianoNote(midi, when, vol, dur) {
+    var f = midiFreq(midi);
     var o1 = audioCtx.createOscillator(), o2 = audioCtx.createOscillator();
     var g = audioCtx.createGain(), g2 = audioCtx.createGain();
-    o1.type = "sine"; o1.frequency.value = freq;
-    o2.type = "sine"; o2.frequency.value = freq * 2.76;
-    g2.gain.value = 0.18;
+    var flt = audioCtx.createBiquadFilter();
+    o1.type = "triangle"; o1.frequency.value = f;
+    o2.type = "sine"; o2.frequency.value = f * 2;
+    g2.gain.value = 0.32;
+    flt.type = "lowpass"; flt.frequency.value = Math.min(5200, f * 7);
     g.gain.setValueAtTime(0, when);
-    g.gain.linearRampToValueAtTime(0.16, when + 0.012);
+    g.gain.linearRampToValueAtTime(vol, when + 0.008);
     g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
-    o1.connect(g); o2.connect(g2); g2.connect(g);
-    g.connect(audioCtx.destination);
+    o1.connect(flt); o2.connect(g2); g2.connect(flt);
+    flt.connect(g); g.connect(masterGain);
     o1.start(when); o2.start(when);
     o1.stop(when + dur + 0.05); o2.stop(when + dur + 0.05);
   }
-  function playMelody() {
-    if (!soundOn || !audioCtx) return;
-    var beat = 0.34, t0 = audioCtx.currentTime + 0.06, acc = 0;
-    MELODY.forEach(function (n) {
-      bell(n[0], t0 + acc * beat, Math.max(0.5, n[1] * beat * 1.6));
-      acc += n[1];
-    });
-    soundTimer = setTimeout(playMelody, acc * beat * 1000 + 900);
+  function musicBoxNote(midi, when, vol) {
+    var f = midiFreq(midi);
+    var o1 = audioCtx.createOscillator(), o2 = audioCtx.createOscillator();
+    var g = audioCtx.createGain(), g2 = audioCtx.createGain();
+    o1.type = "sine"; o1.frequency.value = f;
+    o2.type = "sine"; o2.frequency.value = f * 3.01;
+    g2.gain.value = 0.22;
+    g.gain.setValueAtTime(0, when);
+    g.gain.linearRampToValueAtTime(vol, when + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + 2.3);
+    o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(masterGain);
+    o1.start(when); o2.start(when);
+    o1.stop(when + 2.4); o2.stop(when + 2.4);
   }
-  soundBtn.addEventListener("click", function () {
-    if (!audioCtx) {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      audioCtx = new AC();
+  function scheduleStep(step, when) {
+    var bar = (step >> 3) % 8, inBar = step % 8;
+    var chord = CHORDS[bar % 4];
+    if (inBar === 0) { /* 小节重拍：低音 + 柔和铺底，与画面阶段切换同拍 */
+      pianoNote(chord.bass, when, 0.2, 3.1);
+      pianoNote(chord.tones[0], when, 0.055, 3.1);
+      pianoNote(chord.tones[2], when, 0.045, 3.1);
     }
+    pianoNote(chord.tones[ARP_PATTERN[inBar]], when, inBar % 2 === 0 ? 0.085 : 0.06, 1.7);
+    var mel = MELODY_STEPS[step % 64];
+    if (mel) musicBoxNote(mel, when, 0.17);
+  }
+  function synthScheduler() {
+    if (!audioCtx || musicMode !== "synth" || !musicOn || musicPaused) return;
+    while (synthStartCtx + synthNextStep * (STEP_MS / 1000) < audioCtx.currentTime + 0.14) {
+      scheduleStep(synthNextStep, synthStartCtx + synthNextStep * (STEP_MS / 1000));
+      synthNextStep++;
+    }
+  }
+  function startSynthAt(posMs) {
+    if (!ensureAudio()) return false;
     if (audioCtx.state === "suspended") audioCtx.resume();
-    soundOn = !soundOn;
-    soundBtn.classList.toggle("on", soundOn);
-    soundBtn.textContent = soundOn ? "♪ 停止铃声" : "♪ 播放铃声";
-    soundBtn.setAttribute("aria-label", soundOn ? "停止圣诞铃声" : "播放圣诞铃声");
-    if (soundOn) playMelody();
-    else clearTimeout(soundTimer);
+    synthStartCtx = audioCtx.currentTime + 0.09 - posMs / 1000;
+    synthNextStep = Math.ceil(posMs / STEP_MS);
+    clearInterval(synthTimer);
+    synthScheduler();
+    synthTimer = setInterval(synthScheduler, 30);
+    return true;
+  }
+  function stopSynth() { clearInterval(synthTimer); synthTimer = 0; }
+  /* 歌曲进度（ms）：合成看音频时钟，本地歌看播放进度 */
+  function songPosMs() {
+    if (musicMode === "custom") return (customAudio.currentTime || 0) * 1000;
+    if (!audioCtx) return 0;
+    return Math.max(0, (audioCtx.currentTime - synthStartCtx) * 1000);
+  }
+  /* 开场时间轴位置：本地歌太短时把开场摊满整首歌，阶段仍按进度卡点 */
+  function musicIntroMs() {
+    if (musicMode === "custom") {
+      var d = customAudio.duration;
+      if (d && isFinite(d) && d < 34) return (customAudio.currentTime / d) * INTRO_MS;
+      return (customAudio.currentTime || 0) * 1000;
+    }
+    return songPosMs();
+  }
+  function seekMusic(introMs) {
+    if (!musicOn) return;
+    if (musicMode === "custom") {
+      var d = customAudio.duration;
+      try {
+        customAudio.currentTime = (d && isFinite(d) && d < 34)
+          ? (introMs / INTRO_MS) * d : introMs / 1000;
+      } catch (e) { /* 元数据未就绪时忽略 */ }
+    } else if (!musicPaused) {
+      startSynthAt(introMs);
+    } else {
+      pausedSongMs = introMs;
+    }
+  }
+  /* 当前拍位（连续）：彩灯呼吸/光丝脉冲/心跳都读它，跟节拍走；
+     暂停时视觉按同速继续，不僵住，但开场时间轴停在暂停点 */
+  function beatPosAt(now) {
+    if (!musicOn) return now / BEAT_MS;
+    if (musicPaused) return (pausedSongMs + (now - pausedAtMs)) / BEAT_MS;
+    return songPosMs() / BEAT_MS;
+  }
+  function updateMusicUi() {
+    var label, status;
+    if (!musicOn) {
+      label = "♪ 配乐";
+      status = musicMode === "custom" ? ("我的音乐 · " + musicName) : "原创配乐 · 未播放";
+    } else if (musicPaused) {
+      label = "▶ 继续";
+      status = (musicMode === "custom" ? "我的音乐 · " : "原创配乐 · ") + "已暂停，画面停在这一拍";
+    } else {
+      label = musicMode === "custom" ? "❚❚ 我的音乐" : "❚❚ 配乐中";
+      status = musicMode === "custom"
+        ? ("正在播放 · " + musicName + " · 画面跟着它走")
+        : "原创配乐播放中 · 画面卡着节拍走";
+    }
+    musicBtn.textContent = label;
+    musicBtn.classList.toggle("on", musicOn && !musicPaused);
+    soundBtn.textContent = (musicOn && musicMode === "synth")
+      ? (musicPaused ? "▶ 继续配乐" : "❚❚ 暂停配乐") : "♪ 原创配乐";
+    soundBtn.classList.toggle("on", musicOn && musicMode === "synth" && !musicPaused);
+    soundBtn.setAttribute("aria-label", soundBtn.textContent);
+    musicStatus.textContent = status;
+  }
+  function startMusic() {
+    var pos = introPlaying ? introElapsed : 0;
+    if (musicMode === "custom") {
+      seekMusic(pos);
+      var pr = customAudio.play();
+      if (pr && pr.catch) pr.catch(function () { showToast("这首歌放不出来，换个文件试试"); });
+    } else {
+      if (!startSynthAt(pos)) { showToast("这台设备不支持合成配乐"); return; }
+    }
+    musicOn = true; musicPaused = false;
+    if (!introPlaying) nudgeColor();
+    updateMusicUi();
+  }
+  function pauseMusic() {
+    pausedSongMs = songPosMs();
+    pausedAtMs = performance.now();
+    musicPaused = true;
+    if (musicMode === "custom") customAudio.pause();
+    else if (audioCtx && audioCtx.state === "running") audioCtx.suspend();
+    updateMusicUi();
+  }
+  function resumeMusic() {
+    musicPaused = false;
+    if (musicMode === "custom") {
+      var pr = customAudio.play();
+      if (pr && pr.catch) pr.catch(function () {});
+    } else if (audioCtx) {
+      audioCtx.resume();
+      startSynthAt(pausedSongMs); /* 暂停期间跳过/定位过也从新拍位接着走 */
+    }
+    updateMusicUi();
+  }
+  function toggleMusic() {
+    if (!musicOn) startMusic();
+    else if (musicPaused) resumeMusic();
+    else pauseMusic();
+  }
+  musicBtn.addEventListener("click", toggleMusic);
+  soundBtn.addEventListener("click", function () {
+    if (musicMode !== "synth") { /* 从本地歌切回原创配乐，接当前画面位置 */
+      customAudio.pause();
+      musicMode = "synth"; musicOn = false; musicPaused = false;
+      startMusic();
+    } else toggleMusic();
   });
+  function pickMyMusic() { musicInput.click(); }
+  document.getElementById("myMusicBtn").addEventListener("click", pickMyMusic);
+  document.getElementById("dressMyMusicBtn").addEventListener("click", pickMyMusic);
+  musicInput.addEventListener("change", function () {
+    var file = musicInput.files && musicInput.files[0];
+    musicInput.value = "";
+    if (!file) return;
+    if (customUrl) URL.revokeObjectURL(customUrl);
+    customUrl = URL.createObjectURL(file);
+    customAudio.src = customUrl;
+    musicMode = "custom";
+    musicName = file.name.replace(/\.[^.]+$/, "").slice(0, 24);
+    stopSynth();
+    if (audioCtx && audioCtx.state === "running") audioCtx.suspend();
+    musicOn = true; musicPaused = false;
+    startIntro();           /* 画面从头，跟着这首歌走 */
+    customAudio.currentTime = 0;
+    var pr = customAudio.play();
+    if (pr && pr.catch) pr.catch(function () { showToast("这首歌放不出来，换个文件试试"); });
+    showToast("画面会跟着这首歌走");
+    updateMusicUi();
+  });
+  /* 重播开场：音乐同步从头（暂停状态也恢复播放） */
+  function syncMusicReplay() {
+    if (!musicOn) return;
+    musicPaused = false;
+    seekMusic(0);
+    if (musicMode === "custom") {
+      var pr = customAudio.play();
+      if (pr && pr.catch) pr.catch(function () {});
+    } else if (audioCtx) {
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      startSynthAt(0);
+    }
+    updateMusicUi();
+  }
+  updateMusicUi();
 
   /* ---------- 跳过按钮 / 树下祝福轮播 / 庆祝大字 ---------- */
   document.getElementById("skipBtn").addEventListener("click", function () {
     if (!introPlaying) return;
     finishIntro();
+    seekMusic(INTRO_MS);
     burstDust(starScreen.x, starScreen.y);
     spawnHeartRain(20);
     launchFirework(W * 0.5, H * 0.24, "peony");
@@ -3730,6 +4207,7 @@
     }, 130);
   }
   function showBlessingForm() {
+    nudgeColor(); /* 每换一种祝福形式，色调跟着一起换 */
     /* 六种形式轮换：淡入 / 打字机 / 竖排书法 / 弹幕 / 贺卡翻页 / 粒子聚字。
        前两种在标题组内（树下区）；后四种各占自己的安全区，标题组整体淡出避让 */
     var mode = blessingIdx % 6;
@@ -3760,9 +4238,9 @@
       verticalEl.classList.add("show");
     } else if (mode === 3) {
       /* 顶部空白带三条固定车道，标题淡出后依次出发，下一形式前全部走完 */
-      spawnDanmaku(line, 380, 116, token);
-      spawnDanmaku(BLESSING_LINES[(blessingIdx + 2) % BLESSING_LINES.length], 1080, 146, token);
-      spawnDanmaku(BLESSING_LINES[(blessingIdx + 4) % BLESSING_LINES.length], 1780, 176, token);
+      spawnDanmaku(line, 380, 134, token);
+      spawnDanmaku(BLESSING_LINES[(blessingIdx + 2) % BLESSING_LINES.length], 1080, 164, token);
+      spawnDanmaku(BLESSING_LINES[(blessingIdx + 4) % BLESSING_LINES.length], 1780, 194, token);
     } else if (mode === 4) {
       blessingCardText.textContent = line;
       blessingCard.classList.add("show");
@@ -3786,7 +4264,7 @@
       if (introPlaying || currentPage !== "blessing" || anyOverlayOpen() || showRunning) return;
       if (document.body.classList.contains("celebrating") || document.body.classList.contains("toasting")) return;
       showBlessingForm();
-    }, 5600);
+    }, 6400); /* 两小节换一种祝福形式，与配乐同拍 */
   }
   var celebrateEl = document.getElementById("celebrateText"), celebrateTimer = 0;
   function showCelebration(big, small) {
@@ -3810,11 +4288,13 @@
     closeOverlay("formWrap"); closeOverlay("viewWrap");
     sheetDim.classList.remove("open");
     startIntro();
+    syncMusicReplay(); /* 音乐与画面一起从头 */
   }
   document.getElementById("replayBtn").addEventListener("click", replayIntro);
   document.getElementById("dressReplayBtn").addEventListener("click", replayIntro);
   var scatterBtn = document.getElementById("scatterBtn");
   scatterBtn.addEventListener("click", function () {
+    nudgeColor(); /* 散开/聚合的同时换色调 */
     manualScatterTarget = manualScatterTarget ? 0 : 1;
     scatterBtn.textContent = manualScatterTarget ? "聚合成树" : "散开成星云";
     if (!manualScatterTarget) setTimeout(function () { burstDust(starScreen.x, starScreen.y); }, 750);
@@ -3861,7 +4341,7 @@
     var off = document.createElement("canvas");
     off.width = 360; off.height = 100;
     var octx = off.getContext("2d");
-    octx.font = "700 66px \"STKaiti\", \"KaiTi\", serif";
+    octx.font = "600 66px \"KaiTi\", \"STKaiti\", \"楷体\", serif";
     octx.textAlign = "center"; octx.textBaseline = "middle";
     octx.fillStyle = "#fff";
     octx.fillText(text, 180, 52);
@@ -3891,6 +4371,7 @@
   var showBtn = document.getElementById("showBtn");
   showBtn.addEventListener("click", function () {
     if (showRunning || introPlaying) return;
+    nudgeColor(); /* 烟花秀倒计时开始就换色调 */
     clearBlessingForms();
     hideToast();
     digitParts = [];
@@ -3944,9 +4425,10 @@
     clearBlessingForms();
     syncPageClasses();
     if (page === "blessing") {
-      showBlessingForm();
+      showBlessingForm(); /* 内部 nudgeColor，颜色跟着祝福形式一起换 */
       startBlessingCarousel();
     } else {
+      nudgeColor(); /* 切界面动画的同时换色调 */
       clearInterval(blessingTimer);
       pageHeartTarget = 0;
       pageScatterTarget = 0;
