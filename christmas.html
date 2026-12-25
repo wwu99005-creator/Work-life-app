@@ -10,7 +10,7 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; }
   body {
-    margin: 0; overflow: hidden; background: #02040c; color: #fff6ec;
+    margin: 0; overflow: hidden; background: #101c42; color: #fff6ec;
     font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
     --accent: #f0abfc; --accent-deep: #c026d3;
     padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
@@ -1403,6 +1403,8 @@
   #sceneTag { opacity: .72; }
   .sceneScript { font-size: 14px; }
   .sceneName { font-size: 13px; }
+  /* 树顶大阴影去掉：全屏暗角/顶部压暗层彻底移除，树顶和树后背景明亮干净，不再遮挡视野 */
+  #vignette { background: none !important; }
 </style>
 </head>
 <body class="intro page-tree">
@@ -2542,16 +2544,16 @@
 
   /* ---------- 背景场景：雪林微灯 / 冰湖倒影 / 极光之夜 / 玫瑰星河 ---------- */
   var SCENES = [
-    { name: "雪林微灯", sky: ["#02040f", "#071228", "#10234a", "#26204e", "#181436"],
+    { name: "雪林微灯", sky: ["#101c42", "#1a2c5e", "#243a72", "#342c60", "#221c46"],
       neb: [[140, 74, 116], [40, 110, 118]], aurora: 0.85, auroraDyn: 0.9, dusk: "220,130,80", town: 0.16,
       mtnFar: "rgba(48,66,108,0.38)", mtnNear: "rgba(22,38,66,0.66)", houses: 4, lake: false, starDust: 0 },
-    { name: "冰湖倒影", sky: ["#010612", "#051630", "#0d2a52", "#163a63", "#102a44"],
+    { name: "冰湖倒影", sky: ["#0a1f45", "#123262", "#1a4478", "#224c7e", "#183a5c"],
       neb: [[64, 96, 160], [40, 132, 150]], aurora: 1, auroraDyn: 1, dusk: "110,170,220", town: 0.04,
       mtnFar: "rgba(60,86,132,0.42)", mtnNear: "rgba(20,42,76,0.74)", houses: 0, lake: true, starDust: 60 },
-    { name: "极光之夜", sky: ["#01101a", "#04202f", "#08303f", "#0f3642", "#0a2438"],
+    { name: "极光之夜", sky: ["#082a3c", "#0d3d50", "#124a5c", "#1a5462", "#123c50"],
       neb: [[40, 150, 120], [56, 116, 186]], aurora: 1.6, auroraDyn: 1.45, dusk: "80,200,170", town: 0.03,
       mtnFar: "rgba(36,78,96,0.4)", mtnNear: "rgba(14,46,60,0.72)", houses: 2, lake: false, starDust: 40 },
-    { name: "玫瑰星河", sky: ["#10061e", "#22102f", "#3a1a42", "#4a2247", "#2c1636"],
+    { name: "玫瑰星河", sky: ["#2a1442", "#3e1e54", "#522862", "#643464", "#40244e"],
       neb: [[186, 84, 130], [128, 72, 170]], aurora: 0.45, auroraDyn: 0.5, dusk: "226,140,130", town: 0.1,
       mtnFar: "rgba(84,54,98,0.4)", mtnNear: "rgba(46,30,64,0.68)", houses: 4, lake: false, starDust: 240 }
   ];
@@ -2604,15 +2606,15 @@
     b.globalCompositeOperation = "lighter";
     /* 粉紫夜空斜向晕染：左上玫瑰粉 → 中央紫罗兰 → 右下靛蓝，树后夜空有了颜色层次 */
     var skyWash = b.createLinearGradient(0, 0, W, H * 0.78);
-    skyWash.addColorStop(0, "rgba(216,104,168,0.13)");
-    skyWash.addColorStop(0.42, "rgba(146,92,204,0.1)");
+    skyWash.addColorStop(0, "rgba(216,104,168,0.18)");
+    skyWash.addColorStop(0.42, "rgba(146,92,204,0.14)");
     skyWash.addColorStop(0.74, "rgba(84,86,190,0.07)");
     skyWash.addColorStop(1, "rgba(52,64,150,0)");
     b.fillStyle = skyWash; b.fillRect(0, 0, W, H * 0.82);
     /* 树后玫瑰紫光晕：给绿树一道柔和背光轮廓，主体从夜空里浮出来（不压树顶） */
     var halo = b.createRadialGradient(cx, cy - unit * 0.12, 0, cx, cy - unit * 0.12, unit * 1.42);
-    halo.addColorStop(0, "rgba(238,150,196,0.13)");
-    halo.addColorStop(0.52, "rgba(176,116,214,0.08)");
+    halo.addColorStop(0, "rgba(238,150,196,0.22)");
+    halo.addColorStop(0.52, "rgba(176,116,214,0.13)");
     halo.addColorStop(1, "rgba(140,100,210,0)");
     b.fillStyle = halo;
     b.beginPath(); b.arc(cx, cy - unit * 0.12, unit * 1.42, 0, Math.PI * 2); b.fill();
@@ -3240,20 +3242,11 @@
       }
       ctx.globalCompositeOperation = "source-over";
     }
-    /* 最近层松枝：顶部两角 + 底部两角，推近时明显放大、横移跟 1.6 倍快速掠过，
-       与远山慢移形成强烈的近—远速度差；底部枝桠更暗更虚，像贴着镜头 */
+    /* 顶部两角的松枝剪影已去掉：那片暗影压在树顶上方遮挡视野，树顶天空保持干净明亮。
+       只留底部两角枝桠作近景纵深，推近时放大、横移快速掠过，与远山慢移形成速度差 */
     var bw = Math.min(W * 0.68, 390) * (1 + 0.4 * camDepth), bh = bw * 220 / 360;
     var sway = Math.sin(now * 0.0005) * 0.012;
     var fpx = -camParX * 2.05, fpy = -camParY * 1.6;
-    ctx.globalAlpha = 0.92 * (0.35 + 0.65 * IST.nightK);
-    ctx.save();
-    ctx.translate(-bw * 0.16 + fpx, -bh * 0.34 + fpy); ctx.rotate(sway);
-    ctx.drawImage(branchSprite, 0, 0, bw, bh);
-    ctx.restore();
-    ctx.save();
-    ctx.translate(W + bw * 0.16 + fpx, -bh * 0.34 + fpy); ctx.scale(-1, 1); ctx.rotate(-sway);
-    ctx.drawImage(branchSprite, 0, 0, bw, bh);
-    ctx.restore();
     if (perf.level < 2) {
       var bw2 = bw * 1.32, bh2 = bw2 * 220 / 360;
       ctx.globalAlpha = 0.64 * (0.3 + 0.7 * IST.nightK);
