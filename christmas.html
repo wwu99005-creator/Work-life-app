@@ -1387,6 +1387,8 @@
   /* 代码装饰只在开场出现（贴左上），进主界面就退场，不常驻占顶部 */
   #codeDeco { top: calc(14px + env(safe-area-inset-top, 0px)); opacity: .5; }
   body:not(.intro) #codeDeco { opacity: 0 !important; }
+  /* 左上代码块遮挡视野，彻底去掉（元素保留供开场逻辑引用，不再显示） */
+  #codeDeco { display: none !important; }
   #skipBtn { background: rgba(8,12,28,.4); border-color: rgba(220,228,246,.22); }
   /* 导航变小后，面板/弹窗/提示整体上移，画面多让出一条 */
   .pagePanel, #listSheet { top: calc(52px + env(safe-area-inset-top, 0px)); }
@@ -2600,6 +2602,45 @@
     townGlow.addColorStop(1, "rgba(255,170,90,0)");
     b.fillStyle = townGlow; b.fillRect(0, 0, W, H); /* 全幅填充，径向渐变自身衰减，不留横向裁切边 */
     b.globalCompositeOperation = "lighter";
+    /* 粉紫夜空斜向晕染：左上玫瑰粉 → 中央紫罗兰 → 右下靛蓝，树后夜空有了颜色层次 */
+    var skyWash = b.createLinearGradient(0, 0, W, H * 0.78);
+    skyWash.addColorStop(0, "rgba(216,104,168,0.13)");
+    skyWash.addColorStop(0.42, "rgba(146,92,204,0.1)");
+    skyWash.addColorStop(0.74, "rgba(84,86,190,0.07)");
+    skyWash.addColorStop(1, "rgba(52,64,150,0)");
+    b.fillStyle = skyWash; b.fillRect(0, 0, W, H * 0.82);
+    /* 树后玫瑰紫光晕：给绿树一道柔和背光轮廓，主体从夜空里浮出来（不压树顶） */
+    var halo = b.createRadialGradient(cx, cy - unit * 0.12, 0, cx, cy - unit * 0.12, unit * 1.42);
+    halo.addColorStop(0, "rgba(238,150,196,0.13)");
+    halo.addColorStop(0.52, "rgba(176,116,214,0.08)");
+    halo.addColorStop(1, "rgba(140,100,210,0)");
+    b.fillStyle = halo;
+    b.beginPath(); b.arc(cx, cy - unit * 0.12, unit * 1.42, 0, Math.PI * 2); b.fill();
+    /* 两侧星云絮：粉/紫/青三色云团只聚在画面两侧，中央树顶上方保持干净 */
+    var nebSeed = 53;
+    function nrand() { nebSeed = (nebSeed * 16807) % 2147483647; return nebSeed / 2147483647; }
+    var nebClusters = [
+      [0.05, 0.17, 232, 120, 180], [0.13, 0.34, 150, 100, 220], [0.04, 0.5, 84, 196, 188],
+      [0.95, 0.2, 150, 104, 224], [0.9, 0.38, 232, 126, 176], [0.96, 0.55, 96, 170, 214],
+      [0.16, 0.62, 206, 110, 186], [0.85, 0.66, 140, 96, 214]
+    ];
+    for (var nc = 0; nc < nebClusters.length; nc++) {
+      var clx = nebClusters[nc][0] * W, cly = nebClusters[nc][1] * H;
+      for (var puff = 0; puff < 7; puff++) {
+        var pfx = clx + (nrand() - 0.5) * W * 0.17;
+        var pfy = cly + (nrand() - 0.5) * H * 0.075;
+        var pfr = W * (0.07 + nrand() * 0.1);
+        var pfa = 0.028 + nrand() * 0.04;
+        var pfg = b.createRadialGradient(pfx, pfy, 0, pfx, pfy, pfr);
+        var pfc = nebClusters[nc][2] + "," + nebClusters[nc][3] + "," + nebClusters[nc][4];
+        pfg.addColorStop(0, "rgba(" + pfc + "," + pfa.toFixed(3) + ")");
+        pfg.addColorStop(1, "rgba(" + pfc + ",0)");
+        b.fillStyle = pfg;
+        b.save(); b.translate(pfx, pfy); b.scale(1, 0.52); b.translate(-pfx, -pfy);
+        b.beginPath(); b.arc(pfx, pfy, pfr, 0, Math.PI * 2); b.fill();
+        b.restore();
+      }
+    }
     var j;
     for (j = 0; j < nebBlobs.length; j++) {
       var nb = nebBlobs[j];
@@ -2621,12 +2662,14 @@
         var steps = 26;
         for (var s2 = 0; s2 <= steps; s2++) {
           var px = (s2 / steps) * (W + 80) - 40;
-          var py = baseY + Math.sin(s2 / steps * 4.4 + band * 1.3) * amp + Math.sin(s2 / steps * 9 + band) * 7;
+          var py = baseY + Math.sin(s2 / steps * 4.4 + band * 1.3) * amp + Math.sin(s2 / steps * 9 + band) * 7
+                 - Math.sin(s2 / steps * Math.PI) * H * 0.062; /* 中央拱起，极光从两侧垂落，不压树顶 */
           if (s2 === 0) b.moveTo(px, py); else b.lineTo(px, py);
         }
         for (var s3 = steps; s3 >= 0; s3--) {
           var qx = (s3 / steps) * (W + 80) - 40;
-          var qy = baseY + Math.sin(s3 / steps * 4.4 + band * 1.3) * amp + Math.sin(s3 / steps * 9 + band) * 7 + thick * (0.5 + pass * 0.55);
+          var qy = baseY + Math.sin(s3 / steps * 4.4 + band * 1.3) * amp + Math.sin(s3 / steps * 9 + band) * 7 + thick * (0.5 + pass * 0.55)
+                 - Math.sin(s3 / steps * Math.PI) * H * 0.062;
           b.lineTo(qx, qy);
         }
         b.closePath();
@@ -2637,9 +2680,9 @@
     /* 极光帘幕竖纹：细密光丝垂落，帘感代替平涂色带 */
     for (var ray = 0; ray < 110; ray++) {
       var rt2 = ray / 110;
-      var rTopY = H * 0.09 + Math.sin(rt2 * 4.4) * 26 + Math.sin(rt2 * 9) * 7;
+      var rTopY = H * 0.09 + Math.sin(rt2 * 4.4) * 26 + Math.sin(rt2 * 9) * 7 - Math.sin(rt2 * Math.PI) * H * 0.062;
       var rLen = H * (0.1 + 0.09 * Math.abs(Math.sin(ray * 2.7)));
-      var rAlpha = (0.016 + 0.032 * Math.abs(Math.sin(ray * 1.93))) * cfg.aurora;
+      var rAlpha = (0.016 + 0.032 * Math.abs(Math.sin(ray * 1.93))) * cfg.aurora * (0.3 + 0.7 * Math.abs(2 * rt2 - 1));
       var rGrad = b.createLinearGradient(0, rTopY, 0, rTopY + rLen);
       rGrad.addColorStop(0, rgba(auroraCols[ray % 3], rAlpha));
       rGrad.addColorStop(1, rgba(auroraCols[ray % 3], 0));
@@ -2701,41 +2744,8 @@
     gg.addColorStop(1, "rgba(240,168,200,0)");
     b.fillStyle = gg;
     b.beginPath(); b.ellipse(cx, groundY, unit * 1.05, unit * 0.22, 0, 0, Math.PI * 2); b.fill();
-    /* 月亮（雪橇从它前面飞过） */
-    var moonX = W * 0.8, moonY = H * 0.135, moonR = Math.min(32, W * 0.082);
-    var mg = b.createRadialGradient(moonX, moonY, 0, moonX, moonY, moonR * 3.2);
-    mg.addColorStop(0, "rgba(220,234,252,0.27)"); mg.addColorStop(1, "rgba(220,234,252,0)");
-    b.fillStyle = mg; b.beginPath(); b.arc(moonX, moonY, moonR * 3.2, 0, Math.PI * 2); b.fill();
+    /* 大月亮与光晕已去掉：树顶上方只留干净夜空、星尘与两侧极光，不再遮挡视野 */
     b.globalCompositeOperation = "source-over";
-    /* 月面：径向明暗 + 柔和月海，不再是平涂圆 */
-    var moonGrad = b.createRadialGradient(moonX - moonR * 0.38, moonY - moonR * 0.42, moonR * 0.1, moonX, moonY, moonR * 1.05);
-    moonGrad.addColorStop(0, "#fbfdff");
-    moonGrad.addColorStop(0.62, "#e6edf6");
-    moonGrad.addColorStop(0.9, "#c3d0e2");
-    moonGrad.addColorStop(1, "#9fb2c9");
-    b.fillStyle = moonGrad; b.beginPath(); b.arc(moonX, moonY, moonR, 0, Math.PI * 2); b.fill();
-    b.save();
-    b.beginPath(); b.arc(moonX, moonY, moonR, 0, Math.PI * 2); b.clip();
-    [[-0.34, -0.2, 0.3], [0.3, 0.34, 0.24], [0.08, -0.44, 0.2], [-0.5, 0.38, 0.22], [0.52, -0.18, 0.18]].forEach(function (m) {
-      var mx2 = moonX + m[0] * moonR, my2 = moonY + m[1] * moonR, mr2 = m[2] * moonR;
-      var mg2 = b.createRadialGradient(mx2, my2, 0, mx2, my2, mr2);
-      mg2.addColorStop(0, "rgba(140,158,188,0.34)");
-      mg2.addColorStop(1, "rgba(140,158,188,0)");
-      b.fillStyle = mg2; b.beginPath(); b.arc(mx2, my2, mr2, 0, Math.PI * 2); b.fill();
-    });
-    var limb = b.createLinearGradient(moonX - moonR, 0, moonX + moonR, 0);
-    limb.addColorStop(0, "rgba(90,110,150,0)");
-    limb.addColorStop(1, "rgba(90,110,150,0.3)");
-    b.fillStyle = limb; b.fillRect(moonX - moonR, moonY - moonR, moonR * 2, moonR * 2);
-    b.restore();
-    /* 薄云擦过月面：两缕横云，月光有了空气感 */
-    [[0.12, 1.9, 0.16], [-0.3, 2.5, 0.11]].forEach(function (cl) {
-      var clg = b.createRadialGradient(moonX, moonY + cl[0] * moonR, 0, moonX, moonY + cl[0] * moonR, moonR * cl[1]);
-      clg.addColorStop(0, "rgba(190,205,235," + cl[2] + ")");
-      clg.addColorStop(1, "rgba(190,205,235,0)");
-      b.fillStyle = clg;
-      b.beginPath(); b.ellipse(moonX, moonY + cl[0] * moonR, moonR * cl[1], moonR * 0.34, -0.06, 0, Math.PI * 2); b.fill();
-    });
     /* 远景雪山：两层低对比 + 大气雾化，越远越淡 */
     var mBase = H * 0.86;
     b.fillStyle = cfg.mtnFar;
@@ -2811,6 +2821,21 @@
       b.beginPath(); b.moveTo(pkx - 13, pky + 15); b.lineTo(pkx, pky); b.lineTo(pkx + 13, pky + 15);
       b.lineTo(pkx + 5, pky + 11); b.lineTo(pkx, pky + 16); b.lineTo(pkx - 6, pky + 10); b.closePath(); b.fill();
     }
+    /* 远山村落微光：两侧山腰散布暖黄小窗点，远景有了人气（避开中央树身） */
+    var vSeed = 211;
+    function vrand() { vSeed = (vSeed * 16807) % 2147483647; return vSeed / 2147483647; }
+    for (var vl = 0; vl < 46; vl++) {
+      var vSide = vl % 2 ? 1 : 0;
+      var vlx = (vSide ? 0.68 + vrand() * 0.3 : 0.02 + vrand() * 0.3) * W;
+      var vly = H * (0.775 + vrand() * 0.075);
+      var vla = 0.3 + vrand() * 0.55;
+      var vlg = b.createRadialGradient(vlx, vly, 0, vlx, vly, 7);
+      vlg.addColorStop(0, "rgba(255,196,116," + (vla * 0.5).toFixed(3) + ")");
+      vlg.addColorStop(1, "rgba(255,196,116,0)");
+      b.fillStyle = vlg; b.beginPath(); b.arc(vlx, vly, 7, 0, Math.PI * 2); b.fill();
+      b.fillStyle = "rgba(255,224,168," + vla.toFixed(3) + ")";
+      b.fillRect(vlx - 1.1, vly - 0.8, 2.2, 1.6);
+    }
     var fog2 = b.createLinearGradient(0, H * 0.8, 0, H * 0.94);
     fog2.addColorStop(0, "rgba(160,176,214,0)");
     fog2.addColorStop(1, "rgba(165,195,235,0.16)");
@@ -2858,6 +2883,20 @@
     warmPool.addColorStop(1, "rgba(255,150,90,0)");
     b.fillStyle = warmPool;
     b.beginPath(); b.ellipse(cx, snowTop + 26, unit * 1.25, 44, 0, 0, Math.PI * 2); b.fill();
+    /* 树下冰面反光：粉金青三色横向碎光条，像冰湖把树光与极光一起映回来 */
+    var iceSeed = 307;
+    function irand() { iceSeed = (iceSeed * 16807) % 2147483647; return iceSeed / 2147483647; }
+    var iceCols = ["255,205,140", "240,150,196", "140,224,206", "168,196,250", "255,226,170"];
+    b.lineCap = "round";
+    for (var ice = 0; ice < 54; ice++) {
+      var iceRow = irand();
+      var iceY = snowTop + 8 + iceRow * (H - snowTop - 14);
+      var iceX = cx + (irand() - 0.5) * unit * (1.1 + iceRow * 1.15);
+      var iceLen = 5 + irand() * 17 * (0.5 + iceRow * 0.7);
+      b.strokeStyle = "rgba(" + iceCols[(irand() * iceCols.length) | 0] + "," + (0.1 + irand() * 0.24).toFixed(3) + ")";
+      b.lineWidth = 1.3;
+      b.beginPath(); b.moveTo(iceX - iceLen, iceY); b.lineTo(iceX + iceLen, iceY); b.stroke();
+    }
     /* 雪丘起伏：柔和的明暗雪包 */
     for (var drift = 0; drift < 7; drift++) {
       var drx = srand() * W, dry = snowTop + 12 + srand() * (H - snowTop - 16);
@@ -4681,9 +4720,12 @@
         var bandA = (0.125 - band * 0.02) * (0.12 + 0.88 * IST.auroraK) * (1 + 0.45 * colorPulse) * sceneCfg().auroraDyn;
         var flowP = ((now * 0.000045 + band * 0.27) % 1 + 1) % 1;
         var grad = b.createLinearGradient(0, 0, W, 0);
-        grad.addColorStop(0, rgba(auroraLive[band], bandA * 0.55));
-        grad.addColorStop(clamp(flowP, 0.02, 0.98), rgba(auroraLive[(band + 1) % 4], bandA));
-        grad.addColorStop(1, rgba(auroraLive[band], bandA * 0.55));
+        /* 两侧浓、中央淡：极光框住画面，不横压树顶；flowP 让亮段缓慢游走 */
+        grad.addColorStop(0, rgba(auroraLive[band], bandA * 0.95));
+        grad.addColorStop(0.26, rgba(auroraLive[(band + 1) % 4], bandA * (0.75 + 0.45 * Math.sin(flowP * Math.PI))));
+        grad.addColorStop(0.5, rgba(auroraLive[band], bandA * 0.16));
+        grad.addColorStop(0.74, rgba(auroraLive[(band + 2) % 4], bandA * (0.75 + 0.45 * Math.cos(flowP * Math.PI))));
+        grad.addColorStop(1, rgba(auroraLive[band], bandA * 0.95));
         b.strokeStyle = grad;
         b.lineWidth = 24 - band * 5;
         b.beginPath();
@@ -4691,7 +4733,8 @@
         for (var q = 0; q <= steps; q++) {
           var px = (q / steps) * (W + 120) - 60;
           var py = baseY + Math.sin(q / steps * 4.2 + now * 0.00034 * (band + 1) + band * 1.4) * (24 + band * 10)
-                 + Math.sin(q / steps * 8.5 - now * 0.0005 + band) * 6;
+                 + Math.sin(q / steps * 8.5 - now * 0.0005 + band) * 6
+                 - Math.sin(q / steps * Math.PI) * H * 0.07; /* 中央拱起让出树顶 */
           if (q === 0) b.moveTo(px, py); else b.lineTo(px, py);
         }
         b.stroke();
@@ -4707,7 +4750,7 @@
   function drawMeteors(dt, now) {
     if (!introPlaying && now > nextMeteorAt) {
       spawnMeteor();
-      nextMeteorAt = now + rand(6000, 13000);
+      nextMeteorAt = now + rand(4500, 9500);
     }
     if (!meteors.length) return;
     ctx.save();
@@ -5124,7 +5167,7 @@
     drawDynamicGlow();
     drawMeteors(dt, now);
     var treeScene = introPlaying || currentPage === "tree";
-    if (treeScene) { drawStringLights(now); if (perf.level < 2) drawRibbons(now); }
+    if (treeScene) { if (perf.level < 2) drawRibbons(now); } /* 顶部灯串已去掉，不再横贯遮挡树顶 */
     if (treeScene) drawSleigh(now, dt);
     if (treeScene) drawDecor(now);
     drawTreeShape(now);
