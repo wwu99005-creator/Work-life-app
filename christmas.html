@@ -15,7 +15,7 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; }
   body {
-    margin: 0; overflow: hidden; background: #000; color: #fff5fa;
+    margin: 0; overflow: hidden; background: #010603; color: #fffaf0;
     font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
     padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
   }
@@ -32,19 +32,19 @@
   #scriptTag .merry {
     display: block; font-family: "Great Vibes", "Snell Roundhand", "Apple Chancery", cursive;
     font-size: clamp(38px, 9.5vw, 84px); line-height: 1.12; color: #fdfbff;
-    text-shadow: 0 0 6px rgba(255,255,255,.65), 0 0 22px rgba(249,168,212,.55), 0 0 54px rgba(192,38,211,.35);
+    text-shadow: 0 0 6px rgba(255,255,255,.65), 0 0 22px rgba(212,175,55,.55), 0 0 54px rgba(184,134,11,.35);
   }
   #scriptTag .to {
     display: block; margin-top: 10px; margin-left: 6px;
     font-family: "KaiTi", "STKaiti", "楷体", "Noto Serif SC", serif; font-weight: 700;
-    font-size: clamp(16px, 4.4vw, 26px); letter-spacing: .14em; color: #fff0f7;
-    text-shadow: 0 0 8px rgba(255,255,255,.5), 0 0 24px rgba(244,114,182,.6);
+    font-size: clamp(16px, 4.4vw, 26px); letter-spacing: .14em; color: #fff6e3;
+    text-shadow: 0 0 8px rgba(255,255,255,.5), 0 0 24px rgba(220,180,80,.6);
   }
   #blessingLine {
     margin: 26px 0 0 6px; max-width: 300px; min-height: 3.4em;
     font-family: "KaiTi", "STKaiti", "楷体", "Noto Serif SC", serif;
-    font-size: clamp(14px, 3.8vw, 18px); line-height: 1.75; letter-spacing: .12em; color: rgba(255,228,243,.92);
-    text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 16px rgba(244,114,182,.45);
+    font-size: clamp(14px, 3.8vw, 18px); line-height: 1.75; letter-spacing: .12em; color: rgba(255,242,214,.92);
+    text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 16px rgba(220,180,80,.45);
     transition: opacity 1.1s ease, filter 1.1s ease, transform 1.1s ease;
   }
   #blessingLine.fade { opacity: 0; filter: blur(5px); transform: translateY(7px); }
@@ -67,14 +67,14 @@
   .giftDot::before {
     content: ""; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px;
     transform: translate(-50%,-50%); border-radius: 50%;
-    background: radial-gradient(circle, #fff 0%, #fbcfe8 45%, rgba(244,114,182,.0) 78%);
-    box-shadow: 0 0 10px 3px rgba(249,168,212,.75), 0 0 22px 6px rgba(217,70,239,.35);
+    background: radial-gradient(circle, #fff 0%, #f3d98b 45%, rgba(220,180,80,.0) 78%);
+    box-shadow: 0 0 10px 3px rgba(212,175,55,.75), 0 0 22px 6px rgba(212,175,55,.35);
     animation: dotPulse 2.8s ease-in-out infinite;
   }
   .giftDot img {
     position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; object-fit: cover;
     transform: translate(-50%,-50%) rotate(-3deg); border: 2px solid #fffdf8; border-bottom-width: 5px; border-radius: 2px;
-    box-shadow: 0 3px 10px rgba(0,0,0,.6), 0 0 14px rgba(249,168,212,.5);
+    box-shadow: 0 3px 10px rgba(0,0,0,.6), 0 0 14px rgba(212,175,55,.5);
   }
   @keyframes dotPulse { 50% { transform: translate(-50%,-50%) scale(1.35); opacity: .75; } }
 
@@ -83,23 +83,23 @@
     position: fixed; left: 50%; z-index: 9; transform: translateX(-50%);
     bottom: calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
     display: flex; gap: 2px; padding: 5px; border-radius: 999px;
-    background: rgba(10,4,16,.55); border: 1px solid rgba(249,168,212,.28);
+    background: rgba(4,20,12,.55); border: 1px solid rgba(212,175,55,.28);
     opacity: 0; transition: opacity .8s ease;
   }
   body.ready #dock { opacity: .92; }
   body.ready.idle #dock { opacity: .32; }
   #dock:hover, #dock:focus-within { opacity: 1 !important; }
   .dockBtn {
-    border: none; background: transparent; color: rgba(255,240,247,.88); cursor: pointer;
+    border: none; background: transparent; color: rgba(255,248,230,.88); cursor: pointer;
     font-family: inherit; font-size: 13.5px; letter-spacing: .18em; text-indent: .18em;
     padding: 9px 15px; border-radius: 999px; transition: background .25s, color .25s, transform .15s;
     white-space: nowrap;
   }
   .dockBtn:active { transform: scale(.94); }
-  .dockBtn:hover { background: rgba(244,114,182,.18); color: #fff; }
+  .dockBtn:hover { background: rgba(34,160,90,.28); color: #fff; }
   .dockBtn .badge {
     display: inline-grid; place-items: center; min-width: 17px; height: 17px; margin-left: 4px; padding: 0 4px;
-    border-radius: 999px; background: #f9a8d4; color: #500724; font-size: 10.5px; font-weight: 700; letter-spacing: 0; text-indent: 0;
+    border-radius: 999px; background: #e8c766; color: #3a2a05; font-size: 10.5px; font-weight: 700; letter-spacing: 0; text-indent: 0;
     vertical-align: 2px;
   }
   @media (max-width: 430px) { .dockBtn { padding: 9px 11px; font-size: 13px; } }
@@ -107,7 +107,7 @@
   #hint {
     position: fixed; left: 0; right: 0; z-index: 5; margin: 0; text-align: center; pointer-events: none;
     bottom: calc(74px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-    font-size: 11.5px; letter-spacing: .3em; text-indent: .3em; color: rgba(255,228,243,.5);
+    font-size: 11.5px; letter-spacing: .3em; text-indent: .3em; color: rgba(255,242,214,.5);
     opacity: 0; transition: opacity 1.4s ease;
   }
   body.ready #hint { opacity: 1; }
@@ -122,9 +122,9 @@
   .sheet {
     width: min(92vw, 430px); max-height: calc(100dvh - 40px); overflow-y: auto; touch-action: pan-y;
     border-radius: 24px; padding: 26px 24px 22px; position: relative;
-    background: linear-gradient(165deg, rgba(38,16,44,.97), rgba(12,6,20,.98) 70%);
-    border: 1px solid rgba(249,168,212,.38);
-    box-shadow: 0 24px 60px rgba(0,0,0,.7), 0 0 42px rgba(217,70,239,.25);
+    background: linear-gradient(165deg, rgba(11,40,25,.97), rgba(4,18,11,.98) 70%);
+    border: 1px solid rgba(212,175,55,.38);
+    box-shadow: 0 24px 60px rgba(0,0,0,.7), 0 0 42px rgba(212,175,55,.25);
     transform: translateY(20px) scale(.96); transition: transform .5s cubic-bezier(.22,1.3,.36,1);
     scrollbar-width: thin;
   }
@@ -132,92 +132,92 @@
   .sheet h2 {
     margin: 0 0 4px; text-align: center; padding: 0 34px;
     font-family: "KaiTi", "STKaiti", "楷体", "Noto Serif SC", serif;
-    font-size: 25px; letter-spacing: .3em; text-indent: .3em; color: #ffe4f3;
-    text-shadow: 0 0 16px rgba(244,114,182,.55);
+    font-size: 25px; letter-spacing: .3em; text-indent: .3em; color: #f7ead0;
+    text-shadow: 0 0 16px rgba(220,180,80,.55);
   }
-  .sheet .sub { margin: 0 0 16px; text-align: center; font-size: 12px; letter-spacing: .22em; color: rgba(251,207,232,.6); }
+  .sheet .sub { margin: 0 0 16px; text-align: center; font-size: 12px; letter-spacing: .22em; color: rgba(205,222,198,.6); }
   .cardX {
     position: absolute; top: 10px; right: 10px; width: 38px; height: 38px; border-radius: 50%;
-    border: none; background: rgba(249,168,212,.14); color: #fbcfe8; font-size: 16px; cursor: pointer;
+    border: none; background: rgba(212,175,55,.14); color: #f3d98b; font-size: 16px; cursor: pointer;
   }
-  .blessGroup { margin: 14px 2px 6px; font-size: 11px; letter-spacing: .4em; color: rgba(251,207,232,.55); }
+  .blessGroup { margin: 14px 2px 6px; font-size: 11px; letter-spacing: .4em; color: rgba(205,222,198,.55); }
   .blessItem {
     margin: 0 0 8px; padding: 12px 16px; border-radius: 16px; text-align: center;
-    border: 1px solid rgba(249,168,212,.22); background: rgba(244,114,182,.07);
+    border: 1px solid rgba(212,175,55,.22); background: rgba(220,180,80,.07);
     font-family: "KaiTi", "STKaiti", "楷体", "Noto Serif SC", serif;
-    font-size: 16.5px; line-height: 1.65; letter-spacing: .08em; color: #fff0f7;
+    font-size: 16.5px; line-height: 1.65; letter-spacing: .08em; color: #fff6e3;
   }
   .listItem {
     display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; cursor: pointer;
-    border: 1px solid rgba(249,168,212,.2); background: rgba(255,255,255,.04); border-radius: 18px;
-    padding: 13px 15px; margin-bottom: 10px; font-family: inherit; color: #fff0f7;
+    border: 1px solid rgba(212,175,55,.2); background: rgba(255,255,255,.04); border-radius: 18px;
+    padding: 13px 15px; margin-bottom: 10px; font-family: inherit; color: #fff6e3;
   }
-  .listItem:active { background: rgba(244,114,182,.13); }
+  .listItem:active { background: rgba(220,180,80,.13); }
   .listItem .liDot { flex: none; width: 9px; height: 9px; margin-top: 7px; border-radius: 50%;
-    background: radial-gradient(circle, #fff, #f472b6); box-shadow: 0 0 10px 2px rgba(249,168,212,.7); }
+    background: radial-gradient(circle, #fff, #fb7185); box-shadow: 0 0 10px 2px rgba(212,175,55,.7); }
   .listItem img { flex: none; width: 44px; height: 44px; object-fit: cover; border: 3px solid #fffdf8; border-bottom-width: 8px; border-radius: 3px; transform: rotate(-3deg); }
   .listItem .liMain { min-width: 0; flex: 1; }
   .listItem .liTop { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
-  .listItem .liName { font-size: 15px; font-weight: 700; letter-spacing: .08em; color: #ffe4f3; overflow-wrap: anywhere; }
-  .listItem .liTime { font-size: 11px; color: rgba(251,207,232,.55); flex: none; }
-  .listItem .liMsg { margin-top: 4px; font-size: 14px; line-height: 1.65; color: rgba(255,240,247,.9); overflow-wrap: anywhere; }
-  #listEmpty { text-align: center; padding: 26px 16px; color: rgba(251,207,232,.7); font-size: 14.5px; line-height: 1.9; letter-spacing: .08em; }
-  .fieldLabel { display: block; font-size: 12px; letter-spacing: .26em; color: rgba(251,207,232,.75); margin: 14px 2px 6px; }
-  .fieldLabel .count { float: right; letter-spacing: .05em; color: rgba(251,207,232,.5); }
+  .listItem .liName { font-size: 15px; font-weight: 700; letter-spacing: .08em; color: #f7ead0; overflow-wrap: anywhere; }
+  .listItem .liTime { font-size: 11px; color: rgba(205,222,198,.55); flex: none; }
+  .listItem .liMsg { margin-top: 4px; font-size: 14px; line-height: 1.65; color: rgba(255,248,230,.9); overflow-wrap: anywhere; }
+  #listEmpty { text-align: center; padding: 26px 16px; color: rgba(205,222,198,.7); font-size: 14.5px; line-height: 1.9; letter-spacing: .08em; }
+  .fieldLabel { display: block; font-size: 12px; letter-spacing: .26em; color: rgba(205,222,198,.75); margin: 14px 2px 6px; }
+  .fieldLabel .count { float: right; letter-spacing: .05em; color: rgba(205,222,198,.5); }
   #nameInput, #msgInput {
-    width: 100%; border: 1px solid rgba(249,168,212,.35); border-radius: 14px; background: rgba(0,0,0,.5);
+    width: 100%; border: 1px solid rgba(212,175,55,.35); border-radius: 14px; background: rgba(0,0,0,.5);
     font-family: inherit; color: #fff5fa; outline: none; padding: 11px 14px; font-size: 16px;
   }
   #msgInput { line-height: 1.65; resize: none; }
-  #nameInput:focus, #msgInput:focus { border-color: #f9a8d4; box-shadow: 0 0 0 3px rgba(244,114,182,.2); }
-  #nameInput::placeholder, #msgInput::placeholder { color: rgba(251,207,232,.38); }
+  #nameInput:focus, #msgInput:focus { border-color: #e8c766; box-shadow: 0 0 0 3px rgba(220,180,80,.2); }
+  #nameInput::placeholder, #msgInput::placeholder { color: rgba(205,222,198,.38); }
   #blessingChips { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; }
   .blessChip {
-    border: 1px solid rgba(249,168,212,.38); background: rgba(244,114,182,.09); color: #fff0f7;
+    border: 1px solid rgba(212,175,55,.38); background: rgba(220,180,80,.09); color: #fff6e3;
     border-radius: 999px; padding: 5px 11px; font-family: inherit; font-size: 12px; line-height: 1.45; cursor: pointer;
   }
-  .blessChip.picked { background: rgba(244,114,182,.32); border-color: #f9a8d4; color: #fff; }
+  .blessChip.picked { background: rgba(220,180,80,.32); border-color: #e8c766; color: #fff; }
   #photoRow { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
   #photoBtn {
     flex: none; min-height: 42px; padding: 0 18px; border-radius: 999px; cursor: pointer; font-family: inherit;
-    border: 1px dashed rgba(249,168,212,.65); background: rgba(244,114,182,.1); color: #fff0f7; font-size: 14px;
+    border: 1px dashed rgba(212,175,55,.65); background: rgba(220,180,80,.1); color: #fff6e3; font-size: 14px;
   }
   #photoPreviewWrap { display: none; align-items: center; gap: 10px; }
   #photoPreviewWrap.show { display: flex; }
   #photoPreview { width: 44px; height: 44px; object-fit: cover; border: 3px solid #fffdf8; border-bottom-width: 9px; border-radius: 3px; transform: rotate(-3deg); }
   #photoRemove { border: none; background: none; color: rgba(253,164,175,.85); font-family: inherit; font-size: 12.5px; cursor: pointer; }
-  #photoHint { font-size: 11.5px; line-height: 1.5; color: rgba(251,207,232,.55); }
+  #photoHint { font-size: 11.5px; line-height: 1.5; color: rgba(205,222,198,.55); }
   .cardBtns { display: flex; gap: 10px; margin-top: 18px; }
   .cardBtns button {
     flex: 1; min-height: 48px; border-radius: 999px; cursor: pointer; font-family: inherit;
     font-size: 15.5px; font-weight: 600; letter-spacing: .12em; transition: transform .15s;
   }
   .cardBtns button:active { transform: scale(.95); }
-  .btnPrimary { border: none; color: #fdf4ff; background: linear-gradient(135deg, #f472b6, #a21caf); box-shadow: 0 6px 20px rgba(217,70,239,.45); }
-  .btnGhost { border: 1px solid rgba(249,168,212,.5); color: #fbcfe8; background: transparent; }
-  .saveNote { margin: 14px 0 0; text-align: center; font-size: 11.5px; letter-spacing: .12em; color: rgba(251,207,232,.5); }
+  .btnPrimary { border: none; color: #3a2a05; background: linear-gradient(135deg, #e8c766, #b8860b); box-shadow: 0 6px 20px rgba(212,175,55,.4); }
+  .btnGhost { border: 1px solid rgba(212,175,55,.5); color: #f3d98b; background: transparent; }
+  .saveNote { margin: 14px 0 0; text-align: center; font-size: 11.5px; letter-spacing: .12em; color: rgba(205,222,198,.5); }
   #viewPhotoWrap { display: none; margin: 0 auto 12px; width: min(230px, 70vw); padding: 9px 9px 6px; border-radius: 5px; background: #f6f0e4; transform: rotate(-2deg); box-shadow: 0 14px 34px rgba(0,0,0,.55); }
   #viewPhotoWrap.show { display: block; }
   #viewPhoto { display: block; width: 100%; max-height: 290px; object-fit: cover; border-radius: 3px; }
-  #viewPhotoCap { margin: 7px 2px 3px; text-align: center; font-family: "KaiTi", "STKaiti", "楷体", serif; font-size: 15px; color: #4a3550; overflow-wrap: anywhere; }
-  #viewHeart { text-align: center; font-size: 30px; color: #f472b6; text-shadow: 0 0 18px rgba(244,114,182,.8); margin: 2px 0 4px; }
-  #viewName { margin: 0; padding: 0 26px; text-align: center; font-size: 18px; font-weight: 700; letter-spacing: .1em; color: #ffe4f3; overflow-wrap: anywhere; }
-  #viewMsg { margin: 14px 4px 0; text-align: center; font-family: "KaiTi", "STKaiti", "楷体", serif; font-size: 17.5px; line-height: 1.85; letter-spacing: .05em; color: #fff0f7; white-space: pre-wrap; overflow-wrap: anywhere; }
-  #viewTime { margin: 14px 0 0; text-align: center; font-size: 12px; letter-spacing: .18em; color: rgba(251,207,232,.55); }
+  #viewPhotoCap { margin: 7px 2px 3px; text-align: center; font-family: "KaiTi", "STKaiti", "楷体", serif; font-size: 15px; color: #3f4a3a; overflow-wrap: anywhere; }
+  #viewHeart { text-align: center; font-size: 30px; color: #fb7185; text-shadow: 0 0 18px rgba(220,180,80,.8); margin: 2px 0 4px; }
+  #viewName { margin: 0; padding: 0 26px; text-align: center; font-size: 18px; font-weight: 700; letter-spacing: .1em; color: #f7ead0; overflow-wrap: anywhere; }
+  #viewMsg { margin: 14px 4px 0; text-align: center; font-family: "KaiTi", "STKaiti", "楷体", serif; font-size: 17.5px; line-height: 1.85; letter-spacing: .05em; color: #fff6e3; white-space: pre-wrap; overflow-wrap: anywhere; }
+  #viewTime { margin: 14px 0 0; text-align: center; font-size: 12px; letter-spacing: .18em; color: rgba(205,222,198,.55); }
   #deleteBtn { display: block; margin: 12px auto 0; border: none; background: none; cursor: pointer; font-family: inherit; font-size: 12.5px; letter-spacing: .14em; color: rgba(253,164,175,.75); padding: 6px 10px; }
   #deleteBtn.confirm { color: #fda4af; font-weight: 700; }
   #musicRow { display: flex; gap: 10px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
   .musicBtn {
     min-height: 44px; padding: 0 20px; border-radius: 999px; cursor: pointer; font-family: inherit;
-    border: 1px solid rgba(249,168,212,.5); background: rgba(244,114,182,.1); color: #fff0f7; font-size: 14px; letter-spacing: .1em;
+    border: 1px solid rgba(212,175,55,.5); background: rgba(220,180,80,.1); color: #fff6e3; font-size: 14px; letter-spacing: .1em;
   }
-  #musicStatus { margin: 12px 0 0; text-align: center; font-size: 12px; letter-spacing: .1em; color: rgba(251,207,232,.6); line-height: 1.7; }
+  #musicStatus { margin: 12px 0 0; text-align: center; font-size: 12px; letter-spacing: .1em; color: rgba(205,222,198,.6); line-height: 1.7; }
 
   #toast {
     position: fixed; left: 50%; z-index: 30; width: max-content; max-width: min(88vw, 420px);
     top: calc(18px + env(safe-area-inset-top, 0px));
     transform: translate(-50%, -12px); opacity: 0; pointer-events: none;
-    background: rgba(30,9,26,.94); border: 1px solid rgba(249,168,212,.5); color: #fff0f7;
+    background: rgba(6,28,17,.94); border: 1px solid rgba(212,175,55,.5); color: #fff6e3;
     border-radius: 16px; padding: 11px 18px; text-align: center; font-size: 14.5px; line-height: 1.55;
     box-shadow: 0 10px 32px rgba(0,0,0,.6); transition: opacity .35s ease, transform .35s ease;
   }
@@ -230,7 +230,7 @@
 </style>
 </head>
 <body>
-<canvas id="scene" aria-label="粉白粒子圣诞树：点一下树，星尘会散开又聚回"></canvas>
+<canvas id="scene" aria-label="绿色圣诞树：点一下树，星尘会散开又聚回"></canvas>
 
 <div id="scriptTag" aria-hidden="true">
   <span class="merry">Merry<br />Christmas</span>
@@ -359,15 +359,17 @@
   function treeY(t) { return geo.topY + t * geo.treeH; }
 
   /* ================= 粒子生成 ================= */
-  var PALETTE = [
-    [255, 255, 255], [255, 240, 247], [251, 207, 232], [249, 168, 212],
-    [244, 114, 182], [232, 121, 249], [196, 181, 253], [219, 180, 254]
-  ];
-  function pickColor(bright) {
-    var r = Math.random();
-    var idx = bright ? (r < 0.55 ? (Math.random() * 3) | 0 : 3 + ((Math.random() * 3) | 0))
-                     : (r < 0.3 ? (Math.random() * 3) | 0 : 3 + ((Math.random() * 5) | 0));
-    return PALETTE[idx];
+  var GREENS_DARK = [[5, 42, 25], [7, 56, 33], [9, 68, 40], [11, 78, 45]];
+  var GREENS_MID = [[14, 94, 54], [18, 108, 62], [24, 116, 64], [30, 126, 72]];
+  var GREENS_LIGHT = [[42, 144, 86], [60, 164, 104], [80, 178, 118], [112, 196, 140]];
+  var SNOW_COLS = [[255, 255, 255], [240, 248, 255], [224, 240, 250]];
+  var ORN_COLS = [[220, 38, 38], [245, 197, 66], [226, 232, 240], [59, 130, 246], [20, 184, 166], [220, 38, 38], [245, 197, 66]];
+  var LIGHT_COLS = [[255, 209, 102], [255, 120, 110], [125, 211, 252], [167, 243, 208], [255, 255, 255], [252, 211, 77]];
+  function pickFrom(arr) { return arr[(Math.random() * arr.length) | 0]; }
+  function rgba(c, a) { return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")"; }
+  function mixCol(c, d, k, a) {
+    return "rgba(" + Math.round(c[0] + (d[0] - c[0]) * k) + "," +
+      Math.round(c[1] + (d[1] - c[1]) * k) + "," + Math.round(c[2] + (d[2] - c[2]) * k) + "," + a + ")";
   }
 
   var particles = [];   /* {tx,ty,sx,sy,r,col,a,delay,kind} kind:0树 1螺旋 2爱心 3地面 */
@@ -379,7 +381,7 @@
     var treeN = Math.round(clamp(area / 26, 11000, 19000));
     var i, t, hw, x, y, edge, bright, c;
 
-    /* --- 树身：轮廓内高密度，边缘与层底更亮，内部偏紫暗 --- */
+    /* --- 树身：深绿墨绿松绿分层枝桠，边缘与层底偏亮，枝头压雪 --- */
     for (i = 0; i < treeN; i++) {
       t = Math.pow(Math.random(), 0.82);
       hw = halfW(t);
@@ -389,16 +391,29 @@
       var phase = (t * TIERS) % 1;
       y = treeY(t) + Math.abs(u) * geo.treeH * 0.018;          /* 枝桠微微下垂 */
       edge = Math.abs(u);
-      bright = edge > 0.72 || phase > 0.82 || Math.random() < 0.18;
-      c = pickColor(bright);
-      var a = bright ? rand(0.65, 1) : rand(0.32, 0.82);
-      if (edge < 0.35 && Math.random() < 0.3) { c = [196, 150, 235]; a *= 0.8; }  /* 内部紫影 */
+      var snowP = 0;                              /* 雪压枝头：每层下沿 + 外缘 */
+      if (phase > 0.84 && edge > 0.38) snowP = 0.52;
+      else if (phase > 0.70 && edge > 0.66) snowP = 0.24;
+      else if (edge > 0.9) snowP = 0.16;
+      if (Math.random() < snowP) {
+        particles.push({
+          tx: x, ty: y, r: rand(0.8, 1.9), col: pickFrom(SNOW_COLS),
+          a: rand(0.75, 1), kind: 0, delay: t * 0.35 + Math.random() * 0.3
+        });
+        continue;
+      }
+      var score = edge * 0.55 + phase * 0.3 + (1 - t) * 0.12 + Math.random() * 0.45;
+      if (score > 0.98) c = pickFrom(GREENS_LIGHT);
+      else if (score > 0.56) c = pickFrom(GREENS_MID);
+      else c = pickFrom(GREENS_DARK);
+      bright = score > 0.82;
       particles.push({
-        tx: x, ty: y, r: bright ? rand(0.8, 2.1) : rand(0.6, 1.5),
-        col: c, a: a, kind: 0, delay: t * 0.35 + Math.random() * 0.3
+        tx: x, ty: y, r: bright ? rand(0.9, 2.2) : rand(0.8, 1.8),
+        col: c, a: bright ? rand(0.85, 1) : rand(0.62, 0.92),
+        kind: 0, delay: t * 0.35 + Math.random() * 0.3
       });
     }
-    /* --- 轮廓描边：沿每层边缘一圈亮点，收紧成形 --- */
+    /* --- 轮廓描边：霜雪 + 亮绿收紧成形 --- */
     var rimN = Math.round(treeN * 0.22);
     for (i = 0; i < rimN; i++) {
       t = Math.random();
@@ -407,11 +422,12 @@
       x = geo.cx + side * hw * rand(0.9, 1.0);
       y = treeY(t) + rand(-2, 3) + geo.treeH * 0.018;
       particles.push({
-        tx: x, ty: y, r: rand(0.7, 1.8), col: pickColor(true),
-        a: rand(0.6, 1), kind: 0, delay: t * 0.35 + Math.random() * 0.3
+        tx: x, ty: y, r: rand(0.8, 1.9),
+        col: Math.random() < 0.45 ? pickFrom(SNOW_COLS) : pickFrom(GREENS_LIGHT),
+        a: rand(0.7, 1), kind: 0, delay: t * 0.35 + Math.random() * 0.3
       });
     }
-    /* --- 螺旋光带：绕树 4.3 圈的星尘带，前亮后暗 --- */
+    /* --- 螺旋光带：暖金星尘绕树 4.3 圈，前亮后暗 --- */
     var spiralN = Math.round(treeN * 0.44);
     var turns = 4.3;
     for (i = 0; i < spiralN; i++) {
@@ -422,13 +438,41 @@
       var front = Math.sin(theta) > -0.15;
       x = geo.cx + Math.cos(theta) * hw + gauss() * geo.maxHalf * 0.05;
       y = treeY(t) + Math.sin(theta) * hw * 0.16 + gauss() * geo.treeH * 0.02;
-      c = Math.random() < 0.6 ? [255, 245, 250] : [249, 168, 212];
+      var sr = Math.random();
+      c = sr < 0.55 ? [255, 242, 205] : sr < 0.85 ? [245, 197, 66] : [255, 255, 255];
       particles.push({
         tx: x, ty: y, r: front ? rand(0.8, 2.2) : rand(0.5, 1.1), col: c,
-        a: front ? rand(0.65, 1) : rand(0.12, 0.3), kind: 1, delay: 0.45 + s * 0.35
+        a: front ? rand(0.7, 1) : rand(0.1, 0.26), kind: 1, delay: 0.45 + s * 0.35
       });
     }
-    /* --- 树顶粉色粒子爱心 --- */
+    /* --- 装饰球：红金银蓝挂满枝头 --- */
+    var ornN = Math.round(clamp(treeN * 0.0075, 70, 150));
+    var ornScale = clamp(geo.maxHalf / 160, 0.8, 1.45);
+    for (i = 0; i < ornN; i++) {
+      t = 0.08 + Math.pow(Math.random(), 0.75) * 0.86;
+      hw = halfW(t);
+      var ou = gauss() * 0.82;
+      x = geo.cx + ou * hw;
+      y = treeY(t) + Math.abs(ou) * geo.treeH * 0.018 + rand(0, 4);
+      particles.push({
+        tx: x, ty: y, r: rand(2.7, 5.0) * ornScale, col: pickFrom(ORN_COLS),
+        a: 1, kind: 4, delay: 0.5 + t * 0.32
+      });
+    }
+    /* --- 彩灯：小小一颗颗，成形后持续微闪 --- */
+    var lightN = Math.round(treeN * 0.032);
+    for (i = 0; i < lightN; i++) {
+      t = Math.pow(Math.random(), 0.9);
+      hw = halfW(t);
+      var lu = gauss() * 0.92;
+      x = geo.cx + lu * hw;
+      y = treeY(t) + Math.abs(lu) * geo.treeH * 0.018;
+      particles.push({
+        tx: x, ty: y, r: rand(0.9, 1.8), col: pickFrom(LIGHT_COLS),
+        a: rand(0.75, 1), kind: 5, delay: 0.55 + t * 0.3
+      });
+    }
+    /* --- 树顶红色粒子爱心 --- */
     var heartN = Math.round(treeN * 0.11);
     var hs = geo.maxHalf * 0.235;
     var hcx = geo.cx, hcy = geo.topY - hs * 0.78;
@@ -439,16 +483,17 @@
       var q = Math.pow(hx * hx + hy * hy - 0.55, 3) - hx * hx * Math.pow(hy, 3);
       if (q > 0) continue;
       var edgeH = q > -0.12;
+      var hr = Math.random();
       particles.push({
         tx: hcx + hx * hs, ty: hcy - hy * hs * 0.92,
         r: edgeH ? rand(0.8, 1.9) : rand(0.6, 1.4),
-        col: Math.random() < 0.5 ? [244, 114, 182] : [249, 168, 212],
+        col: hr < 0.45 ? [244, 63, 94] : hr < 0.8 ? [251, 113, 133] : [225, 29, 72],
         a: edgeH ? rand(0.75, 1) : rand(0.4, 0.85), kind: 2, delay: 0.78 + Math.random() * 0.18
       });
       placed++;
     }
     geo.heartX = hcx; geo.heartY = hcy; geo.heartS = hs;
-    /* --- 地面星尘盘 --- */
+    /* --- 地面雪地星尘盘：雪白为主，间一点金粉 --- */
     var groundN = Math.round(treeN * 0.30);
     for (i = 0; i < groundN; i++) {
       var ang = Math.random() * Math.PI * 2;
@@ -456,8 +501,10 @@
       x = geo.cx + Math.cos(ang) * rad * geo.maxHalf * 2.5;
       y = geo.baseY + Math.sin(ang) * rad * geo.treeH * 0.075 + rad * geo.treeH * 0.02;
       var fade = 1 - rad * 0.85;
+      var gr2 = Math.random();
+      c = gr2 < 0.68 ? pickFrom(SNOW_COLS) : gr2 < 0.88 ? [186, 220, 235] : [245, 214, 140];
       particles.push({
-        tx: x, ty: y, r: rand(0.5, 1.6), col: pickColor(Math.random() < 0.4),
+        tx: x, ty: y, r: rand(0.5, 1.6), col: c,
         a: rand(0.25, 0.9) * fade, kind: 3, delay: 0.25 + rad * 0.4
       });
     }
@@ -467,10 +514,16 @@
       p.sy = H * 0.48 + gauss() * H * 0.4;
       p.phase = Math.random() * Math.PI * 2;
     });
-    /* 闪烁星点（成形后持续微闪） */
-    for (i = 0; i < 300; i++) {
+    /* 闪烁星点（成形后持续微闪：彩灯带本色，其余暖金） */
+    var twGuard = 0;
+    while (twinkles.length < 300 && twGuard < 4000) {
+      twGuard++;
       var p = particles[(Math.random() * particles.length) | 0];
-      twinkles.push({ x: p.tx, y: p.ty, r: rand(1, 2.4), phase: rand(0, 6.28), speed: rand(1.2, 3.2) });
+      if (p.kind !== 0 && p.kind !== 1 && p.kind !== 5) continue;
+      twinkles.push({
+        x: p.tx, y: p.ty, r: rand(1, 2.4), phase: rand(0, 6.28), speed: rand(1.2, 3.2),
+        col: p.kind === 5 ? p.col : [255, 240, 205]
+      });
     }
     /* 背景星空：稀疏小点 */
     stars = [];
@@ -491,32 +544,45 @@
     b.setTransform(DPR, 0, 0, DPR, 0, 0);
     b.clearRect(0, 0, W, H);
 
-    /* 树身柔光底：极淡粉紫晕，不糊轮廓 */
+    /* 树身柔光底：极淡松绿晕，不糊轮廓 */
     var glow = b.createRadialGradient(geo.cx, geo.topY + geo.treeH * 0.55, 0, geo.cx, geo.topY + geo.treeH * 0.55, geo.maxHalf * 1.9);
-    glow.addColorStop(0, "rgba(217,70,239,0.13)");
-    glow.addColorStop(0.55, "rgba(168,85,247,0.06)");
-    glow.addColorStop(1, "rgba(168,85,247,0)");
+    glow.addColorStop(0, "rgba(34,160,90,0.15)");
+    glow.addColorStop(0.55, "rgba(20,90,55,0.07)");
+    glow.addColorStop(1, "rgba(20,90,55,0)");
     b.fillStyle = glow;
     b.fillRect(geo.cx - geo.maxHalf * 2, geo.topY - geo.treeH * 0.2, geo.maxHalf * 4, geo.treeH * 1.45);
-    /* 地面光晕 */
+    /* 地面雪光 */
     b.save();
     b.translate(geo.cx, geo.baseY + geo.treeH * 0.03);
     b.scale(1, 0.16);
     var gg = b.createRadialGradient(0, 0, 0, 0, 0, geo.maxHalf * 2.1);
-    gg.addColorStop(0, "rgba(255,230,245,0.34)");
-    gg.addColorStop(0.4, "rgba(249,168,212,0.16)");
-    gg.addColorStop(1, "rgba(249,168,212,0)");
+    gg.addColorStop(0, "rgba(235,245,255,0.34)");
+    gg.addColorStop(0.4, "rgba(190,220,240,0.15)");
+    gg.addColorStop(1, "rgba(190,220,240,0)");
     b.fillStyle = gg;
     b.beginPath(); b.arc(0, 0, geo.maxHalf * 2.1, 0, 6.29); b.fill();
     b.restore();
     /* 爱心光晕 */
     var hg = b.createRadialGradient(geo.heartX, geo.heartY, 0, geo.heartX, geo.heartY, geo.heartS * 2.2);
-    hg.addColorStop(0, "rgba(244,114,182,0.30)");
-    hg.addColorStop(1, "rgba(244,114,182,0)");
+    hg.addColorStop(0, "rgba(244,63,94,0.30)");
+    hg.addColorStop(1, "rgba(244,63,94,0)");
     b.fillStyle = hg;
     b.fillRect(geo.heartX - geo.heartS * 2.2, geo.heartY - geo.heartS * 2.2, geo.heartS * 4.4, geo.heartS * 4.4);
 
-    /* 螺旋光带柔光层（粒子之下） */
+    /* 树干（枝桠之下露出一点） */
+    var trunkW = geo.maxHalf * 0.085;
+    var trunkTop = geo.baseY - geo.treeH * 0.055, trunkBot = geo.baseY + geo.treeH * 0.032;
+    var tg = b.createLinearGradient(geo.cx - trunkW, 0, geo.cx + trunkW, 0);
+    tg.addColorStop(0, "#3b2413"); tg.addColorStop(0.5, "#6b4423"); tg.addColorStop(1, "#2e1a0d");
+    b.fillStyle = tg;
+    b.beginPath();
+    b.moveTo(geo.cx - trunkW * 0.7, trunkTop);
+    b.lineTo(geo.cx + trunkW * 0.7, trunkTop);
+    b.lineTo(geo.cx + trunkW, trunkBot);
+    b.lineTo(geo.cx - trunkW, trunkBot);
+    b.closePath(); b.fill();
+
+    /* 螺旋光带柔光层（粒子之下，暖金） */
     b.globalCompositeOperation = "lighter";
     var turns = 4.3, steps = 340;
     [22, 13, 6].forEach(function (wdt, pass) {
@@ -528,37 +594,72 @@
         var y = treeY(t) + Math.sin(theta) * halfW(t) * 0.16;
         if (i === 0) b.moveTo(x, y); else b.lineTo(x, y);
       }
-      b.strokeStyle = "rgba(249,168,212," + [0.06, 0.10, 0.18][pass] + ")";
+      b.strokeStyle = "rgba(245,197,66," + [0.06, 0.10, 0.18][pass] + ")";
       b.lineWidth = wdt * (geo.maxHalf / 170 + 0.4);
       b.lineCap = "round";
       b.stroke();
     });
     b.globalCompositeOperation = "source-over";
 
-    /* 全部粒子（地面→树→螺旋→爱心 顺序即图层） */
-    var order = [3, 0, 1, 2];
-    order.forEach(function (kind) {
+    /* 地面星尘 → 树身 → 螺旋（顺序即图层） */
+    [3, 0, 1].forEach(function (kind) {
       particles.forEach(function (p) {
         if (p.kind !== kind) return;
-        b.fillStyle = "rgba(" + p.col[0] + "," + p.col[1] + "," + p.col[2] + "," + p.a + ")";
+        b.fillStyle = rgba(p.col, p.a);
         b.beginPath(); b.arc(p.tx, p.ty, p.r, 0, 6.29); b.fill();
       });
     });
 
-    /* 树下小礼盒（原版地面小礼物） */
+    /* 装饰球：玻璃球质感（渐变 + 高光 + 金色挂帽） */
+    particles.forEach(function (p) {
+      if (p.kind !== 4) return;
+      var r = p.r;
+      b.fillStyle = "rgba(0,0,0,0.35)";
+      b.beginPath(); b.arc(p.tx, p.ty + r * 0.22, r * 0.96, 0, 6.29); b.fill();
+      var gr = b.createRadialGradient(p.tx - r * 0.38, p.ty - r * 0.42, r * 0.1, p.tx, p.ty, r * 1.05);
+      gr.addColorStop(0, mixCol(p.col, [255, 255, 255], 0.65, 1));
+      gr.addColorStop(0.38, rgba(p.col, 1));
+      gr.addColorStop(1, mixCol(p.col, [0, 0, 0], 0.45, 1));
+      b.fillStyle = gr;
+      b.beginPath(); b.arc(p.tx, p.ty, r, 0, 6.29); b.fill();
+      b.fillStyle = "rgba(255,255,255,0.9)";
+      b.beginPath(); b.arc(p.tx - r * 0.36, p.ty - r * 0.42, Math.max(0.7, r * 0.2), 0, 6.29); b.fill();
+      b.fillStyle = "#c9a227";
+      b.fillRect(p.tx - r * 0.22, p.ty - r * 1.18, r * 0.44, r * 0.3);
+    });
+
+    /* 彩灯：光晕 + 亮芯 */
+    b.globalCompositeOperation = "lighter";
+    particles.forEach(function (p) {
+      if (p.kind !== 5) return;
+      b.fillStyle = rgba(p.col, 0.16);
+      b.beginPath(); b.arc(p.tx, p.ty, p.r * 2.7, 0, 6.29); b.fill();
+      b.fillStyle = rgba(p.col, p.a);
+      b.beginPath(); b.arc(p.tx, p.ty, p.r, 0, 6.29); b.fill();
+    });
+    b.globalCompositeOperation = "source-over";
+
+    /* 树顶爱心 */
+    particles.forEach(function (p) {
+      if (p.kind !== 2) return;
+      b.fillStyle = rgba(p.col, p.a);
+      b.beginPath(); b.arc(p.tx, p.ty, p.r, 0, 6.29); b.fill();
+    });
+
+    /* 树下小礼盒（奶油盒身 + 红丝带） */
     var gw = clamp(geo.maxHalf * 0.17, 20, 38), gh = gw * 0.78;
     var gx = geo.cx - gw / 2, gy = geo.baseY + geo.treeH * 0.035 - gh;
     b.save();
-    b.shadowColor = "rgba(249,168,212,0.8)"; b.shadowBlur = 16;
+    b.shadowColor = "rgba(232,199,102,0.75)"; b.shadowBlur = 16;
     var boxGrad = b.createLinearGradient(gx, gy, gx + gw, gy);
-    boxGrad.addColorStop(0, "#e8d5e8"); boxGrad.addColorStop(0.5, "#fff7fc"); boxGrad.addColorStop(1, "#d9b8d9");
+    boxGrad.addColorStop(0, "#e7ddc8"); boxGrad.addColorStop(0.5, "#fff8ea"); boxGrad.addColorStop(1, "#d8c9a8");
     b.fillStyle = boxGrad;
     b.fillRect(gx, gy + gh * 0.22, gw, gh * 0.78);
     b.fillRect(gx - gw * 0.07, gy + gh * 0.08, gw * 1.14, gh * 0.2);
     b.shadowBlur = 0;
-    b.fillStyle = "#e7549c";
+    b.fillStyle = "#dc2626";
     b.fillRect(geo.cx - gw * 0.07, gy + gh * 0.08, gw * 0.14, gh * 0.92);
-    b.strokeStyle = "#f472b6"; b.lineWidth = Math.max(2, gw * 0.07);
+    b.strokeStyle = "#ef4444"; b.lineWidth = Math.max(2, gw * 0.07);
     b.beginPath(); b.ellipse(geo.cx - gw * 0.16, gy, gw * 0.17, gh * 0.13, -0.5, 0, 6.29); b.stroke();
     b.beginPath(); b.ellipse(geo.cx + gw * 0.16, gy, gw * 0.17, gh * 0.13, 0.5, 0, 6.29); b.stroke();
     b.restore();
@@ -585,7 +686,7 @@
 
   function draw(now, dt) {
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    ctx.fillStyle = "#000";
+    ctx.fillStyle = "#010603";
     ctx.fillRect(0, 0, W, H);
     parX += (parTX - parX) * 0.045;
     parY += (parTY - parY) * 0.045;
@@ -625,9 +726,9 @@
       twinkles.forEach(function (tw) {
         var a = Math.pow(0.5 + 0.5 * Math.sin(now * 0.001 * tw.speed + tw.phase), 3);
         if (a < 0.25) return;
-        ctx.fillStyle = "rgba(255,250,253," + (a * 0.9) + ")";
+        ctx.fillStyle = rgba(tw.col, a * 0.95);
         ctx.beginPath(); ctx.arc(tw.x, tw.y, tw.r * a, 0, 6.29); ctx.fill();
-        ctx.strokeStyle = "rgba(255,240,248," + (a * 0.5) + ")";
+        ctx.strokeStyle = rgba(tw.col, a * 0.5);
         ctx.lineWidth = 0.8;
         var L = tw.r * 4.2 * a;
         ctx.beginPath();
@@ -637,8 +738,8 @@
       });
       var pulse = 0.5 + 0.5 * Math.sin(now * 0.0016);
       var hg = ctx.createRadialGradient(geo.heartX, geo.heartY, 0, geo.heartX, geo.heartY, geo.heartS * (1.7 + pulse * 0.5));
-      hg.addColorStop(0, "rgba(244,114,182," + (0.10 + pulse * 0.10) + ")");
-      hg.addColorStop(1, "rgba(244,114,182,0)");
+      hg.addColorStop(0, "rgba(244,63,94," + (0.10 + pulse * 0.10) + ")");
+      hg.addColorStop(1, "rgba(244,63,94,0)");
       ctx.fillStyle = hg;
       ctx.fillRect(geo.heartX - geo.heartS * 2.4, geo.heartY - geo.heartS * 2.4, geo.heartS * 4.8, geo.heartS * 4.8);
       ctx.globalCompositeOperation = "source-over";
@@ -651,7 +752,7 @@
         f.y += f.vy * dt; f.sway += dt * 0.7;
         if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
         var x = f.x + Math.sin(f.sway) * 12 + parX * 1.6;
-        ctx.fillStyle = "rgba(255,245,250,0.5)";
+        ctx.fillStyle = "rgba(255,255,255,0.55)";
         ctx.beginPath(); ctx.arc(x, f.y, f.r, 0, 6.29); ctx.fill();
       });
     }
@@ -662,7 +763,7 @@
       bp.life -= dt * 0.55;
       if (bp.life <= 0) { bursts.splice(j, 1); continue; }
       bp.x += bp.vx * dt; bp.y += bp.vy * dt; bp.vy += 26 * dt; bp.vx *= 0.985;
-      ctx.fillStyle = "rgba(251,207,232," + (bp.life * 0.9) + ")";
+      ctx.fillStyle = "rgba(245,214,140," + (bp.life * 0.9) + ")";
       ctx.beginPath(); ctx.arc(bp.x, bp.y, bp.r * bp.life, 0, 6.29); ctx.fill();
     }
     /* 爱心雨（点爱心时） */
@@ -672,7 +773,7 @@
       if (hp.life <= 0 || hp.y > H + 20) { heartRain.splice(m, 1); continue; }
       ctx.save();
       ctx.translate(hp.x, hp.y); ctx.scale(hp.s, hp.s);
-      ctx.fillStyle = "rgba(244,114,182," + (hp.life * 0.85) + ")";
+      ctx.fillStyle = "rgba(251,113,133," + (hp.life * 0.85) + ")";
       ctx.beginPath();
       ctx.moveTo(0, 4);
       ctx.bezierCurveTo(-7, -3, -3.5, -8, 0, -3.5);
